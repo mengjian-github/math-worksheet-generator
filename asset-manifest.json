@@ -1,0 +1,12 @@
+{
+  "available": [
+    "/images/vision-manifest.json",
+    "/images/worksheet-at-table.png",
+    "/images/entities/billing.svg",
+    "/images/entities/batch-versions-per-generation.svg",
+    "/images/entities/saved-templates.svg",
+    "/images/entities/commercial-print-licence.svg",
+    "/images/entities/offline-after-page-load.svg"
+  ],
+  "missing": []
+}

@@ -1,0 +1,39 @@
+{
+  "title": "Cookie Notice — Math Worksheet Generator",
+  "description": "What Math Worksheet Generator stores in your browser: strictly necessary local storage only, no advertising or tracking cookies.",
+  "h1": "Cookie Notice",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Back to the worksheet maker",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-is-stored",
+      "title": "What this site stores",
+      "body": "Math Worksheet Generator keeps only strictly necessary data in your browser, and only so the tool remembers your settings between visits. The free generator works with cookies blocked by your browser, and after the first load it works with the connection off entirely."
+    },
+    {
+      "id": "no-tracking",
+      "title": "No tracking cookies",
+      "body": "There are no advertising cookies, no cross-site trackers and no third-party analytics scripts on this site. Your worksheet settings and generated sheets are never read by anyone but you, because offline use keeps them on your device."
+    },
+    {
+      "id": "clearing",
+      "title": "Clearing stored data",
+      "body": "Clearing your browser's site data removes everything this site has stored. Nothing else needs to be deleted, because nothing else is kept."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Notice",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

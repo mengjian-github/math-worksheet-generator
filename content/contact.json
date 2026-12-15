@@ -1,0 +1,60 @@
+{
+  "title": "Contact — Math Worksheet Generator",
+  "description": "Questions about a worksheet, a plan or your data? Write through the message form below — include your settings so the problem can be reproduced.",
+  "h1": "Contact",
+  "heroText": "This site is run by its owner, and messages written through the form on this page reach them directly. Most replies go out within a couple of days.",
+  "ctas": [
+    {
+      "label": "Back to the generator",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to write about",
+      "body": "Whatever the reason, a line of context makes a reply much faster.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Include the grade level, operations, difficulty and problem count, the exact problem, and the answer you expected — that is enough to reproduce and fix it."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Say what you were trying to do and for which class. Requests from teachers shape what gets built next."
+        },
+        {
+          "title": "A plan or billing question",
+          "body": "Name the plan, the date of the charge and the email used at checkout. Plan details are on the [pricing page](/pricing/) and refunds on the [refund policy](/refund/)."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say what you would like deleted or explained. What the tool does and does not keep is described in the [privacy policy](/privacy/)."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this site cannot help with",
+      "body": "There is no curriculum advisory service here: lesson planning advice, school procurement paperwork and printer-driver troubleshooting are outside what the owner can take on. Bugs in the generator itself are always in scope."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Contact — Math Worksheet Generator",
+        "author": {
+          "@type": "Organization",
+          "name": "Math Worksheet Generator"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Math Worksheet Generator"
+        }
+      }
+    ]
+  }
+}

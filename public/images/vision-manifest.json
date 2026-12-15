@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-15T18:31:25.323Z",
+  "assets": {
+    "/images/worksheet-at-table.png": {
+      "path": "/images/worksheet-at-table.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "Overhead view of a child's hands holding a crayon at a wooden table next to a printed math worksheet with coloring exercises, colored paper sheets, and a cup of pencils.",
+      "subjectTags": [
+        "child",
+        "worksheet",
+        "math",
+        "coloring",
+        "hands",
+        "table"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-15T18:31:25.323Z",
+      "sourceEtag": "c37b3a5d8aebc1b437a68de49be80e0e"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-15T18:31:25.323Z"
+  }
+}

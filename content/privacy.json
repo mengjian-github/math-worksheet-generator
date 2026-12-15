@@ -1,0 +1,54 @@
+{
+  "title": "Privacy Policy — Math Worksheet Generator",
+  "description": "How Math Worksheet Generator handles data: worksheets are made in your browser, offline use after page load, and what the contact form and checkout store.",
+  "h1": "Privacy Policy",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Back to the worksheet maker",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "browser-only",
+      "title": "Your worksheets stay in your browser",
+      "body": "Math Worksheet Generator runs entirely in your browser. When you pick a grade, operations, difficulty level and question count, the problems are produced by code on your own device, and nothing about your worksheet settings is sent to a server."
+    },
+    {
+      "id": "no-accounts",
+      "title": "No account needed for the free tool",
+      "body": "You do not need to sign in, register or give an email address to make and print a worksheet. The free generator asks for nothing about you: no uploads, no backend computation, no files kept anywhere."
+    },
+    {
+      "id": "offline-use",
+      "title": "Offline use",
+      "body": "After the page has loaded once, the generator works without an internet connection, so you can keep printing worksheets on A4 paper in a classroom with no Wi-Fi. Because the tool runs locally, offline use means no data about your session leaves your device."
+    },
+    {
+      "id": "contact-form",
+      "title": "Messages you send us",
+      "body": "The message form on the [contact page](/contact/) saves what you write there so the site's owner can read and reply to it. Include the worksheet you were printing, the settings you chose, and the result you expected, so the question can be answered. Messages are kept only to handle your request and are not added to any mailing list."
+    },
+    {
+      "id": "payments",
+      "title": "Payments",
+      "body": "Paid plans are billed through Stripe. When you buy a plan, Stripe collects the payment details and the site receives only a record that the purchase happened. Card numbers never pass through this site."
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies and local storage",
+      "body": "This site uses only the small amount of local storage and strictly necessary cookies it needs to run. There are no advertising or cross-site tracking cookies. The [cookie notice](/cookies/) lists what is stored in detail."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Privacy Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "title": "Terms of Use — Math Worksheet Generator",
+  "description": "Terms for using Math Worksheet Generator: free printable worksheets with answer keys for classroom and home use, paid plan terms, and what the site does not promise.",
+  "h1": "Terms of Use",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Back to the worksheet maker",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-tool-does",
+      "title": "What the tool produces",
+      "body": "Math Worksheet Generator makes printable arithmetic worksheets, each with a matching answer key, from the grade, operations, difficulty level and question count you choose. Division problems always divide exactly, subtraction never goes below zero, and no two problems on a sheet are the same. Sheets are laid out for A4 paper and US Letter without clipped pages."
+    },
+    {
+      "id": "permitted-use",
+      "title": "How you may use the worksheets",
+      "body": "Worksheets you generate may be printed and copied for your own classroom, tutoring sessions or home practice, including times tables drills and column addition practice within any number range the tool offers. You may not resell the worksheets, republish them as your own product, or present this site as affiliated with any school or publisher."
+    },
+    {
+      "id": "independent",
+      "title": "An independent site",
+      "body": "This site is independent and run by its owner. It is not affiliated with, endorsed by, or connected to any school, publisher or worksheet brand it may mention."
+    },
+    {
+      "id": "paid-plans",
+      "title": "Paid plans",
+      "body": "Paid plans add batch versions per generation and saved templates on top of the free tool. Prices and plan limits are listed on the [pricing page](/pricing/). Subscriptions renew until cancelled; cancellation and refunds are set out on the [refund policy](/refund/)."
+    },
+    {
+      "id": "no-warranty",
+      "title": "No warranty",
+      "body": "The generator is provided as is. Check an answer key against the sheet before handing it out, as with any teaching material. The site is not liable for printing costs, lesson outcomes or other losses that follow from using the worksheets."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms of Use",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}
