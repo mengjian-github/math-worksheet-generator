@@ -190,12 +190,10 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
   if (account.status !== "signed-in") {
-    const ready = account.status === "signed-out" && account.signInReady;
+    if (account.status !== "signed-out" || !account.signInReady) return null;
     return (
       <div ref={root} className={className} data-shipsite-account="signed-out" style={layout === "list" ? look.list : look.area}>
-        {ready
-          ? <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
-          : <button type="button" disabled data-shipsite-google-login="true" style={{ ...look.signIn, ...look.disabled }}>{account.status === "loading" ? words.signIn : words.comingSoon}</button>}
+        <a href={`/api/auth/google/start?returnTo=${encodeURIComponent(here)}`} data-shipsite-google-login="true" style={look.signIn}>{words.signIn}</a>
       </div>
     );
   }

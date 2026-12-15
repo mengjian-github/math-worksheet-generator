@@ -15,14 +15,15 @@ type Content = {
   faq?: { question: string; answer: string }[];
 };
 
-const CHECKOUT_ATTRS: Record<string, Record<string, string>> = {
-  "teacher-annual": { "data-shipsite-checkout": "", "data-product": "teacher-annual", "data-shipsite-cta": "", "data-shipsite-moment": "page", "data-shipsite-offer": "teacher-annual" },
-  teacher: { "data-shipsite-checkout": "", "data-product": "teacher", "data-shipsite-cta": "", "data-shipsite-moment": "page", "data-shipsite-offer": "teacher" },
-  "teacher-pack": { "data-shipsite-checkout": "", "data-product": "teacher-pack", "data-shipsite-cta": "", "data-shipsite-moment": "page", "data-shipsite-offer": "teacher-pack" },
-};
-
-function checkoutHref(plan: string) {
-  return `/api/pay/checkout?plan=${plan}`;
+function ComingSoon() {
+  return (
+    <>
+      <button className="button button-primary plan-cta plan-cta-soon" type="button" disabled>
+        Coming soon
+      </button>
+      <p className="plan-soon-note">The Teacher plan is not open for purchase yet — everyday worksheet making stays free meanwhile.</p>
+    </>
+  );
 }
 
 function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBilling: (b: "year" | "month") => void }) {
@@ -53,7 +54,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-note">The full core generator, no sign-in.</p>
           <ul className="plan-list">
             <li>Every grade, operation and difficulty</li>
-            <li>Unlimited generate and reshuffle</li>
+            <li>Generate and reshuffle as often as you need, right in your browser</li>
             <li>Separate answer key</li>
             <li>A4 and US Letter printing, local PDF</li>
             <li>Works offline after the page loads</li>
@@ -78,12 +79,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
-          <a className="button button-primary plan-cta" href={checkoutHref("teacher-annual")} {...CHECKOUT_ATTRS["teacher-annual"]}>
-            Get Teacher yearly
-          </a>
-          <a className="button button-secondary plan-cta plan-cta-month" href={checkoutHref("teacher")} {...CHECKOUT_ATTRS.teacher}>
-            Get Teacher monthly
-          </a>
+          <ComingSoon />
         </article>
         <article className="plan-card">
           <h3>Teacher Pack</h3>
@@ -94,9 +90,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
-          <a className="button button-secondary plan-cta" href={checkoutHref("teacher-pack")} {...CHECKOUT_ATTRS["teacher-pack"]}>
-            Buy the Teacher Pack
-          </a>
+          <ComingSoon />
         </article>
       </div>
     </div>

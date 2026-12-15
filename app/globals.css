@@ -151,6 +151,12 @@ main { display: block; }
   gap: 12px;
   align-items: baseline;
 }
+.step-list li > div { flex: 1 1 0; min-width: 0; }
+.step-list li > div > strong { display: block; }
+.step-list li > div > p { margin-top: 4px; }
+.menu-button > span { flex: 0 0 auto; min-width: 0; width: auto; }
+.menu-button { flex: 0 0 auto; }
+.ss-primary { color: var(--text); }
 .step-list li span {
   flex: 0 0 auto;
   width: 28px;
@@ -165,7 +171,10 @@ main { display: block; }
   justify-content: center;
   transform: translateY(4px);
 }
-.step-list li p { margin: 0; }
+.step-list li strong {
+  flex: 1 1 12rem;
+}
+.step-list li p { flex: 2 1 16rem; margin: 0; }
 
 /* ---------- tool ---------- */
 .ss-controls {

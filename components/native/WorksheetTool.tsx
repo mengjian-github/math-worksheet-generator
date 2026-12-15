@@ -128,7 +128,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         <label className="bus-field">
           <span className="field-label">{s["tool.operation"]}</span>
           <span className="ss-select-wrap">
-            <select aria-label={s["tool.operation"]} data-tool-input="operation" value={config.operation} onChange={(event) => update("operation", event.target.value as Operation)}>
+            <select aria-label={s["tool.operation"]} data-tool-input="operations" value={config.operation} onChange={(event) => update("operation", event.target.value as Operation)}>
               {operations.map((operation) => <option key={operation} value={operation}>{operationLabel(operation, s)}</option>)}
             </select>
           </span>
