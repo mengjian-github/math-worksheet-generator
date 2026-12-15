@@ -1,0 +1,16 @@
+{
+  "name": "Math Worksheet Generator",
+  "short_name": "Math Worksheet Generator",
+  "description": "Create free printable math worksheets in seconds. Choose grade, operations, difficulty and question count, print on A4 or US Letter, and get a matching answer key.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#edf0ea",
+  "theme_color": "#edf0ea",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

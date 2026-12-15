@@ -1,0 +1,212 @@
+{
+  "title": "Math Worksheet Generator — Free Printable Math Worksheets",
+  "description": "Make printable math worksheets for K-5 in seconds. Free, no sign-up, works offline after the page loads. Choose grade, operations and count, print with an answer key.",
+  "h1": "Math Worksheet Generator",
+  "heroText": "Pick a grade level, choose your operations and difficulty, and print. This math worksheet generator runs entirely in your browser: nothing is uploaded and no sign-up is needed, and every sheet comes with a separate answer key that matches question by question.",
+  "ctas": [
+    {
+      "label": "Print a worksheet",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See paid extras",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "worksheet-types",
+      "title": "What you can generate",
+      "body": "Every sheet is arithmetic for kindergarten through grade 5, built from the operations you pick.",
+      "items": [
+        {
+          "title": "Math facts",
+          "body": "Addition and subtraction within a number range you set — good for daily fact practice and short timed sprints."
+        },
+        {
+          "title": "Times tables",
+          "body": "Multiplication from single facts up to two-digit factors, scaled to the class."
+        },
+        {
+          "title": "Column addition",
+          "body": "Stacked multi-digit addition and subtraction with regrouping, laid out so digits stay aligned on paper."
+        },
+        {
+          "title": "Missing addend",
+          "body": "Problems such as 7 + ▢ = 15 that ask the student to find the unknown number."
+        },
+        {
+          "title": "Long division",
+          "body": "Multi-digit division with exact whole-number answers, worked vertically the way it is taught."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Four settings stand between you and a printed set of practice problems.",
+      "steps": [
+        {
+          "title": "Pick the grade level and operations",
+          "body": "Choose kindergarten through grade 5 and the operations to include: addition, subtraction, multiplication or division. The number range follows the grade level, so the problems suit the class you teach."
+        },
+        {
+          "title": "Set difficulty and problem count",
+          "body": "Move the difficulty level up or down and choose the problem count — a quick ten-question warm-up or a full page of practice."
+        },
+        {
+          "title": "Preview and reshuffle",
+          "body": "The live preview shows the exact sheet that will print. Not happy with the questions? Reshuffle for a fresh set of numbers on the same settings, as many times as you need."
+        },
+        {
+          "title": "Print with the answer key",
+          "body": "Print on A4 or US Letter, or save a PDF locally. A separate answer key prints alongside, matching question by question."
+        }
+      ]
+    },
+    {
+      "id": "quality-guarantees",
+      "title": "Quality you can check on the page",
+      "body": "Each rule below is enforced by the generator itself, before a sheet ever reaches your printer.",
+      "items": [
+        {
+          "title": "Exact division",
+          "body": "Every division problem has a whole-number answer, so students never meet a remainder they have not learned yet."
+        },
+        {
+          "title": "No zero divisors",
+          "body": "Division never asks a student to divide by zero, and subtraction never dips below zero."
+        },
+        {
+          "title": "No duplicate problems",
+          "body": "The generator checks for duplicate problems before showing a sheet, so every line on the page is a different question."
+        },
+        {
+          "title": "No clipped pages",
+          "body": "Sheets are laid out so no problem is split across a page break — what you see in the preview is what comes out of the printer."
+        },
+        {
+          "title": "Works offline after load",
+          "body": "Once the page has loaded, no internet connection is needed: generating, reshuffling and printing all keep working, which matters on classroom devices with patchy Wi-Fi."
+        },
+        {
+          "title": "Nothing leaves the device",
+          "body": "There is no account to create and nothing to upload; the numbers are produced on your device by fixed arithmetic rules. What this means for data is set out in the [privacy policy](/privacy/)."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Before you print",
+      "body": "Short answers to what teachers and parents ask first. Full answers: [see the FAQ below](/)."
+    },
+    {
+      "id": "start-printing",
+      "title": "Make your first sheet",
+      "body": "Set a grade level and print a practice set in under a minute — the generator is at the top of this page."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is the generator really free?",
+      "answer": "Yes — every grade, operation and difficulty level, as many sheets as you need, with no sign-in. Paid plans only add extras for teachers: batch versions of a whole class set, saved templates and a commercial print licence. The core you see on this page stays free. See [the pricing page](/pricing/) for the exact split."
+    },
+    {
+      "question": "Can I sell or commercially use printed worksheets?",
+      "answer": "Sheets you print from the free generator are for your own classroom or home use. Plans that include a commercial print licence cover paid teaching or commercial settings. The licence terms are listed on [the pricing page](/pricing/), and the [terms of use](/terms/) set out what the sheets may be used for."
+    },
+    {
+      "question": "What if an answer in the key looks wrong?",
+      "answer": "Every answer comes from fixed arithmetic rules, not a guess. If a key ever disagrees with your working, please write through the [contact form](/contact/) with the grade level, operations and the exact problem, and it will be checked and fixed."
+    },
+    {
+      "question": "Is there anything to install?",
+      "answer": "No. It is a web page: open it, generate, print. Nothing is downloaded to your device and no desktop program or app is involved, which is why it also works on school Chromebooks."
+    },
+    {
+      "question": "Can I get several different versions of the same worksheet?",
+      "answer": "On the free tool you can reshuffle one sheet at a time for fresh numbers. Paid plans generate up to 30 differently-numbered versions of the same worksheet in one go, so each student gets their own set. Details on [the pricing page](/pricing/)."
+    },
+    {
+      "question": "Who runs this site?",
+      "answer": "It is an independent site run by its owner, built because printable practice sheets should not require an account or a subscription. Corrections and feature requests go through the [contact form](/contact/); other generators gate the same task behind sign-in — InnerSophist gives 5 free generations after signing in ([innersophist.com](https://innersophist.com), read 15 Dec 2026) — and this one does not."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Math Worksheet Generator",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Math Worksheet Generator",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "description": "Free browser-based generator of printable arithmetic worksheets for K-5 with a matching answer key, A4 and US Letter printing, and offline use after the page loads.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the generator really free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — every grade, operation and difficulty level, as many sheets as you need, with no sign-in. Paid plans only add extras for teachers: batch versions of a whole class set, saved templates and a commercial print licence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I sell or commercially use printed worksheets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sheets printed from the free generator are for your own classroom or home use. Plans that include a commercial print licence cover paid teaching or commercial settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if an answer in the key looks wrong?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every answer comes from fixed arithmetic rules. If a key ever disagrees with your working, contact the site with the grade level, operations and the exact problem, and it will be checked and fixed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there anything to install?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It is a web page: open it, generate, print. Nothing is downloaded and no desktop program or app is involved."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get several different versions of the same worksheet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Free, you can reshuffle one sheet at a time for fresh numbers. Paid plans generate up to 30 differently-numbered versions of the same worksheet in one go."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who runs this site?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is an independent site run by its owner. Corrections and feature requests go through the contact form."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

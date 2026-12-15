@@ -1,0 +1,508 @@
+// Math Worksheet Generator — Worker backend (auth, payments, contact, rate limits).
+// Implements .shipsite-plan/backend-contract.md. All pages stay static; this
+// module only serves the contracted /api routes.
+
+const enc = new TextEncoder();
+
+function b64urlFromBytes(bytes) {
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlDecode(str) {
+  const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "==".slice((str.length + 3) % 4);
+  const raw = atob(padded);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+function randomToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return b64urlFromBytes(bytes);
+}
+
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", enc.encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hmacHex(key, message) {
+  const cryptoKey = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(message));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
+}
+
+function errorJson(code, status) {
+  return json({ error: code }, status);
+}
+
+function redirect(location) {
+  return new Response(null, { status: 302, headers: { Location: location, "cache-control": "no-store" } });
+}
+
+function wantsJson(request) {
+  return (request.headers.get("Accept") ?? "").includes("application/json");
+}
+
+function sameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  try { return new URL(origin).host === new URL(request.url).host; } catch { return false; }
+}
+
+function getCookie(request, name) {
+  const header = request.headers.get("Cookie") ?? "";
+  for (const part of header.split(/;\s*/)) {
+    const at = part.indexOf("=");
+    if (at > 0 && part.slice(0, at) === name) return part.slice(at + 1);
+  }
+  return null;
+}
+
+const SESSION_COOKIE = "__Host-mwg_session";
+const BUYER_COOKIE = "__Host-mwg_buyer";
+const SESSION_LIFETIME = 30 * 24 * 3600;
+
+function sessionCookie(token) {
+  return `${SESSION_COOKIE}=${token}; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=${SESSION_LIFETIME}`;
+}
+
+function clearCookie(name) {
+  return `${name}=; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=0`;
+}
+
+function buyerCookie(token) {
+  return `${BUYER_COOKIE}=${token}; HttpOnly; Secure; Path=/; SameSite=Lax; Max-Age=${10 * 365 * 24 * 3600}`;
+}
+
+function clientIp(request) {
+  return request.headers.get("CF-Connecting-IP") ?? "unknown";
+}
+
+async function rateLimit(env, route, request, windows) {
+  if (!env.DB) return true;
+  const subject = await sha256Hex(clientIp(request));
+  const now = Math.floor(Date.now() / 1000);
+  for (const [max, windowSec] of windows) {
+    const windowStart = Math.floor(now / windowSec) * windowSec;
+    let count;
+    try {
+      const row = await env.DB.prepare(
+        "INSERT INTO rate_limits (route, subject_hash, window_start, count, expires_at) VALUES (?, ?, ?, 1, ?) " +
+        "ON CONFLICT (route, subject_hash, window_start) DO UPDATE SET count = count + 1 RETURNING count"
+      ).bind(route, subject, windowStart, windowStart + windowSec).first();
+      count = row?.count ?? 1;
+    } catch {
+      return true; // A limiter failure never blocks the route itself.
+    }
+    if (count > max) return false;
+  }
+  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE expires_at < ?").bind(now).run();
+  return true;
+}
+
+function sanitizeReturnTo(value) {
+  if (typeof value !== "string") return "/";
+  if (!value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return "/";
+  return value;
+}
+
+function googleClientId(env) { return env.GOOGLE_CLIENT_ID ?? ""; }
+function googleClientSecret(env) { return env.GOOGLE_CLIENT_SECRET ?? ""; }
+function stripeKeyFor(env) {
+  return env.SHIPSITE_ENVIRONMENT === "preview" ? (env.PAYMENT_TEST_SECRET_KEY ?? "") : (env.PAYMENT_SECRET_KEY ?? "");
+}
+function signReady(env) { return Boolean(googleClientId(env) && googleClientSecret(env)); }
+function payReady(env) { return Boolean(stripeKeyFor(env) && (env.PAYMENT_WEBHOOK_SECRET ?? "")); }
+
+const PLANS = {
+  teacher_monthly: { tier: "teacher", billing_period: "monthly", amount_cents: 499, name: "Math Worksheet Generator — Teacher, monthly" },
+  teacher_yearly: { tier: "teacher", billing_period: "yearly", amount_cents: 4299, name: "Math Worksheet Generator — Teacher, yearly" },
+  teacher_pack: { tier: "teacher_pack", billing_period: "lifetime", amount_cents: 1290, name: "Math Worksheet Generator — Printable Pack" },
+};
+
+function freePlan() {
+  return { tier: "free", billing_period: "none", status: "free", generation_limit: null, reshuffle_limit: null, batch_variants: 0, saved_templates: 0, commercial_print_licence: false, current_period_end: null };
+}
+
+function paidPlan(tier, billing_period, current_period_end, status = "active") {
+  return { tier, billing_period, status, generation_limit: null, reshuffle_limit: null, batch_variants: 30, saved_templates: 20, commercial_print_licence: true, current_period_end };
+}
+
+async function sessionUser(env, request) {
+  const token = getCookie(request, SESSION_COOKIE);
+  if (!token || !env.DB) return null;
+  const tokenHash = await sha256Hex(token);
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    const row = await env.DB.prepare(
+      "SELECT users.id, users.email, users.display_name FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?"
+    ).bind(tokenHash, now).first();
+    return row ?? null;
+  } catch { return null; }
+}
+
+async function buyerHashes(env, request) {
+  const hashes = [];
+  const user = await sessionUser(env, request);
+  if (user) hashes.push(await sha256Hex(`user:${user.id}`));
+  const buyer = getCookie(request, BUYER_COOKIE);
+  if (buyer) hashes.push(await sha256Hex(buyer));
+  return { user, hashes };
+}
+
+async function upsertUser(env, { googleSub, email, displayName }) {
+  const now = Math.floor(Date.now() / 1000);
+  const row = await env.DB.prepare(
+    "INSERT INTO users (id, google_sub, email, display_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?) " +
+    "ON CONFLICT (google_sub) DO UPDATE SET email = excluded.email, display_name = excluded.display_name, updated_at = excluded.updated_at RETURNING id"
+  ).bind(crypto.randomUUID(), googleSub, email ?? null, displayName ?? null, now, now).first();
+  return row.id;
+}
+
+// ---- auth ----------------------------------------------------------------
+
+async function handleAuthConfig(env, request) {
+  if (!(await rateLimit(env, "auth_config", request, [[60, 300]]))) return errorJson("rate_limited", 429);
+  return json({ sign_in_ready: signReady(env) });
+}
+
+async function handleAuthStart(env, request) {
+  if (!(await rateLimit(env, "auth_start", request, [[20, 300]]))) return errorJson("rate_limited", 429);
+  const url = new URL(request.url);
+  if (!signReady(env)) {
+    return wantsJson(request) ? errorJson("google_auth_not_configured", 409) : redirect("/?sign_in=google_auth_not_configured");
+  }
+  const returnTo = sanitizeReturnTo(url.searchParams.get("return_to"));
+  const state = randomToken();
+  const codeVerifier = randomToken();
+  const challengeDigest = await crypto.subtle.digest("SHA-256", enc.encode(codeVerifier));
+  const codeChallenge = b64urlFromBytes(new Uint8Array(challengeDigest));
+  const nonce = randomToken();
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(
+    "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(await sha256Hex(state), codeVerifier, nonce, returnTo, now + 600, now).run();
+  const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  auth.searchParams.set("client_id", googleClientId(env));
+  auth.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
+  auth.searchParams.set("response_type", "code");
+  auth.searchParams.set("scope", "openid email profile");
+  auth.searchParams.set("state", state);
+  auth.searchParams.set("nonce", nonce);
+  auth.searchParams.set("code_challenge", codeChallenge);
+  auth.searchParams.set("code_challenge_method", "S256");
+  return redirect(auth.toString());
+}
+
+async function handleAuthCallback(env, request) {
+  if (!(await rateLimit(env, "auth_callback", request, [[20, 300]]))) return errorJson("rate_limited", 429);
+  const url = new URL(request.url);
+  if (!signReady(env)) {
+    return wantsJson(request) ? errorJson("google_auth_not_configured", 409) : redirect("/?sign_in=google_auth_not_configured");
+  }
+  const state = url.searchParams.get("state") ?? "";
+  const code = url.searchParams.get("code") ?? "";
+  const stateHash = await sha256Hex(state);
+  const now = Math.floor(Date.now() / 1000);
+  const row = state
+    ? await env.DB.prepare("SELECT code_verifier, nonce, return_to, expires_at FROM oauth_states WHERE state_hash = ?").bind(stateHash).first()
+    : null;
+  if (!row || row.expires_at < now) return errorJson("invalid_oauth_state", 400);
+  await env.DB.prepare("DELETE FROM oauth_states WHERE state_hash = ?").bind(stateHash).run();
+  if (!code) return errorJson("invalid_oauth_state", 400);
+
+  const body = new URLSearchParams({
+    code, client_id: googleClientId(env), client_secret: googleClientSecret(env),
+    code_verifier: row.code_verifier, grant_type: "authorization_code",
+    redirect_uri: `${url.origin}/api/auth/google/callback`,
+  });
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body,
+  });
+  if (!tokenResponse.ok) return errorJson("oauth_exchange_failed", 502);
+  const tokenData = await tokenResponse.json();
+  const idToken = typeof tokenData?.id_token === "string" ? tokenData.id_token : "";
+  const parts = idToken.split(".");
+  if (parts.length !== 3) return errorJson("oauth_exchange_failed", 502);
+  let claims;
+  try { claims = JSON.parse(new TextDecoder().decode(b64urlDecode(parts[1]))); } catch { return errorJson("oauth_exchange_failed", 502); }
+  if (!claims || claims.nonce !== row.nonce || claims.aud !== googleClientId(env)) return errorJson("invalid_oauth_state", 400);
+
+  const userId = await upsertUser(env, {
+    googleSub: String(claims.sub ?? ""), email: claims.email, displayName: claims.name,
+  });
+  const token = randomToken();
+  await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
+    .bind(await sha256Hex(token), userId, now + SESSION_LIFETIME, now).run();
+  await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now).run();
+  let target = sanitizeReturnTo(row.return_to);
+  // Never bounce a signed-in visitor back into a login-gated route.
+  if (target.startsWith("/api/")) target = target === "/api/pay/portal" ? "/pricing/?signed_in=1" : "/?signed_in=1";
+  return new Response(null, { status: 302, headers: { Location: target, "Set-Cookie": sessionCookie(token), "cache-control": "no-store" } });
+}
+
+async function handleAuthMe(env, request) {
+  if (!(await rateLimit(env, "auth_me", request, [[60, 300]]))) return errorJson("rate_limited", 429);
+  const user = await sessionUser(env, request);
+  return json({ user: user ? { id: user.id, email: user.email, display_name: user.display_name } : null });
+}
+
+async function handleAuthLogout(env, request) {
+  if (!sameOrigin(request)) return errorJson("invalid_origin", 403);
+  if (!(await rateLimit(env, "auth_logout", request, [[60, 300]]))) return errorJson("rate_limited", 429);
+  const token = getCookie(request, SESSION_COOKIE);
+  if (token && env.DB) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+  }
+  return new Response(null, { status: 204, headers: { "Set-Cookie": clearCookie(SESSION_COOKIE) } });
+}
+
+// ---- payments ------------------------------------------------------------
+
+async function handlePayCheckout(env, request) {
+  const url = new URL(request.url);
+  const planKey = url.searchParams.get("plan") ?? "";
+  const plan = PLANS[planKey];
+  if (!plan) return errorJson("invalid_plan", 400);
+  if (!payReady(env)) return errorJson("payment_not_connected", 503);
+  if (!(await rateLimit(env, "pay_checkout", request, [[10, 300]]))) return errorJson("rate_limited", 429);
+
+  const user = await sessionUser(env, request);
+  if (!user) {
+    const back = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(planKey)}`;
+    return redirect(`${url.origin}/api/auth/google/start?return_to=${encodeURIComponent(back)}`);
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  let order = await env.DB.prepare(
+    "SELECT id FROM orders WHERE user_id = ? AND tier = ? AND billing_period = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1"
+  ).bind(user.id, plan.tier, plan.billing_period).first();
+  if (!order) {
+    order = { id: `ord_${randomToken().slice(0, 24)}` };
+    await env.DB.prepare(
+      "INSERT INTO orders (id, user_id, buyer_token_hash, tier, billing_period, amount_cents, currency, status, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, 'usd', 'pending', ?, ?)"
+    ).bind(order.id, user.id, await sha256Hex(`user:${user.id}`), plan.tier, plan.billing_period, plan.amount_cents, now, now).run();
+  }
+
+  const body = new URLSearchParams({
+    mode: plan.billing_period === "lifetime" ? "payment" : "subscription",
+    success_url: `${url.origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${url.origin}/?checkout=cancelled`,
+    client_reference_id: order.id,
+    "metadata[order_id]": order.id,
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(plan.amount_cents),
+    "line_items[0][price_data][product_data][name]": plan.name,
+    customer_email: user.email ?? "",
+  });
+  if (plan.billing_period !== "lifetime") {
+    body.set("line_items[0][price_data][recurring][interval]", plan.billing_period === "monthly" ? "month" : "year");
+  }
+  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${stripeKeyFor(env)}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+      "Idempotency-Key": order.id,
+    },
+    body,
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.url || !data?.id) return errorJson("payment_provider_error", 502);
+  await env.DB.prepare("UPDATE orders SET provider_session_id = ?, updated_at = ? WHERE id = ?").bind(data.id, now, order.id).run();
+  return redirect(data.url);
+}
+
+async function handlePayReturn(env, request) {
+  if (!(await rateLimit(env, "pay_return", request, [[60, 300]]))) return errorJson("rate_limited", 429);
+  const url = new URL(request.url);
+  const sessionId = url.searchParams.get("session_id") ?? "";
+  const unknown = { state: "unknown", tier: null, billing_period: null };
+  if (!sessionId || !env.DB) return json(unknown);
+  const order = await env.DB.prepare(
+    "SELECT status, tier, billing_period FROM orders WHERE provider_session_id = ?"
+  ).bind(sessionId).first();
+  if (!order) return json(unknown);
+  const state = order.status === "paid" ? "paid" : order.status === "pending" ? "pending" : "failed";
+  return json({ state, tier: state === "paid" ? order.tier : null, billing_period: state === "paid" ? order.billing_period : null });
+}
+
+async function handlePayPlan(env, request) {
+  if (!(await rateLimit(env, "pay_plan", request, [[60, 300]]))) return errorJson("rate_limited", 429);
+  if (!env.DB) return json(freePlan());
+  const { user, hashes } = await buyerHashes(env, request);
+  if (!user && hashes.length === 0) return json(freePlan());
+  const now = Math.floor(Date.now() / 1000);
+  const params = [...hashes, user?.id ?? ""];
+  const rows = (await env.DB.prepare(
+    "SELECT tier, billing_period, status, current_period_end FROM plans WHERE buyer_token_hash IN (?, ?) OR user_id = ? ORDER BY updated_at DESC"
+  ).bind(...params).all()).results ?? [];
+  const pack = rows.find((r) => r.tier === "teacher_pack");
+  if (pack) return json(paidPlan(pack.tier, pack.billing_period, pack.current_period_end ?? null, pack.status || "active"));
+  const live = rows.find((r) => (r.status === "active" || r.status === "past_due") && (r.current_period_end == null || r.current_period_end > now));
+  if (live) return json(paidPlan(live.tier, live.billing_period, live.current_period_end ?? null, live.status));
+  return json(freePlan());
+}
+
+async function handlePayPortal(env, request) {
+  if (!payReady(env)) return errorJson("payment_not_connected", 503);
+  if (!(await rateLimit(env, "pay_portal", request, [[10, 300]]))) return errorJson("rate_limited", 429);
+  const url = new URL(request.url);
+  const { user } = await buyerHashes(env, request);
+  if (!user) {
+    return wantsJson(request)
+      ? errorJson("sign_in_required", 401)
+      : redirect(`${url.origin}/api/auth/google/start?return_to=${encodeURIComponent("/api/pay/portal")}`);
+  }
+  const customer = await env.DB.prepare(
+    "SELECT provider_customer_id FROM orders WHERE user_id = ? AND provider_customer_id IS NOT NULL ORDER BY created_at DESC LIMIT 1"
+  ).bind(user.id).first();
+  if (!customer?.provider_customer_id) {
+    return wantsJson(request) ? errorJson("no_purchase", 404) : redirect("/pricing/?portal=no_purchase");
+  }
+  const body = new URLSearchParams({ customer: customer.provider_customer_id, return_url: `${url.origin}/pricing/` });
+  const response = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${stripeKeyFor(env)}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.url) return errorJson("payment_provider_error", 502);
+  return redirect(data.url);
+}
+
+async function handlePayWebhook(env, request) {
+  const secret = env.PAYMENT_WEBHOOK_SECRET ?? "";
+  if (!secret) return json({ received: false, error: "payment_not_connected" }, 503);
+  const raw = await request.text();
+  const header = request.headers.get("Stripe-Signature") ?? "";
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2).map((s) => s.trim())).filter((p) => p.length === 2));
+  const timestamp = parts.t;
+  const signatures = (header.match(/v1=[a-f0-9]+/gi) ?? []).map((s) => s.slice(3));
+  if (!timestamp || signatures.length === 0) return json({ received: false, error: "invalid_signature" }, 400);
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > 300) return json({ received: false, error: "invalid_signature" }, 400);
+  const expected = await hmacHex(secret, `${timestamp}.${raw}`);
+  if (!signatures.some((sig) => constantTimeEqual(sig, expected))) return json({ received: false, error: "invalid_signature" }, 400);
+
+  let event;
+  try { event = JSON.parse(raw); } catch { return json({ received: false, error: "invalid_signature" }, 400); }
+  const eventId = typeof event?.id === "string" ? event.id : "";
+  const eventType = typeof event?.type === "string" ? event.type : "";
+  if (!eventId || !eventType) return json({ received: false, error: "invalid_signature" }, 400);
+  const now = Math.floor(Date.now() / 1000);
+  const inserted = await env.DB.prepare("INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)")
+    .bind(eventId, eventType, now).run();
+  if (!inserted.meta?.changes) return json({ received: true, error: null });
+
+  const object = event.data?.object ?? {};
+  const orderId = object?.metadata?.order_id ?? object?.client_reference_id ?? null;
+
+  if (eventType === "checkout.session.completed") {
+    if (!orderId) return json({ received: true, error: null });
+    const order = await env.DB.prepare("SELECT id, tier, billing_period, user_id, buyer_token_hash, provider_session_id FROM orders WHERE id = ?").bind(orderId).first();
+    if (!order) return json({ received: true, error: null });
+    await env.DB.prepare(
+      "UPDATE orders SET status = 'paid', provider_customer_id = COALESCE(?, provider_customer_id), provider_subscription_id = COALESCE(?, provider_subscription_id), updated_at = ? WHERE id = ?"
+    ).bind(object.customer ?? null, object.subscription ?? null, now, orderId).run();
+    const periodEnd = order.billing_period === "monthly" ? now + 30 * 24 * 3600
+      : order.billing_period === "yearly" ? now + 365 * 24 * 3600 : null;
+    await env.DB.prepare(
+      "INSERT INTO plans (id, order_id, user_id, buyer_token_hash, provider_customer_id, provider_subscription_id, tier, billing_period, status, current_period_end, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?) " +
+      "ON CONFLICT (id) DO UPDATE SET status = 'active', provider_customer_id = excluded.provider_customer_id, provider_subscription_id = excluded.provider_subscription_id, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at"
+    ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
+    return json({ received: true, error: null });
+  }
+
+  if (eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
+    const subscriptionId = object?.id ?? null;
+    if (subscriptionId) {
+      const cancelled = eventType === "customer.subscription.deleted" || object?.status === "canceled";
+      const status = cancelled ? "cancelled" : (object?.status === "past_due" ? "past_due" : "active");
+      const periodEnd = typeof object?.current_period_end === "number" ? object.current_period_end : null;
+      await env.DB.prepare(
+        "UPDATE plans SET status = ?, current_period_end = ?, updated_at = ? WHERE provider_subscription_id = ?"
+      ).bind(status, cancelled ? periodEnd : periodEnd, now, subscriptionId).run();
+      if (cancelled) {
+        await env.DB.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE provider_subscription_id = ?").bind(now, subscriptionId).run();
+      }
+    }
+    return json({ received: true, error: null });
+  }
+
+  if (eventType === "charge.refunded" || eventType === "refund.updated" || eventType === "refund.created") {
+    if (orderId) {
+      await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
+      await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
+    }
+    return json({ received: true, error: null });
+  }
+
+  return json({ received: true, error: null });
+}
+
+// ---- contact -------------------------------------------------------------
+
+async function handleContact(env, request) {
+  if (!sameOrigin(request)) return errorJson("invalid_origin", 403);
+  if (!(await rateLimit(env, "contact", request, [[5, 3600], [20, 86400]]))) return errorJson("rate_limited", 429);
+  const raw = await request.text();
+  if (raw.length > 10000) return errorJson("payload_too_large", 413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return errorJson("invalid_input", 400); }
+  const email = typeof body?.email === "string" ? body.email.trim() : "";
+  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const settings = typeof body?.settings === "string" ? body.settings : "";
+  const emailOk = email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!emailOk || message.length < 1 || message.length > 5000 || settings.length > 2000) {
+    return errorJson("invalid_input", 400);
+  }
+  if (!env.DB) return errorJson("invalid_input", 400);
+  await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, settings, created_at) VALUES (?, ?, ?, ?, ?)")
+    .bind(crypto.randomUUID(), email, message, settings || null, Math.floor(Date.now() / 1000)).run();
+  return json({ accepted: true });
+}
+
+// ---- dispatch ------------------------------------------------------------
+
+export async function handleApi(request, env) {
+  const url = new URL(request.url);
+  const route = `${request.method} ${url.pathname}`;
+  try {
+    switch (route) {
+      case "GET /api/auth/config": return await handleAuthConfig(env, request);
+      case "GET /api/auth/google/start": return await handleAuthStart(env, request);
+      case "GET /api/auth/google/callback": return await handleAuthCallback(env, request);
+      case "GET /api/auth/me": return await handleAuthMe(env, request);
+      case "POST /api/auth/logout": return await handleAuthLogout(env, request);
+      case "GET /api/pay/checkout": return await handlePayCheckout(env, request);
+      case "GET /api/pay/return": return await handlePayReturn(env, request);
+      case "GET /api/pay/webhook":
+      case "POST /api/pay/webhook": return await handlePayWebhook(env, request);
+      case "GET /api/pay/plan": return await handlePayPlan(env, request);
+      case "GET /api/pay/portal": return await handlePayPortal(env, request);
+      case "POST /api/_site/contact": return await handleContact(env, request);
+      default: return errorJson("not_found", 404);
+    }
+  } catch (caught) {
+    console.error(`api-error ${route}: ${caught?.message ?? caught}`);
+    return errorJson("internal_error", 500);
+  }
+}

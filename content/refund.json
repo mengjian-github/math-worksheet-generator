@@ -1,0 +1,44 @@
+{
+  "title": "Refund Policy — Math Worksheet Generator",
+  "description": "Cancellation and refund terms for Math Worksheet Generator plans: cancel anytime, and when a refund applies to the $4.99/month, $42.99/year and $12.90 plans.",
+  "h1": "Refund Policy",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Back to the worksheet maker",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "cancel-anytime",
+      "title": "Cancel anytime",
+      "body": "Subscriptions can be cancelled at any time through the checkout provider or by writing through the [contact page](/contact/) form. Cancelling stops the next renewal; the plan stays active until the end of the period already paid for."
+    },
+    {
+      "id": "first-14-days",
+      "title": "Refunds in the first 14 days",
+      "body": "If a new subscription is not what you expected, write within 14 days of the purchase and the first payment is refunded in full. Renewal payments are refunded within 14 days of the charge only if the plan has not been used since the renewal."
+    },
+    {
+      "id": "teacher-pack",
+      "title": "Teacher Pack",
+      "body": "The Teacher Pack is a one-time purchase of $12.90 that does not renew. It can be refunded within 14 days of purchase if none of its batch versions or saved templates have been used."
+    },
+    {
+      "id": "how-to-request",
+      "title": "How to ask for a refund",
+      "body": "Send the request through the message form on the [contact page](/contact/) with the email address used at checkout and the date of the charge, so the purchase can be found. Refunds go back to the original payment method through Stripe and usually appear within a few business days."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

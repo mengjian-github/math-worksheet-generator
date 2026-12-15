@@ -1,0 +1,161 @@
+{
+  "title": "Pricing — Math Worksheet Generator",
+  "description": "The core worksheet generator is free, no sign-in. Teacher plans add batch versions, saved templates and a commercial print licence — monthly, yearly or a one-time pack.",
+  "h1": "Pricing — plans for teachers and parents",
+  "heroText": "Everyday worksheet making stays free. The paid plans are for teachers who need a whole class set in one go, templates they can reuse every term, or a commercial print licence — and for parents who prefer to buy once.",
+  "ctas": [
+    {
+      "label": "Use the free generator",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Get Teacher yearly",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "teacher-annual",
+      "provider": "stripe"
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "The plans",
+      "body": "Three ways to buy the same extras: a monthly subscription, a yearly one (the default view below — toggle to Monthly to pay $4.99 month by month), or a one-time pack. Checkout is secure via Stripe, and subscriptions can be cancelled at any time.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. The full core generator: every grade, operation and difficulty, live preview, a separate answer key, A4 and US Letter printing with local PDF, offline after the page loads, no sign-in, no watermark."
+        },
+        {
+          "title": "Teacher",
+          "body": "For teachers who set work for several classes or groups each week. Adds batch versions — a whole class set in one click — teacher templates you save and reuse, and a commercial print licence. Yearly view (default): $3.58 per month, billed $42.99 yearly, saving 28% against monthly. Monthly view: $4.99 per month."
+        },
+        {
+          "title": "Teacher Pack",
+          "body": "$12.90 once, yours for good. For parents and occasional teachers who would rather not subscribe: batch variants and teacher templates without any renewal, plus the commercial print licence."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "Everything in the Free column is included in both paid options, unchanged.",
+      "table": {
+        "caption": "Plan comparison",
+        "columns": [
+          "Free",
+          "Teacher",
+          "Teacher Pack"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Billing",
+              "free",
+              "$4.99 a month or $42.99 a year"
+            ]
+          },
+          {
+            "cells": [
+              "Batch versions per generation",
+              "1",
+              "30"
+            ]
+          },
+          {
+            "cells": [
+              "Saved templates",
+              "—",
+              "20"
+            ]
+          },
+          {
+            "cells": [
+              "Commercial print licence",
+              "—",
+              "Included"
+            ]
+          },
+          {
+            "cells": [
+              "Offline after page load",
+              "Yes",
+              "Yes"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Billing, cancelling and refunds in brief."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What happens if I cancel a Teacher subscription?",
+      "answer": "The subscription stays active until the end of the period you paid for, then the account drops back to the free core generator. Worksheets you have already printed are yours and nothing about them changes."
+    },
+    {
+      "question": "How do refunds work?",
+      "answer": "Eligibility, the process and the timing are set out on the [refund policy page](/refund/). If a charge went wrong, also write through the [contact form](/contact/) with the plan name, the date and the email used at checkout, and it will be sorted out."
+    },
+    {
+      "question": "What can I pay with?",
+      "answer": "Checkout runs on Stripe and accepts cards, Apple Pay and Google Pay. Any tax due is shown on the hosted checkout before you confirm the payment."
+    },
+    {
+      "question": "Does paying change the worksheets themselves?",
+      "answer": "No. A paid plan never improves or unlocks the sheets — the free core already produces the same problems, answer key and print quality. What it adds is scale and convenience: class sets in one go, saved templates and the commercial licence, within the limits shown in the table above."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Pricing — Math Worksheet Generator"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What happens if I cancel a Teacher subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The subscription stays active until the end of the period you paid for, then the account drops back to the free core generator. Worksheets already printed are unaffected."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do refunds work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Eligibility, process and timing are set out on the refund policy page. If a charge went wrong, contact the site with the plan name, the date and the email used at checkout."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What can I pay with?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Checkout runs on Stripe and accepts cards, Apple Pay and Google Pay. Any tax due is shown on the hosted checkout before payment."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does paying change the worksheets themselves?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Paid plans add scale and convenience — class sets in one go, saved templates and the commercial licence — never different or better worksheets than the free core produces."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

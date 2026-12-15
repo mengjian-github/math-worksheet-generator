@@ -1,0 +1,18 @@
+{
+  "/images/worksheet-at-table.png": {
+    "width": 867,
+    "height": 1300,
+    "variants": [
+      {
+        "src": "/images/derived/worksheet-at-table.w480.avif",
+        "width": 480,
+        "format": "avif"
+      },
+      {
+        "src": "/images/derived/worksheet-at-table.w480.webp",
+        "width": 480,
+        "format": "webp"
+      }
+    ]
+  }
+}
