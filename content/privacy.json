@@ -40,6 +40,11 @@
       "id": "cookies",
       "title": "Cookies and local storage",
       "body": "This site uses only the small amount of local storage and strictly necessary cookies it needs to run. There are no advertising or cross-site tracking cookies. The [cookie notice](/cookies/) lists what is stored in detail."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "schema": {
