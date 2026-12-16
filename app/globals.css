@@ -123,10 +123,9 @@ html { scroll-behavior: smooth; }
 /* Painted bands span the shell's content box, so every container keeps an
    inner gutter: text never sits on a band's own left edge. */
 .site-shell .ss-container { padding-inline: var(--ss-gutter, 1.25rem); }
-/* Banded sections keep the inner gutter (their paint reaches the edge);
-   unbanded ones sit on the shell's shared edge like the hero and footer. */
+/* Banded home sections paint inside the shell's content box, so every
+   container shares the shell's one text edge — no inner gutter. */
 .site-shell .home-sections .ss-container { padding-inline: 0; }
-.site-shell .home-sections .ss-band .ss-container { padding-inline: var(--ss-gutter, 1.25rem); }
 
 /* ---------- home ---------- */
 main { display: block; }
