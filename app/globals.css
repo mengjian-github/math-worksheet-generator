@@ -149,9 +149,15 @@ main { display: block; }
 .legal-head h1 { font-size: var(--step-3); }
 .site-shell .ss-hero h1 { font-size: var(--step-4); }
 /* Reading measure: body copy and the hero intro stay near 45-75 characters a
-   line so the eye does not lose the next line's start on wide screens. */
+   line so the eye does not lose the next line's start on wide screens. `ch` is
+   the width of "0", wider than an average lowercase letter, so ~55ch lands the
+   actual count in that band on this 16px face (72ch ran ~90 characters a line). */
 .site-shell .copy-paragraph,
-.site-shell .ss-hero-intro p { max-width: 72ch; }
+.site-shell .legal-lead,
+.site-shell .legal-section-body,
+.site-shell .plan-manage,
+.site-shell .ss-faq-answer p,
+.site-shell .ss-hero-intro p { max-width: 55ch; }
 .home-sections {
   display: flex;
   flex-direction: column;
@@ -173,6 +179,14 @@ main { display: block; }
   border-radius: var(--radius-card);
   border: 1.5px solid var(--line);
   background: var(--surface);
+}
+/* A section figure sits beside its prose (Section's aside column): a portrait
+   source must not tower over the text and leave a tall empty column under it.
+   One bounded frame keeps the two columns level; the photo crops, never
+   stretches. */
+.section-figure img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
 }
 .section-figure figcaption {
   font-size: 15px;
