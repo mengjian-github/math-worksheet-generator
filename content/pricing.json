@@ -1,0 +1,214 @@
+{
+  "title": "Pricing – Math Worksheet Generator",
+  "description": "Plans for teachers and parents. The full worksheet generator stays free; the Teacher plan adds class packs and saved setups from $2.99 a month.",
+  "h1": "Math Worksheet Generator pricing",
+  "heroText": "Everything the generator does today stays free, for good. These plans are for the teacher who wants a different paper for every student in one click, and setups saved for next term.",
+  "ctas": [
+    {
+      "label": "Keep using the free generator",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "The plans",
+      "body": "One subscription covers everything a class teacher needs; the template pack is a one-time buy for anyone who prefers not to subscribe.",
+      "items": [
+        {
+          "title": "Free — the whole generator, $0",
+          "body": "Every grade, operation, difficulty and question count, live preview, reshuffle, separate answer key, A4 and US Letter printing, PDF, offline use. No sign-up, no ads, no watermark."
+        },
+        {
+          "title": "Teacher — $0.99 for your first month, then $2.99/month (regular price $2.99)",
+          "body": "Class packs in one click — 12 different versions of the same worksheet, so each student gets their own. Class header templates: your class name on every page. Save up to 40 worksheet setups to reuse next term. Everything in Free, still ad-free. Cancel anytime."
+        },
+        {
+          "title": "Teacher (yearly) — $2.42/month, billed $29 yearly (monthly plan would be $35.88 — save 19%)",
+          "body": "The same class packs, header templates and 40 saved setups, one payment for the whole school year. Cancel anytime."
+        },
+        {
+          "title": "Teacher Template Pack — $12.90 once",
+          "body": "Buy the layouts once, use them every year: 40 print-ready worksheet layouts and class headers, with batch variants included while you own the pack. No renewal."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "",
+      "table": {
+        "caption": "Plan differences",
+        "columns": [
+          "Feature",
+          "Free",
+          "Teacher",
+          "Teacher yearly",
+          "Template Pack"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Price",
+              "$0",
+              "$0.99 first month, then $2.99/month",
+              "$2.42/month, billed $29 yearly",
+              "$12.90 once"
+            ],
+            "status": "working",
+            "recordKey": "plan-price",
+            "observedAt": "2026-12-15"
+          },
+          {
+            "cells": [
+              "Full generator, answer key, printing, offline",
+              "Yes",
+              "Yes",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "plan-core",
+            "observedAt": "2026-12-15"
+          },
+          {
+            "cells": [
+              "Batch variants per generation",
+              "—",
+              "12",
+              "12",
+              "12"
+            ],
+            "status": "working",
+            "recordKey": "plan-batch",
+            "observedAt": "2026-12-15"
+          },
+          {
+            "cells": [
+              "Class header templates",
+              "—",
+              "Yes",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "plan-headers",
+            "observedAt": "2026-12-15"
+          },
+          {
+            "cells": [
+              "Saved worksheet setups",
+              "—",
+              "40",
+              "40",
+              "—"
+            ],
+            "status": "working",
+            "recordKey": "plan-saved",
+            "observedAt": "2026-12-15"
+          },
+          {
+            "cells": [
+              "Renews",
+              "Never",
+              "Monthly, cancel anytime",
+              "Yearly, cancel anytime",
+              "Never"
+            ],
+            "status": "working",
+            "recordKey": "plan-renews",
+            "observedAt": "2026-12-15"
+          }
+        ],
+        "lastCheckedAt": "2026-12-15"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "Payments run through Stripe's hosted checkout; card, Apple Pay, Google Pay and Link are accepted, and the checkout states any tax."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How does the first month $0.99 offer work?",
+      "answer": "New customers pay $0.99 for their first month of the Teacher plan, then $2.99/month from the second month. It applies to the first purchase only — if you cancel and come back, the regular $2.99/month applies. Cancel anytime, even during the first month."
+    },
+    {
+      "question": "How do I cancel a subscription?",
+      "answer": "Cancel from your account settings in two clicks; no reason is required. Cancelling keeps your plan active until the end of the period you have paid for, and nothing is charged after that. Your saved setups stop syncing when the period ends."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "Subscriptions can be cancelled anytime, which stops all future charges; see the full refund terms on the [refund page](/refund/). One-time Template Pack purchases can be refunded within 14 days if you have not downloaded the pack — [write to us](/contact/) through the contact form."
+    },
+    {
+      "question": "Do batch variants and saved setups stay after I downgrade?",
+      "answer": "No. Batch variants per generation, header templates and saved setups are Teacher-plan features (see the [plan comparison](/pricing/) above for the exact counts). If your plan ends, the free generator keeps working exactly as before, without those extras."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Math Worksheet Generator — Teacher plan",
+        "description": "Class packs of 12 worksheet variants per generation, class header templates and up to 40 saved setups, on top of the free generator.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Math Worksheet Generator"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Teacher monthly",
+            "price": "2.99",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Teacher yearly",
+            "price": "29.00",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Teacher Template Pack",
+            "price": "12.90",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the first month $0.99 offer work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "New customers pay $0.99 for their first month of the Teacher plan, then $2.99/month from the second month. It applies to the first purchase only; cancel anytime."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel a subscription?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancel from your account settings in two clicks, no reason required. The plan stays active until the end of the paid period and nothing is charged after that."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Subscriptions can be cancelled anytime, stopping future charges; one-time Template Pack purchases can be refunded within 14 days if not downloaded."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

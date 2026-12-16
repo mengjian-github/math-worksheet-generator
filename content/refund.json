@@ -1,0 +1,44 @@
+{
+  "title": "Refund Policy – Math Worksheet Generator",
+  "description": "Refunds for the Teacher plan and the Teacher Template Pack: 14 days for subscriptions, 30 days for the one-time pack, cancelled anytime.",
+  "h1": "Refund Policy",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "See pricing and plans",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-this-covers",
+      "title": "What this policy covers",
+      "body": "This policy covers the two paid offerings on Math Worksheet Generator: the Teacher plan ($2.99 a month or $29 a year) and the Teacher Template Pack ($12.90 once). The free generator needs no payment, so nothing here applies to it. Whether you print on A4 paper or US Letter, the worksheets you make are always free."
+    },
+    {
+      "id": "teacher-plan",
+      "title": "Teacher plan refunds",
+      "body": "You can cancel the Teacher plan at any time, and cancellation stops the next charge. If a month or a year of the plan did not work for you, write to us through the form on the contact page within 14 days of the charge and we will refund it. The intro offer for new customers (first month $0.99, then $2.99 a month) follows the same 14-day rule on the $0.99 first payment."
+    },
+    {
+      "id": "template-pack",
+      "title": "Teacher Template Pack refunds",
+      "body": "The Teacher Template Pack is a one-time purchase of 40 template bundles. If the pack does not suit your classroom use — for example, the template bundles for multiplication and division drills or math facts practice turn out not to match your grade level — contact us within 30 days of purchase for a full refund. You do not need to return anything."
+    },
+    {
+      "id": "how-to-request",
+      "title": "How to request a refund",
+      "body": "Open the form on the contact page and include the email address you paid with, the date of the charge, and whether it was the Teacher plan or the Template Pack. Refunds are issued to the original payment method, usually within 5 business days. If a generated sheet gave you duplicate problems or clipped pages, mention which settings you used so we can fix it. Questions about what the paid plans include are answered on the pricing page."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refund Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

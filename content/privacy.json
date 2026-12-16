@@ -1,0 +1,47 @@
+{
+  "title": "Privacy Policy – Math Worksheet Generator",
+  "description": "How this site handles data: worksheet settings stay in your browser, sign-in email and payment records are covered here, and there are no advertising or tracking cookies.",
+  "h1": "Privacy Policy",
+  "heroText": "Short version: the generator runs in your browser, so the worksheets you make never leave your device. What little the site does hold is described below.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "data",
+      "title": "What the site handles",
+      "body": "Three kinds of data touch this site, none of them your worksheet content.",
+      "items": [
+        {
+          "title": "Tool settings and generated pages",
+          "body": "Your grade, operations and question count choices, and the worksheets generated from them, stay in your browser. They are not uploaded or stored on any server, and closing the tab clears them."
+        },
+        {
+          "title": "Account email",
+          "body": "If you sign in or buy a plan, we hold your email address for sign-in, receipts and plan notices, while your account is open. Ask us to delete it and it is deleted."
+        },
+        {
+          "title": "Payment details",
+          "body": "Payments run through Stripe's hosted checkout. Card details go to Stripe and are never seen or stored by this site."
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no advertising or tracking cookies. Only the cookies sign-in and checkout strictly need are set, and clearing this site's cookies in your browser withdraws that consent entirely."
+    },
+    {
+      "id": "rights",
+      "title": "Your rights",
+      "body": "You can ask what data we hold about you, ask for a copy, or ask for it to be deleted — [write through the contact form](/contact/) and we will handle it. No analytics run on this site by default, so there is no usage profile to export."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Privacy Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

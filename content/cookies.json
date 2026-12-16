@@ -1,0 +1,39 @@
+{
+  "title": "Cookie Policy – Math Worksheet Generator",
+  "description": "How Math Worksheet Generator uses cookies: what is stored on your device, what is not tracked, and how to clear or block cookies in your browser.",
+  "h1": "Cookie Policy",
+  "heroText": "",
+  "ctas": [
+    {
+      "label": "Back to the worksheet generator",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-we-store",
+      "title": "What this site stores",
+      "body": "Math Worksheet Generator creates printable worksheets in your browser, so most of what you do never leaves your device. Your grade level, operations, number range and question count are saved in your browser's local storage so the next printable worksheet you open starts where you left off. Everything else the page needs is computed on your device as well: every printable worksheet, and the matching answer key, is produced locally in your browser. This storage stays on your device and is never sent to us."
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies we may set",
+      "body": "If you buy the Teacher plan, the payment provider (Stripe) may set cookies during checkout to process your payment securely. We do not set advertising or tracking cookies, and we do not run third-party analytics on the generator pages."
+    },
+    {
+      "id": "clearing",
+      "title": "Clearing stored settings",
+      "body": "You can remove everything this site keeps by clearing your browser's site data for this domain. Your saved worksheet preferences will be deleted and the generator will return to its default settings. No account exists to delete, because the free tool works without one."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

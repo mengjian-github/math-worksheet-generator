@@ -1,0 +1,1278 @@
+{
+  "title": "Math Worksheet Generator – Free Printable Worksheets & Answer Keys",
+  "description": "Make printable math worksheets in your browser: choose grade, operations, difficulty and count, then print with a separate answer key. Free, works offline, no sign-up.",
+  "brandName": "Math Worksheet Generator",
+  "domain": "math-worksheet-generator.shipsite-preview.dev",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Math Worksheet Generator – Free Printable Worksheets & Answer Keys",
+    "description": "Free math worksheet generator for printable arithmetic practice with a matching answer key. Choose grade, operations and question count, print on A4 or US Letter.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Generator",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "d24ef647ba9c7c8439cfb517622de7fcf98fa522748360ce19f3caa16c6eae14",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:c1e166895222ca295fbf770565982303acac5e331544c5f0ce584eeb6c943aaa",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Pricing – Math Worksheet Generator",
+    "description": "Plans for teachers and parents. The full worksheet generator stays free; the Teacher plan adds class packs and saved setups from $2.99 a month.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "a10e95878a3c3760250462c9369abc9e3941ede39d12f86a84bfe14bb081cb29",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:cf644ab30f851993a70f6b9afc6668d88a829eed6a5145fe0a1d98d0f025851d",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Math Worksheet Generator",
+    "description": "Found a wrong answer, a missing feature, or a billing question? Write through the form on this page and tell us what you generated and what you expected.",
+    "index": true,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "870c6c6ab61af43c3d3c5af69e49c33b4600bb7cf107acabb3f1c97932b813f6",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:ef3f7e29a4a610cdd6b64d3e4f3c6363506104431b293f0c515b643699826b48",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy Policy – Math Worksheet Generator",
+    "description": "How this site handles data: worksheet settings stay in your browser, sign-in email and payment records are covered here, and there are no advertising or tracking cookies.",
+    "index": false,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "37baf50731910c53da97ecadec2aafde834dd21927f26e6b4fa3dfd0991aed9c",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:a54aa2e84d70c2311275bbbfa3a5f11f364c01b88db61fdacfe1e40fbb44c010",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms of Use – Math Worksheet Generator",
+    "description": "The terms for using this site: what the tool is for, printable classroom use of what you generate, and the limits of our responsibility.",
+    "index": false,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "efe763e155c671a5973e8a00839e66e391aec06062b311a57433ee9ce2bffad8",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:6d74e0380f0e19e16180d8d4815e4a39f26a339819d5f866eb72a86aea0b7ea0",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "Cookie Policy – Math Worksheet Generator",
+    "description": "How Math Worksheet Generator uses cookies: what is stored on your device, what is not tracked, and how to clear or block cookies in your browser.",
+    "index": false,
+    "canonical": "/cookies/",
+    "navLabel": "Cookie Policy – Math Worksheet Generator",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/cookies/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "a476e899ca029963296220e97670eecd3703038a56944f0f4b83ac5360cf5707",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:e1d4270ac7459669fedea4f015baf5d42d7f3d0b35369d3309eb812bbc8af5be",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Refund Policy – Math Worksheet Generator",
+    "description": "Refunds for the Teacher plan and the Teacher Template Pack: 14 days for subscriptions, 30 days for the one-time pack, cancelled anytime.",
+    "index": false,
+    "canonical": "/refund/",
+    "navLabel": "Refund Policy – Math Worksheet Generator",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "06267dc76f7cb0812073ac0d3858ffd3b4d19c5dc928085b6c5c04dbc96018f2",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:0d62454a5bf958aac290c8f2230784413c7dc58ded8cfb73ce31f0247c9bb7e7",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-16"
+  }
+],
+  "nav": [
+  {
+    "label": "Generator",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#eef1f4",
+  "surface": "#ffffff",
+  "text": "#1c2a3a",
+  "accent": "#274690",
+  "font": "system-ui, sans-serif"
+},
+  "visual": {
+  "layoutArchetype": "",
+  "navigationModel": "",
+  "heroComposition": "",
+  "radiusFamily": "",
+  "buttonGeometry": "",
+  "surfaceTreatment": "",
+  "backgroundTexture": "",
+  "dataDisplay": "",
+  "iconLanguage": "",
+  "sectionSequence": [
+    "tool-stage",
+    "how-it-works-correctness",
+    "operations",
+    "printing-and-offline",
+    "faq",
+    "get-started"
+  ],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "",
+    "",
+    ""
+  ],
+  "typeScale": 1.45,
+  "headingWeight": 700,
+  "headingCase": "none",
+  "contentMeasure": 68,
+  "maxWidth": 1160,
+  "colors": {
+    "background": "#eef1f4",
+    "surface": "#ffffff",
+    "text": "#1c2a3a",
+    "accent": "#274690",
+    "secondary": "#b3261e",
+    "gradient": {
+      "angle": 195,
+      "from": "#d6dce8",
+      "to": "#b2bed6"
+    },
+    "font": "'Public Sans','Anek Latin',sans-serif",
+    "headingFont": "'Anek Latin','Public Sans',sans-serif"
+  },
+  "variantDefaults": {
+    "hero": "",
+    "tool": "",
+    "cards": "",
+    "faq": "",
+    "actions": "",
+    "media": "",
+    "table": "",
+    "toast": "",
+    "steps": "",
+    "form": ""
+  },
+  "aestheticDirection": "",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1,
+      "section": 1
+    },
+    "displayFloorBoost": 1,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 1,
+      "distance": 1,
+      "ease": "cubic-bezier(0.3,0,0.2,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Blue problems, red answers.",
+    "lede": "Make a printable math worksheet with its own answer key in your browser — free, offline-ready, no sign-up."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "stack",
+        "variant": "ink-field",
+        "children": [
+          {
+            "type": "hero",
+            "variant": "tool-title",
+            "emphasis": "lead"
+          },
+          {
+            "type": "tool",
+            "variant": "worksheet-card",
+            "label": "generator",
+            "capability": "mwg-generator",
+            "motion": "Generate 按下 scale(0.98)；题纸与答案键以 160ms 上移淡入原地展开；prefers-reduc"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "prose",
+                "source": "how-it-works"
+              },
+              {
+                "type": "steps",
+                "source": "how-it-works"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "prose",
+                "source": "correctness"
+              },
+              {
+                "type": "cards",
+                "variant": "rule-rows",
+                "source": "correctness"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "type": "prose",
+            "source": "operations"
+          },
+          {
+            "type": "cards",
+            "variant": "definition-rows",
+            "source": "operations"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "prose",
+                "source": "printing-and-offline"
+              }
+            ]
+          },
+          {
+            "type": "aside",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "source": "printing-and-offline"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "faq"
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "type": "prose",
+            "source": "get-started"
+          },
+          {
+            "type": "actions",
+            "variant": "quiet-verb"
+          }
+        ]
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "page-title"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "cards",
+              "variant": "plan-cards",
+              "source": "plans"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "variant": "plan-comparison",
+          "source": "comparison",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "page-title"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "form",
+                  "variant": "message-form",
+                  "capability": "contact-message",
+                  "children": [
+                    {
+                      "type": "input",
+                      "label": "Your name",
+                      "name": "name",
+                      "required": true,
+                      "inputType": "text"
+                    },
+                    {
+                      "type": "input",
+                      "label": "Your email",
+                      "name": "email",
+                      "required": true,
+                      "inputType": "email"
+                    },
+                    {
+                      "type": "textarea",
+                      "label": "Your message",
+                      "name": "message",
+                      "required": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "what-to-write"
+                },
+                {
+                  "type": "cards",
+                  "variant": "definition-rows",
+                  "source": "what-to-write"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "source": "limits"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "page-title"
+        },
+        {
+          "type": "prose",
+          "source": "data"
+        },
+        {
+          "type": "prose",
+          "source": "cookies"
+        },
+        {
+          "type": "prose",
+          "source": "rights"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "page-title"
+        },
+        {
+          "type": "prose",
+          "source": "use"
+        },
+        {
+          "type": "prose",
+          "source": "warranty"
+        },
+        {
+          "type": "prose",
+          "source": "accounts-and-purchases"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/cookies/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "page-title"
+        },
+        {
+          "type": "prose",
+          "source": "what-we-store"
+        },
+        {
+          "type": "prose",
+          "source": "cookies"
+        },
+        {
+          "type": "prose",
+          "source": "clearing"
+        },
+        {
+          "type": "actions",
+          "variant": "quiet-verb"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "page-title"
+        },
+        {
+          "type": "prose",
+          "source": "what-this-covers"
+        },
+        {
+          "type": "prose",
+          "source": "teacher-plan"
+        },
+        {
+          "type": "prose",
+          "source": "template-pack"
+        },
+        {
+          "type": "prose",
+          "source": "how-to-request"
+        },
+        {
+          "type": "actions",
+          "variant": "quiet-verb"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "stack",
+          "variant": "ink-field",
+          "children": [
+            {
+              "type": "hero",
+              "variant": "tool-title",
+              "emphasis": "lead"
+            },
+            {
+              "type": "tool",
+              "variant": "worksheet-card",
+              "label": "generator",
+              "capability": "mwg-generator",
+              "motion": "Generate 按下 scale(0.98)；题纸与答案键以 160ms 上移淡入原地展开；prefers-reduc"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "how-it-works"
+                },
+                {
+                  "type": "steps",
+                  "source": "how-it-works"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "correctness"
+                },
+                {
+                  "type": "cards",
+                  "variant": "rule-rows",
+                  "source": "correctness"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "operations"
+            },
+            {
+              "type": "cards",
+              "variant": "definition-rows",
+              "source": "operations"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "printing-and-offline"
+                }
+              ]
+            },
+            {
+              "type": "aside",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "source": "printing-and-offline"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "faq"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "get-started"
+            },
+            {
+              "type": "actions",
+              "variant": "quiet-verb"
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [
+  {
+    "id": "contact-message",
+    "title": "Send a support message",
+    "summary": "把访客在联系表单里写的姓名、邮箱与留言整理后通过站点联系通道发给站长。",
+    "operation": "text-transform",
+    "params": {
+      "pipeline": [
+        "trim",
+        "collapse-whitespace"
+      ],
+      "sourceInput": "message"
+    },
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "留言通过站点的联系接口发送，只有站长收到；站点不保存浏览器里的草稿以外的副本。",
+    "inputs": [
+      {
+        "id": "name",
+        "kind": "text",
+        "label": "Your name",
+        "required": true
+      },
+      {
+        "id": "email",
+        "kind": "text",
+        "label": "Your email",
+        "required": true
+      },
+      {
+        "id": "message",
+        "kind": "text",
+        "label": "Your message",
+        "required": true,
+        "multiline": true
+      }
+    ],
+    "outputs": [
+      {
+        "kind": "text",
+        "label": "Delivery status"
+      }
+    ],
+    "states": {
+      "idle": "表单为空，发送按钮降低对比并写明还缺什么",
+      "working": "Sending…",
+      "success": "状态行确认 Message sent，我们通常几天内回复",
+      "error": "状态行指出缺失或无效的字段，保留已填内容",
+      "empty": "No result yet"
+    },
+    "validation": [
+      {
+        "id": "email-format",
+        "rule": "email 必须包含 @ 与域名",
+        "message": "Please enter a valid email address."
+      },
+      {
+        "id": "message-length",
+        "rule": "message 至少 10 个字符",
+        "message": "Please tell us a little more."
+      }
+    ],
+    "limits": {
+      "maxInputBytes": 20000,
+      "notes": "单条留言最长 20000 字节"
+    },
+    "telemetry": [
+      "contact-submit"
+    ]
+  }
+],
+  "toolSpecs": [
+  {
+    "id": "mwg-generator",
+    "title": "Math Worksheet Generator",
+    "jtbd": "Generates a printable arithmetic worksheet with matching answer key in the browser from chosen grade, operations, difficulty and question count; exact division, non-negative subtraction, no duplicates, no clipped pages on A4/US Letter.",
+    "inputs": [
+      {
+        "id": "grade",
+        "kind": "select",
+        "label": "Grade",
+        "required": true,
+        "options": [
+          {
+            "value": "grade-1",
+            "label": "Grade 1"
+          },
+          {
+            "value": "grade-2",
+            "label": "Grade 2"
+          },
+          {
+            "value": "grade-3",
+            "label": "Grade 3"
+          },
+          {
+            "value": "grade-4",
+            "label": "Grade 4"
+          },
+          {
+            "value": "grade-5",
+            "label": "Grade 5"
+          }
+        ]
+      },
+      {
+        "id": "operations",
+        "kind": "select",
+        "label": "Operations",
+        "required": true,
+        "options": [
+          {
+            "value": "addition",
+            "label": "Addition"
+          },
+          {
+            "value": "subtraction",
+            "label": "Subtraction"
+          },
+          {
+            "value": "multiplication",
+            "label": "Multiplication"
+          },
+          {
+            "value": "division",
+            "label": "Division"
+          }
+        ]
+      },
+      {
+        "id": "difficulty",
+        "kind": "select",
+        "label": "Difficulty",
+        "required": true,
+        "options": [
+          {
+            "value": "easy",
+            "label": "Easy"
+          },
+          {
+            "value": "medium",
+            "label": "Medium"
+          },
+          {
+            "value": "hard",
+            "label": "Hard"
+          }
+        ]
+      },
+      {
+        "id": "questions",
+        "kind": "select",
+        "label": "Questions",
+        "required": true,
+        "options": [
+          {
+            "value": "10",
+            "label": "10"
+          },
+          {
+            "value": "20",
+            "label": "20"
+          },
+          {
+            "value": "30",
+            "label": "30"
+          },
+          {
+            "value": "40",
+            "label": "40"
+          }
+        ]
+      },
+      {
+        "id": "paper",
+        "kind": "select",
+        "label": "Paper size",
+        "required": true,
+        "options": [
+          {
+            "value": "a4",
+            "label": "A4"
+          },
+          {
+            "value": "us-letter",
+            "label": "US Letter"
+          }
+        ]
+      }
+    ],
+    "output": {
+      "label": "Printable worksheet and matching answer key",
+      "description": "同一卡内展开的题纸：Name/Date 行、设置题头行（Grade · Operations · Difficulty · N questions）、两栏编号题列（浅方格底），下方是批改红两栏答案键（题号一一对应）；Check answers 给出规则自检结果，Print / Save as file 按 A4/US Letter 走浏览器打印，答案键单独成页。"
+    },
+    "acceptance": [
+      {
+        "id": "addition-basic",
+        "given": {
+          "grade": "grade-3",
+          "operations": "addition",
+          "difficulty": "easy",
+          "questions": "10",
+          "paper": "a4"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Grade 3"
+          },
+          {
+            "kind": "contains",
+            "value": "10 questions"
+          },
+          {
+            "kind": "contains",
+            "value": "Answer key"
+          },
+          {
+            "kind": "not-contains",
+            "value": "×"
+          },
+          {
+            "kind": "not-contains",
+            "value": "÷"
+          }
+        ]
+      },
+      {
+        "id": "division-exact",
+        "given": {
+          "grade": "grade-4",
+          "operations": "division",
+          "difficulty": "medium",
+          "questions": "20",
+          "paper": "us-letter"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Grade 4"
+          },
+          {
+            "kind": "contains",
+            "value": "20 questions"
+          },
+          {
+            "kind": "contains",
+            "value": "US Letter"
+          },
+          {
+            "kind": "not-contains",
+            "value": "×"
+          }
+        ]
+      },
+      {
+        "id": "subtraction-nonnegative",
+        "given": {
+          "grade": "grade-1",
+          "operations": "subtraction",
+          "difficulty": "easy",
+          "questions": "10",
+          "paper": "a4"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Grade 1"
+          },
+          {
+            "kind": "contains",
+            "value": "10 questions"
+          },
+          {
+            "kind": "contains",
+            "value": "Answer key"
+          },
+          {
+            "kind": "not-contains",
+            "value": "÷"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "年级、运算、难度与题数只在浏览器里算出题纸与答案键，不上传任何内容；纸型与打印同样在本机完成。"
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Generates a printable arithmetic worksheet with matching answer key in the browser from chosen grade, operations, difficulty and question count; exact division, non-negative subtraction, no duplicates, no clipped pages on A4/US Letter."],"requiresAuth":true,"requiresBilling":true},
+  "publicSalesAllowed": true,
+  "freeFirstLaunch": null,
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "2704b31389635cd409a7a6c2d409dc2db1b983822d9cb253bc7d46d1be281a31",
+  "assetPlan": [
+  {
+    "path": "/images/worksheet-at-table.png",
+    "subject": "",
+    "purpose": "",
+    "alt": "A student solving printed arithmetic problems at a wooden table",
+    "source": "https://images.pexels.com/photos/7015903/pexels-photo-7015903.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/high-angle-shot-of-a-person-solving-mathematical-problem-on-wooden-surface-7015903/",
+    "license": "pexels-license",
+    "attribution": "cottonbro studio via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "printing-and-offline",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "",
+    "caption": "Printed practice from the generator, ready for pencil work."
+  },
+  {
+    "path": "/images/entities/plan-price.svg",
+    "subject": "Price",
+    "purpose": "",
+    "alt": "Price",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-price",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-core.svg",
+    "subject": "Full generator, answer key, printing, offline",
+    "purpose": "",
+    "alt": "Full generator, answer key, printing, offline",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-core",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-batch.svg",
+    "subject": "Batch variants per generation",
+    "purpose": "",
+    "alt": "Batch variants per generation",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-batch",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-headers.svg",
+    "subject": "Class header templates",
+    "purpose": "",
+    "alt": "Class header templates",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-headers",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-saved.svg",
+    "subject": "Saved worksheet setups",
+    "purpose": "",
+    "alt": "Saved worksheet setups",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-saved",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/plan-renews.svg",
+    "subject": "Renews",
+    "purpose": "",
+    "alt": "Renews",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "plan-renews",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#eef1f4;--surface:#ffffff;--text:#1c2a3a;--accent:#274690;--on-accent:#ffffff;--accent-deep:#1d3670;--secondary:#b3261e;--ink-soft:#52627a;--line:#d8dfe7;--sheet-rule:#dde6ef;--radius-card:14px;--radius-control:9px;--font-display:'Anek Latin','Public Sans',sans-serif;--font-body:'Public Sans','Anek Latin',sans-serif}\nhtml{background:var(--background);color:var(--text);font-family:var(--font-body);line-height:1.6;-webkit-font-smoothing:antialiased}\nh1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-0.015em;line-height:1.15;text-wrap:balance}\na{color:var(--accent)}\nbutton,select,input,textarea{font:inherit;color:inherit}\n.ss-primary{min-height:52px;padding:0 28px;border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font-weight:600;border:0;cursor:pointer;transition:background .16s ease,transform .16s ease}\n.ss-primary:hover{background:var(--accent-deep)}\n.ss-primary:active{background:var(--accent-deep);transform:translateY(1px) scale(.98)}\n.ss-primary:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}\n.ss-primary[aria-disabled=\"true\"]{background:var(--accent);opacity:.45;cursor:not-allowed}\n.ss-secondary{min-height:44px;padding:0 20px;border-radius:var(--radius-control);background:var(--surface);color:var(--accent);border:2px solid var(--accent);font-weight:600;cursor:pointer;transition:background .16s ease,color .16s ease}\n.ss-secondary:hover{background:#e6eaf2;color:var(--accent-deep)}\n.ss-secondary:active{background:#dce2ee}\n.ss-secondary:focus-visible{outline:3px solid var(--secondary);outline-offset:2px}\n.ss-quiet{text-decoration:underline;text-underline-offset:3px;color:var(--accent);min-height:44px;display:inline-flex;align-items:center}\n.ss-quiet:hover{color:var(--accent-deep)}\nselect.ss-field,input.ss-field,textarea.ss-field{min-height:48px;padding:0 14px;border-radius:var(--radius-control);border:1.5px solid #9fabc0;background:var(--surface);transition:border-color .16s ease}\ntextarea.ss-field{min-height:120px;padding:12px 14px}\nselect.ss-field{padding-right:38px}\n.ss-field:hover{border-color:var(--accent)}\n.ss-field:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(39,70,144,.18)}\n.ss-drop{background:var(--surface);border:2px dashed var(--accent);border-radius:12px;min-height:120px;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .16s ease,border-style .16s ease}\n.ss-drop:hover{background:#f3f6fb}\n.ss-drop[data-dragover]{border-style:solid;background:#eaf0fa}\ninput[type=\"checkbox\"]{accent-color:var(--accent);width:20px;height:20px}\ninput[type=\"range\"]{appearance:none;height:4px;border-radius:2px;background:#c3cedd}\ninput[type=\"range\"]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--accent)}\ninput[type=\"range\"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--surface);box-shadow:0 0 0 1.5px var(--accent)}\n.mwg-sheet{background:var(--surface);background-image:linear-gradient(var(--sheet-rule) 1px,transparent 1px),linear-gradient(90deg,var(--sheet-rule) 1px,transparent 1px);background-size:28px 28px;border:1.5px solid var(--line);border-radius:8px;padding:24px}\n.mwg-sheet .mwg-problems{columns:2;column-gap:36px;font-variant-numeric:tabular-nums}\n.mwg-sheet .mwg-problems li{break-inside:avoid;margin:0 0 12px}\n.mwg-answerkey{color:var(--secondary);columns:2;column-gap:36px;font-variant-numeric:tabular-nums}\n.mwg-answerkey h3{color:var(--secondary)}\n.mwg-audit{color:var(--secondary);font-weight:600}\n.mwg-toast{font-size:14px;color:var(--ink-soft)}\n.mwg-toast[data-tone=\"error\"]{color:var(--secondary)}\n@media print{.ss-header,.ss-hero-intro,body>section:not(.ss-hero){display:none}.mwg-sheet{border:none;background-image:none}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "contact-message",
+    "mwg-generator"
+  ],
+  "authE2E": true,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;700&display=swap"],
+  "ogImage": "/images/worksheet-at-table.png",
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Product",
+    "links": [
+      {
+        "label": "Worksheet generator",
+        "href": "/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      }
+    ]
+  },
+  {
+    "title": "Help",
+    "links": [
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Legal",
+    "links": [
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms of Use",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookie Policy",
+        "href": "/cookies/"
+      },
+      {
+        "label": "Refund Policy",
+        "href": "/refund/"
+      }
+    ]
+  }
+],
+  "footerNote": "An independent site run by its owner, not affiliated with any school, publisher or brand it may mention. Worksheets are generated in your browser — nothing you type leaves your device."
+}

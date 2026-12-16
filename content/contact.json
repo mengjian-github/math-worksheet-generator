@@ -1,0 +1,46 @@
+{
+  "title": "Contact Math Worksheet Generator",
+  "description": "Found a wrong answer, a missing feature, or a billing question? Write through the form on this page and tell us what you generated and what you expected.",
+  "h1": "Contact Math Worksheet Generator",
+  "heroText": "This site is run independently by its owner, and messages go straight to the person who fixes it. Use the form below; we read every message.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to include",
+      "body": "A clear message gets a clear answer, usually within a few days.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Tell us the grade, operations, difficulty and question count you chose, the problem that looks wrong, and the answer you expected. With those four things we can reproduce it on our side."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Say what you were trying to do and what you expected the tool to do. Feature requests from classrooms shape what gets built next. If it touches what a plan costs, the [pricing page](/pricing/) has the current plans."
+        },
+        {
+          "title": "A paid plan or billing question",
+          "body": "Include the email address you paid with and roughly when the charge happened, so we can find the checkout. Never send card numbers through this form."
+        },
+        {
+          "title": "Privacy or deletion requests",
+          "body": "Tell us what you want deleted and the email the account is under; see the privacy policy for what the site holds."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "What this site cannot help with",
+      "body": "We cannot help solve the math problems themselves, advise on curriculum, or take school purchase orders — purchases run through the hosted checkout by card."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact Math Worksheet Generator",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

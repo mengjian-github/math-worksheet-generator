@@ -1,0 +1,51 @@
+{
+  "title": "Terms of Use – Math Worksheet Generator",
+  "description": "The terms for using this site: what the tool is for, printable classroom use of what you generate, and the limits of our responsibility.",
+  "h1": "Terms of Use",
+  "heroText": "Using this site means accepting these terms. They are short because the site is simple: a free tool in your browser and optional paid plans.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "use",
+      "title": "What you may do",
+      "body": "Use the generator for real teaching and learning. You may print, photocopy and distribute the worksheets and answer keys you generate to your own students or children, including in a classroom or homeschool setting.",
+      "items": [
+        {
+          "title": "What you may not do",
+          "body": "Do not resell or republish the generator or its output as your own product, do not attempt to disrupt the site or its checkout, and do not use it to break any law that applies to you."
+        }
+      ]
+    },
+    {
+      "id": "warranty",
+      "title": "No warranty",
+      "body": "The site and everything it generates are provided as is. We work hard to make every set correct — exact division, no negative answers, no duplicates — but we do not promise the site will be uninterrupted or fit every purpose, and you stay responsible for checking materials before you teach with them.",
+      "items": [
+        {
+          "title": "Liability",
+          "body": "To the extent the law allows, the site's owner is not liable for indirect or consequential losses arising from your use of the site."
+        }
+      ]
+    },
+    {
+      "id": "accounts-and-purchases",
+      "title": "Accounts, purchases and ending",
+      "body": "Paid plans bill through Stripe under the prices shown on the [pricing page](/pricing/), and you can cancel anytime as described there. We may suspend accounts that abuse the site. These terms can change; the version on this page is the one that applies.",
+      "items": [
+        {
+          "title": "Independence",
+          "body": "This site is independent and not affiliated with, endorsed by, or sponsored by any school, publisher or brand it may mention."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Terms of Use",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Math Worksheet Generator"
+    }
+  }
+}

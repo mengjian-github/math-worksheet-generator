@@ -1,0 +1,13 @@
+{
+  "available": [
+    "/images/vision-manifest.json",
+    "/images/worksheet-at-table.png",
+    "/images/entities/plan-price.svg",
+    "/images/entities/plan-core.svg",
+    "/images/entities/plan-batch.svg",
+    "/images/entities/plan-headers.svg",
+    "/images/entities/plan-saved.svg",
+    "/images/entities/plan-renews.svg"
+  ],
+  "missing": []
+}

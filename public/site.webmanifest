@@ -1,0 +1,16 @@
+{
+  "name": "Math Worksheet Generator",
+  "short_name": "Math Worksheet Generator",
+  "description": "Make printable math worksheets in your browser: choose grade, operations, difficulty and count, then print with a separate answer key. Free, works offline, no sign-up.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#eef1f4",
+  "theme_color": "#eef1f4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { generateWorksheet, type Difficulty, type Grade, type Operation, type Paper, type Problem, type WorksheetConfig } from "@/lib/worksheet-engine";
+import { fill, type UiStrings } from "@/lib/ui-strings";
+
+type Worksheet = { config: WorksheetConfig; seed: number; problems: Problem[] };
+
+type State = "idle" | "working" | "success" | "error";
+const DEFAULTS: WorksheetConfig = { grade: "3", operation: "multiplication", difficulty: "easy", count: 12, paper: "a4" };
+const grades: Grade[] = ["K", "1", "2", "3", "4", "5"];
+const operations: Operation[] = ["mixed", "addition", "subtraction", "multiplication", "division"];
+const difficulties: Difficulty[] = ["easy", "medium", "hard"];
+const papers: Paper[] = ["a4", "letter"];
+
+function operationLabel(value: Operation, s: UiStrings) {
+  return s[`tool.operation${value[0].toUpperCase()}${value.slice(1)}` as keyof UiStrings];
+}
+function gradeLabel(value: Grade, s: UiStrings) {
+  return value === "K" ? s["tool.gradeKindergarten"] : fill(s["tool.gradeNumber"], { n: value });
+}
+function difficultyLabel(value: Difficulty, s: UiStrings) {
+  return s[`tool.difficulty${value[0].toUpperCase()}${value.slice(1)}` as keyof UiStrings];
+}
+function validConfig(config: WorksheetConfig): WorksheetConfig {
+  return { ...config, count: Math.max(6, Math.min(60, Number.isFinite(config.count) ? Math.round(config.count) : 12)) };
+}
+
+export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
+  const [config, setConfig] = useState<WorksheetConfig>(DEFAULTS);
+  const [state, setState] = useState<State>("idle");
+  const [worksheet, setWorksheet] = useState<Worksheet | null>(null);
+  const [showAnswers, setShowAnswers] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [notice, setNotice] = useState("");
+  const runRef = useRef(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  function clearTimers() {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }
+  useEffect(() => () => clearTimers(), []);
+
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get("s");
+    if (!raw) return;
+    try {
+      const saved = JSON.parse(raw) as Partial<WorksheetConfig> & { seed?: number };
+      const restored: WorksheetConfig = {
+        grade: grades.includes(saved.grade as Grade) ? saved.grade as Grade : DEFAULTS.grade,
+        operation: operations.includes(saved.operation as Operation) ? saved.operation as Operation : DEFAULTS.operation,
+        difficulty: difficulties.includes(saved.difficulty as Difficulty) ? saved.difficulty as Difficulty : DEFAULTS.difficulty,
+        paper: papers.includes(saved.paper as Paper) ? saved.paper as Paper : DEFAULTS.paper,
+        count: Math.max(6, Math.min(60, Number(saved.count) || 12))
+      };
+      setConfig(restored);
+      if (Number.isInteger(saved.seed)) {
+        const problems = generateWorksheet(restored, saved.seed);
+        setWorksheet({ config: restored, seed: saved.seed as number, problems });
+        setState("success");
+      }
+    } catch { /* A malformed shared link leaves the normal generator usable. */ }
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.printPaper = config.paper;
+  }, [config.paper]);
+
+  function update<K extends keyof WorksheetConfig>(key: K, value: WorksheetConfig[K]) {
+    setConfig((current) => ({ ...current, [key]: value }));
+    setNotice("");
+  }
+
+  function generate() {
+    if (state === "working") return;
+    const id = ++runRef.current;
+    clearTimers();
+    setState("working");
+    setProgress(12);
+    setNotice("");
+    setShowAnswers(false);
+    timers.current.push(setTimeout(() => setProgress(58), 110));
+    timers.current.push(setTimeout(() => {
+      if (id !== runRef.current) return;
+      try {
+        const seed = Math.floor(Math.random() * 0xffffffff) >>> 0;
+        const cfg = validConfig(config);
+        const next: Worksheet = { config: cfg, seed, problems: generateWorksheet(cfg, seed) };
+        setWorksheet(next);
+        setProgress(100);
+        setState("success");
+      } catch {
+        setState("error");
+        setProgress(0);
+      }
+    }, 240));
+  }
+
+  async function copyShare() {
+    if (!worksheet) return;
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "worksheet";
+    url.searchParams.set("s", JSON.stringify({ ...worksheet.config, seed: worksheet.seed }));
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      setNotice(s["tool.shareCopied"]);
+    } catch {
+      setNotice(s["tool.shareFailed"]);
+    }
+  }
+
+  const label = state === "working" ? s["tool.generating"] : worksheet ? s["tool.newSet"] : state === "error" ? s["tool.retry"] : s["tool.generate"];
+  const visibleWorksheet = worksheet && state === "success" ? worksheet : null;
+
+  return <div className="ss-tool" id="worksheet-tool" data-capability="mwg-generator" data-operation="generate" data-state={state} data-tool-output={state === "success" ? "" : undefined} data-error={state === "error" ? s["tool.errorReason"] : undefined} data-task-reason={state === "error" ? s["tool.errorReason"] : undefined}>
+    <div className="ss-controls">
+      <div className="control-grid">
+        <label className="bus-field">
+          <span className="field-label">{s["tool.grade"]}</span>
+          <span className="ss-select-wrap">
+            <select aria-label={s["tool.grade"]} data-tool-input="grade" value={config.grade} onChange={(event) => update("grade", event.target.value as Grade)}>
+              {grades.map((grade) => <option key={grade} value={grade}>{gradeLabel(grade, s)}</option>)}
+            </select>
+          </span>
+        </label>
+        <label className="bus-field">
+          <span className="field-label">{s["tool.operation"]}</span>
+          <span className="ss-select-wrap">
+            <select aria-label={s["tool.operation"]} data-tool-input="operation" value={config.operation} onChange={(event) => update("operation", event.target.value as Operation)}>
+              {operations.map((operation) => <option key={operation} value={operation}>{operationLabel(operation, s)}</option>)}
+            </select>
+          </span>
+        </label>
+        <label className="bus-field">
+          <span className="field-label">{s["tool.count"]}</span>
+          <input aria-label={s["tool.count"]} data-tool-input="count" type="number" inputMode="numeric" min="6" max="60" step="1" value={config.count} onChange={(event) => update("count", event.target.valueAsNumber)} />
+        </label>
+      </div>
+      <details className="ss-tool-more">
+        <summary>{s["tool.moreOptions"]}</summary>
+        <div className="more-grid">
+          <label>
+            <span className="field-label">{s["tool.difficulty"]}</span>
+            <span className="ss-select-wrap">
+              <select aria-label={s["tool.difficulty"]} data-tool-input="difficulty" value={config.difficulty} onChange={(event) => update("difficulty", event.target.value as Difficulty)}>
+                {difficulties.map((difficulty) => <option key={difficulty} value={difficulty}>{difficultyLabel(difficulty, s)}</option>)}
+              </select>
+            </span>
+          </label>
+          <label>
+            <span className="field-label">{s["tool.paper"]}</span>
+            <span className="ss-select-wrap">
+              <select aria-label={s["tool.paper"]} data-tool-input="paper" value={config.paper} onChange={(event) => update("paper", event.target.value as Paper)}>
+                {papers.map((paper) => <option key={paper} value={paper}>{paper === "a4" ? s["tool.paperA4"] : s["tool.paperLetter"]}</option>)}
+              </select>
+            </span>
+          </label>
+        </div>
+      </details>
+      <button type="button" className="ss-primary generate-button" data-tool-primary="generate" onClick={generate} disabled={state === "working"} aria-busy={state === "working"}>{label}</button>
+      <div className="bench-status" role="status" aria-live="polite">
+        {state === "working" ? <div className="working-status">
+          <div className="progress-line"><strong>{s["tool.progress"]}</strong><span>{progress}%</span></div>
+          <div className="progress-track" role="progressbar" aria-label={s["tool.progress"]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>
+          <p>{s["tool.progressHint"]}</p>
+        </div> : state === "error" ? <p className="error-text">{s["tool.error"]}</p> : state === "idle" ? <p>{s["tool.readyHint"]}</p> : null}
+      </div>
+    </div>
+
+    {visibleWorksheet ? <div className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success">
+      <div className="result-actions no-print">
+        <button className="ss-secondary" type="button" data-tool-action="answers" aria-expanded={showAnswers} onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? s["tool.hideAnswers"] : s["tool.showAnswers"]}</button>
+        <button className="ss-quiet" type="button" data-tool-action="print" onClick={() => window.print()}>{s["tool.print"]}</button>
+        <button className="ss-quiet" type="button" data-tool-action="share" onClick={copyShare}>{s["tool.copyShare"]}</button>
+      </div>
+      {notice ? <p className="share-notice no-print" role="status">{notice}</p> : null}
+      <article className="sheet-preview" data-paper={visibleWorksheet.config.paper} aria-label={s["tool.result"]}>
+        <header className="sheet-head">
+          <div><h2>{s["tool.worksheetTitle"]}</h2><p>{s["tool.directions"]}</p></div>
+          <div className="student-fields"><span>{s["tool.studentName"]} __________</span><span>{s["tool.studentDate"]} __________</span></div>
+        </header>
+        <p className="sheet-meta">{fill(s["tool.problemCount"], { count: visibleWorksheet.problems.length })} · {gradeLabel(visibleWorksheet.config.grade, s)} · {operationLabel(visibleWorksheet.config.operation, s)} · {visibleWorksheet.config.paper === "a4" ? s["tool.paperA4"] : s["tool.paperLetter"]}</p>
+        <ol className="problem-grid">
+          {visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-${index}`} data-problem data-answer={problem.answer}><span className="problem-expression">{problem.expression}</span><span className="answer-blank">________</span></li>)}
+        </ol>
+        <p className="sheet-guarantees">{s["tool.uniqueHint"]}</p>
+      </article>
+      <section className="answer-key-strip" aria-label={s["tool.answerKey"]} hidden={!showAnswers}>
+        <h3>{s["tool.answerKey"]}</h3>
+        <ol>{visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
+      </section>
+    </div> : null}
+  </div>;
+}
+
+export { WorksheetTool };
