@@ -134,6 +134,9 @@ main { display: block; }
   flex-direction: column;
   gap: var(--section-gap);
   padding-block: var(--section-gap) 0;
+  /* The shell is a centring flex column; stretch to its content box so the
+     wrapper sits on the same left edge as the header, hero and footer. */
+  align-self: stretch;
 }
 
 .section-figure {
