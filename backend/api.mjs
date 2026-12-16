@@ -366,6 +366,8 @@ async function handlePayCheckout(env, request) {
   const data = await response.json().catch(() => null);
   if (!response.ok || !data?.url || !data?.id) return errorJson("payment_provider_error", 502);
   await env.DB.prepare("UPDATE orders SET provider_session_id = ?, updated_at = ? WHERE id = ?").bind(data.id, now, order.id).run();
+  // One helper, reported only when a checkout actually starts.
+  await insertEvent(env, "checkout_started", "/api/pay/checkout", { plan: planKey, tier: plan.tier, billing_period: plan.billing_period }, null);
   return redirect(data.url);
 }
 
@@ -467,6 +469,8 @@ async function handlePayWebhook(env, request) {
       "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?) " +
       "ON CONFLICT (id) DO UPDATE SET status = 'active', provider_customer_id = excluded.provider_customer_id, provider_subscription_id = excluded.provider_subscription_id, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at"
     ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
+    // Reported by the same one helper, only when a purchase actually happens.
+    await insertEvent(env, "purchase", "/api/pay/webhook", { plan: order.tier, billing_period: order.billing_period, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null }, null);
     return json({ received: true, error: null });
   }
 
@@ -519,6 +523,60 @@ async function handleContact(env, request) {
   return json({ accepted: true });
 }
 
+// ---- measurement events --------------------------------------------------
+
+// One helper for every shipsite_events write (checkout_started here,
+// purchase in the webhook, browser events in handleSiteEvents). Fails soft:
+// measurement must never break the request it rides on.
+function newEventId() {
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function insertEvent(env, name, path, props, sid = null) {
+  if (!env.DB) return;
+  try {
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(newEventId(), name, path ?? null, props ? JSON.stringify(props) : null, new Date().toISOString(), sid ?? null)
+      .run();
+  } catch (caught) {
+    console.error(`event-insert-failed ${name}: ${caught?.message ?? caught}`);
+  }
+}
+
+const EVENT_NAME_OK = /^[a-z][a-z0-9_]{0,39}$/;
+
+async function handleSiteEvents(env, request) {
+  if (!sameOrigin(request)) return errorJson("invalid_origin", 403);
+  if (!env.DB) return errorJson("storage_unavailable", 503);
+  if (!(await rateLimit(env, "site_events", request, [[60, 60], [600, 3600]]))) return errorJson("rate_limited", 429);
+  const raw = await request.text();
+  if (raw.length > 20000) return errorJson("payload_too_large", 413);
+  let body;
+  try { body = JSON.parse(raw); } catch { return errorJson("invalid_input", 400); }
+  const items = Array.isArray(body?.events) ? body.events : [body];
+  if (!items.length || items.length > 20) return errorJson("invalid_input", 400);
+  const rows = [];
+  for (const item of items) {
+    const name = typeof item?.name === "string" ? item.name : "";
+    if (!EVENT_NAME_OK.test(name)) return errorJson("invalid_input", 400);
+    const path = typeof item?.path === "string" && item.path.length <= 300 ? item.path : null;
+    let props = null;
+    if (item?.props != null) {
+      props = typeof item.props === "string" ? item.props : JSON.stringify(item.props);
+      if (props.length > 2000) return errorJson("invalid_input", 400);
+    }
+    const sid = typeof item?.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
+    rows.push({ id: newEventId(), name, path, props, occurred_at: new Date().toISOString(), sid });
+  }
+  for (const row of rows) {
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(row.id, row.name, row.path, row.props, row.occurred_at, row.sid).run();
+  }
+  return json({ accepted: true });
+}
+
 // ---- dispatch ------------------------------------------------------------
 
 export async function handleApi(request, env) {
@@ -539,6 +597,7 @@ export async function handleApi(request, env) {
       case "GET /api/pay/portal": return await handlePayPortal(env, request);
       case "GET /api/pay/status": return await handlePayStatus(env);
       case "POST /api/_site/contact": return await handleContact(env, request);
+      case "POST /api/_site/events": return await handleSiteEvents(env, request);
       default: return errorJson("not_found", 404);
     }
   } catch (caught) {
