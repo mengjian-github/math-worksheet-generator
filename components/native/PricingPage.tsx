@@ -59,7 +59,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-note">The full core generator, no sign-in.</p>
           <ul className="plan-list">
             <li>Every grade, operation and difficulty</li>
-            <li>Unlimited generate and reshuffle</li>
+            <li>Generate and reshuffle as often as you need</li>
             <li>Separate answer key</li>
             <li>A4 and US Letter printing, local PDF</li>
             <li>Works offline after the page loads</li>
@@ -102,6 +102,9 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-terms">One-time purchase · yours for good</p>
         </article>
       </div>
+      <p className="plan-manage">
+        Already paying? <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan</a> — the billing portal opens in a new step, where you can update your card or cancel anytime. Sign in with the account you bought with.
+      </p>
     </div>
   );
 }

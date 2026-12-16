@@ -58,6 +58,13 @@ function wantsJson(request) {
   return (request.headers.get("Accept") ?? "").includes("application/json");
 }
 
+// A browser navigation (a visitor clicking a link) wants a page, never raw JSON.
+function wantsHtml(request) {
+  const accept = request.headers.get("Accept") ?? "";
+  const mode = request.headers.get("Sec-Fetch-Mode") ?? "";
+  return mode === "navigate" || (accept.includes("text/html") && !accept.includes("application/json"));
+}
+
 function sameOrigin(request) {
   const origin = request.headers.get("Origin");
   if (!origin) return false;
@@ -127,12 +134,13 @@ function stripeKeyFor(env) {
   return env.SHIPSITE_ENVIRONMENT === "preview" ? (env.PAYMENT_TEST_SECRET_KEY ?? "") : (env.PAYMENT_SECRET_KEY ?? "");
 }
 function signReady(env) { return Boolean(googleClientId(env) && googleClientSecret(env)); }
-function payReady(env) { return Boolean(stripeKeyFor(env) && (env.PAYMENT_WEBHOOK_SECRET ?? "")); }
+function payReady(env) { return Boolean(stripeKeyFor(env)); }
 
 const PLANS = {
-  teacher_monthly: { tier: "teacher", billing_period: "monthly", amount_cents: 499, name: "Math Worksheet Generator — Teacher, monthly" },
-  teacher_yearly: { tier: "teacher", billing_period: "yearly", amount_cents: 4299, name: "Math Worksheet Generator — Teacher, yearly" },
-  teacher_pack: { tier: "teacher_pack", billing_period: "lifetime", amount_cents: 1290, name: "Math Worksheet Generator — Printable Pack" },
+  // Keys match the approved pricing contract (pricing.md) and the checkout links on /pricing/.
+  teacher: { tier: "teacher", billing_period: "monthly", amount_cents: 299, intro_cents: 99, intro_coupon_var: "STRIPE_COUPON_FIRST_MONTH", price_var: "STRIPE_PRICE_TEACHER", name: "Math Worksheet Generator — Teacher, monthly" },
+  "teacher-annual": { tier: "teacher", billing_period: "yearly", amount_cents: 2900, price_var: "STRIPE_PRICE_TEACHER_ANNUAL", name: "Math Worksheet Generator — Teacher, yearly" },
+  "template-pack": { tier: "teacher_pack", billing_period: "lifetime", amount_cents: 1290, price_var: "STRIPE_PRICE_TEMPLATE_PACK", name: "Math Worksheet Generator — Teacher Template Pack" },
 };
 
 function freePlan() {
@@ -274,12 +282,29 @@ async function handleAuthLogout(env, request) {
 
 // ---- payments ------------------------------------------------------------
 
+async function handlePayStatus(env) {
+  const key = stripeKeyFor(env);
+  return json({
+    keysBound: Boolean(key),
+    mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
+    project: env.SHIPSITE_PROJECT_ID ?? "",
+    products: [env.STRIPE_PRICE_TEACHER, env.STRIPE_PRICE_TEACHER_ANNUAL, env.STRIPE_PRICE_TEMPLATE_PACK].filter(Boolean),
+  });
+}
+
 async function handlePayCheckout(env, request) {
   const url = new URL(request.url);
   const planKey = url.searchParams.get("plan") ?? "";
   const plan = PLANS[planKey];
-  if (!plan) return errorJson("invalid_plan", 400);
-  if (!payReady(env)) return errorJson("payment_not_connected", 503);
+  if (!plan) {
+    // A visitor who clicks a stale or unknown plan link gets a page, not raw JSON.
+    if (wantsHtml(request)) return redirect(`${url.origin}/pricing/?checkout=unavailable`);
+    return errorJson("invalid_plan", 400);
+  }
+  if (!payReady(env)) {
+    if (wantsHtml(request)) return redirect(`${url.origin}/pricing/?checkout=unavailable`);
+    return errorJson("payment_not_connected", 503);
+  }
   if (!(await rateLimit(env, "pay_checkout", request, [[10, 300]]))) return errorJson("rate_limited", 429);
 
   const user = await sessionUser(env, request);
@@ -307,13 +332,27 @@ async function handlePayCheckout(env, request) {
     client_reference_id: order.id,
     "metadata[order_id]": order.id,
     "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": String(plan.amount_cents),
-    "line_items[0][price_data][product_data][name]": plan.name,
     customer_email: user.email ?? "",
   });
-  if (plan.billing_period !== "lifetime") {
-    body.set("line_items[0][price_data][recurring][interval]", plan.billing_period === "monthly" ? "month" : "year");
+  const catalogPrice = plan.price_var ? env[plan.price_var] : "";
+  if (catalogPrice) {
+    // Catalog price created on the payment platform for this project/tier.
+    body.set("line_items[0][price]", catalogPrice);
+    if (plan.intro_coupon_var && plan.intro_cents != null) {
+      const paidBefore = await env.DB.prepare(
+        "SELECT id FROM orders WHERE user_id = ? AND status = 'paid' LIMIT 1"
+      ).bind(user.id).first();
+      const coupon = env[plan.intro_coupon_var];
+      if (!paidBefore && coupon) body.set("discounts[0][coupon]", coupon);
+    }
+  } else {
+    // Fallback until the catalog price id is bound to the environment.
+    body.set("line_items[0][price_data][currency]", "usd");
+    body.set("line_items[0][price_data][unit_amount]", String(plan.amount_cents));
+    body.set("line_items[0][price_data][product_data][name]", plan.name);
+    if (plan.billing_period !== "lifetime") {
+      body.set("line_items[0][price_data][recurring][interval]", plan.billing_period === "monthly" ? "month" : "year");
+    }
   }
   const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
@@ -389,8 +428,8 @@ async function handlePayPortal(env, request) {
 }
 
 async function handlePayWebhook(env, request) {
-  const secret = env.PAYMENT_WEBHOOK_SECRET ?? "";
-  if (!secret) return json({ received: false, error: "payment_not_connected" }, 503);
+  const secret = env.STRIPE_WEBHOOK_SECRET ?? env.PAYMENT_WEBHOOK_SECRET ?? "";
+  if (!secret) return json({ received: false, error: "invalid_signature" }, 400);
   const raw = await request.text();
   const header = request.headers.get("Stripe-Signature") ?? "";
   const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2).map((s) => s.trim())).filter((p) => p.length === 2));
@@ -498,6 +537,7 @@ export async function handleApi(request, env) {
       case "POST /api/pay/webhook": return await handlePayWebhook(env, request);
       case "GET /api/pay/plan": return await handlePayPlan(env, request);
       case "GET /api/pay/portal": return await handlePayPortal(env, request);
+      case "GET /api/pay/status": return await handlePayStatus(env);
       case "POST /api/_site/contact": return await handleContact(env, request);
       default: return errorJson("not_found", 404);
     }

@@ -41,6 +41,11 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-f85d35b0-9d2-math-worksheet.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_f85d35b0-9d2"
+STRIPE_PRICE_TEACHER = "price_1UnCnjGILeKe9Uoa1U202vSY"
+STRIPE_PRICE_TEACHER_ANNUAL = "price_1UnCnjGILeKe9UoaVLmoj1iV"
+STRIPE_PRICE_TEMPLATE_PACK = "price_1UnCnaGILeKe9UoaOcdCTVOi"
+STRIPE_COUPON_FIRST_MONTH = "Wq7BzSlD"
 
 [[env.preview.d1_databases]]
 binding = "DB"
