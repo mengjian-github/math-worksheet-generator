@@ -125,6 +125,10 @@ html { scroll-behavior: smooth; }
 .site-shell .ss-container { padding-inline: var(--ss-gutter, 1.25rem); }
 /* Home containers keep the same inner gutter as every other painted box:
    banded sections' text must not sit on the band's own left edge. */
+/* ...but the shell's content edge already provides that gutter inside
+   .home-sections, so the kit's extra container padding is cancelled there
+   (it doubled the inset and pushed headings 16px off the shared edge). */
+.site-shell .home-sections .ss-container { padding-inline: 0; }
 
 /* ---------- home ---------- */
 main { display: block; }
