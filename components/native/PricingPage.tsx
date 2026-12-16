@@ -15,14 +15,19 @@ type Content = {
   faq?: { question: string; answer: string }[];
 };
 
-function ComingSoon() {
+function CheckoutCta({ plan, label }: { plan: string; label: string }) {
   return (
-    <>
-      <button className="button button-primary plan-cta plan-cta-soon" type="button" disabled>
-        Coming soon
-      </button>
-      <p className="plan-soon-note">The Teacher plan is not open for purchase yet — everyday worksheet making stays free meanwhile.</p>
-    </>
+    <a
+      className="button button-primary plan-cta"
+      href={`/api/pay/checkout?plan=${plan}`}
+      data-shipsite-checkout
+      data-product={plan}
+      data-shipsite-cta
+      data-shipsite-moment="page"
+      data-shipsite-offer={plan}
+    >
+      {label}
+    </a>
   );
 }
 
@@ -65,21 +70,24 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
         <article className="plan-card plan-card-featured">
           <p className="plan-badge">Best value</p>
           <h3>Teacher</h3>
-          <p className="plan-price" data-view="year">
-            <span className="plan-amount">$3.58</span><span className="plan-period">/month</span>
-          </p>
-          <p className="plan-note" data-view="year">billed $42.99 yearly — save 28%</p>
           <p className="plan-price" data-view="month">
-            <span className="plan-amount">$4.99</span><span className="plan-period">/month</span>
+            <span className="plan-amount">$0.99</span><span className="plan-period">first month</span>
           </p>
-          <p className="plan-note" data-view="month">billed monthly, cancel anytime</p>
+          <p className="plan-was" data-view="month"><s>$2.99</s> then $2.99/month, cancel anytime</p>
+          <p className="plan-note" data-view="month">full class-pack power from day one</p>
+          <p className="plan-price" data-view="year">
+            <span className="plan-amount">$2.42</span><span className="plan-period">/month</span>
+          </p>
+          <p className="plan-note" data-view="year"><s>$35.88</s> billed $29 yearly — save 19%</p>
           <ul className="plan-list">
-            <li>Class sets in one go: up to 30 different-numbered versions per generation</li>
-            <li>Teacher templates: header, class name, byline and layout presets you save and reuse</li>
+            <li>Class sets in one go: up to 12 different-numbered versions per generation</li>
+            <li>Teacher templates: header, class name, byline and layout presets you save and reuse (up to 40)</li>
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
-          <ComingSoon />
+          <div data-view="month"><CheckoutCta plan="teacher" label="Start Teacher — $0.99 first month" /></div>
+          <div data-view="year"><CheckoutCta plan="teacher-annual" label="Get the yearly Teacher plan" /></div>
+          <p className="plan-terms">Then $2.99/month · cancel anytime</p>
         </article>
         <article className="plan-card">
           <h3>Teacher Pack</h3>
@@ -90,7 +98,8 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
-          <ComingSoon />
+          <CheckoutCta plan="template-pack" label="Buy the Template Pack — $12.90" />
+          <p className="plan-terms">One-time purchase · yours for good</p>
         </article>
       </div>
     </div>
@@ -123,7 +132,7 @@ function ComparisonTable({ table }: { table: any }) {
 }
 
 export default function PricingPage({ route, content, config }: { route: any; content: Content; config: any }) {
-  const [billing, setBilling] = useState<"year" | "month">("year");
+  const [billing, setBilling] = useState<"year" | "month">("month");
   return (
     <>
       <SiteHeader config={config} route={route} />

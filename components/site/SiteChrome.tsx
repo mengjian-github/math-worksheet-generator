@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { uiStringsFor } from "@/lib/ui-strings";
+import { AccountArea } from "@/components/AccountArea";
 
 type ChromeProps = { config: any; route?: any; currentPath?: string };
 
@@ -46,6 +47,7 @@ export function SiteHeader({ config, route, currentPath }: ChromeProps) {
             return <a key={item.href} href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
           })}
         </nav>
+        <AccountArea className="header-account" />
         <button ref={buttonRef} className="menu-button" type="button" aria-label={open ? strings["chrome.closeMenu"] : strings["chrome.openMenu"]} aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen((value) => !value)}>
           <span aria-hidden="true">{open ? "×" : "☰"}</span>
         </button>
@@ -54,6 +56,7 @@ export function SiteHeader({ config, route, currentPath }: ChromeProps) {
         <nav aria-label={strings["chrome.mobileNav"]}>
           {nav.map((item: any) => <a key={item.href} href={item.href} aria-current={path === item.href ? "page" : undefined} onClick={() => setOpen(false)}>{item.label}</a>)}
           <a href="/contact/" onClick={() => setOpen(false)}>{strings["chrome.contact"]}</a>
+          <AccountArea layout="list" className="menu-account" />
         </nav>
       </div> : null}
     </header>

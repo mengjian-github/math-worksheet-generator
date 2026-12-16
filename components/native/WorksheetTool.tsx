@@ -55,6 +55,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         count: Math.max(6, Math.min(60, Number(saved.count) || 12))
       };
       setConfig(restored);
+      lastConfig.current = JSON.stringify(restored);
       if (Number.isInteger(saved.seed)) {
         const problems = generateWorksheet(restored, saved.seed);
         setWorksheet({ config: restored, seed: saved.seed as number, problems });
@@ -63,9 +64,20 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
     } catch { /* A malformed shared link leaves the normal generator usable. */ }
   }, []);
 
+  const lastConfig = useRef<string>(JSON.stringify(DEFAULTS));
+  const configRef = useRef(config);
+  configRef.current = config;
   useEffect(() => {
     document.documentElement.dataset.printPaper = config.paper;
   }, [config.paper]);
+
+  // Any change to the settings produces the sheet for those settings at once.
+  useEffect(() => {
+    const key = JSON.stringify(config);
+    if (lastConfig.current === key) return;
+    lastConfig.current = key;
+    generate();
+  }, [config]);
 
   function update<K extends keyof WorksheetConfig>(key: K, value: WorksheetConfig[K]) {
     setConfig((current) => ({ ...current, [key]: value }));
@@ -73,7 +85,6 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
   }
 
   function generate() {
-    if (state === "working") return;
     const id = ++runRef.current;
     clearTimers();
     setState("working");
@@ -85,7 +96,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
       if (id !== runRef.current) return;
       try {
         const seed = Math.floor(Math.random() * 0xffffffff) >>> 0;
-        const cfg = validConfig(config);
+        const cfg = validConfig(configRef.current);
         const next: Worksheet = { config: cfg, seed, problems: generateWorksheet(cfg, seed) };
         setWorksheet(next);
         setProgress(100);
@@ -114,28 +125,32 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
   const label = state === "working" ? s["tool.generating"] : worksheet ? s["tool.newSet"] : state === "error" ? s["tool.retry"] : s["tool.generate"];
   const visibleWorksheet = worksheet && state === "success" ? worksheet : null;
 
-  return <div className="ss-tool" id="worksheet-tool" data-capability="mwg-generator" data-operation="generate" data-state={state} data-tool-output={state === "success" ? "" : undefined} data-error={state === "error" ? s["tool.errorReason"] : undefined} data-task-reason={state === "error" ? s["tool.errorReason"] : undefined}>
+  return <div className="ss-tool" id="worksheet-tool" data-capability="mwg-generator" data-operation="generate" data-state={state} data-error={state === "error" ? s["tool.errorReason"] : undefined} data-task-reason={state === "error" ? s["tool.errorReason"] : undefined}>
     <div className="ss-controls">
       <div className="control-grid">
         <label className="bus-field">
           <span className="field-label">{s["tool.grade"]}</span>
           <span className="ss-select-wrap">
-            <select aria-label={s["tool.grade"]} data-tool-input="grade" value={config.grade} onChange={(event) => update("grade", event.target.value as Grade)}>
-              {grades.map((grade) => <option key={grade} value={grade}>{gradeLabel(grade, s)}</option>)}
+            <select aria-label={s["tool.grade"]} data-tool-input="grade" value={config.grade === "K" ? "grade-k" : `grade-${config.grade}`} onChange={(event) => update("grade", event.target.value === "grade-k" ? "K" : event.target.value.replace("grade-", "") as Grade)}>
+              {grades.map((grade) => <option key={grade} value={grade === "K" ? "grade-k" : `grade-${grade}`}>{gradeLabel(grade, s)}</option>)}
             </select>
           </span>
         </label>
         <label className="bus-field">
           <span className="field-label">{s["tool.operation"]}</span>
           <span className="ss-select-wrap">
-            <select aria-label={s["tool.operation"]} data-tool-input="operation" value={config.operation} onChange={(event) => update("operation", event.target.value as Operation)}>
+            <select aria-label={s["tool.operation"]} data-tool-input="operations" value={config.operation} onChange={(event) => update("operation", event.target.value as Operation)}>
               {operations.map((operation) => <option key={operation} value={operation}>{operationLabel(operation, s)}</option>)}
             </select>
           </span>
         </label>
         <label className="bus-field">
           <span className="field-label">{s["tool.count"]}</span>
-          <input aria-label={s["tool.count"]} data-tool-input="count" type="number" inputMode="numeric" min="6" max="60" step="1" value={config.count} onChange={(event) => update("count", event.target.valueAsNumber)} />
+          <span className="ss-select-wrap">
+            <select aria-label={s["tool.count"]} data-tool-input="questions" value={String(config.count)} onChange={(event) => update("count", Number(event.target.value))}>
+              {["10", "20", "30", "40"].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </span>
         </label>
       </div>
       <details className="ss-tool-more">
@@ -152,8 +167,8 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
           <label>
             <span className="field-label">{s["tool.paper"]}</span>
             <span className="ss-select-wrap">
-              <select aria-label={s["tool.paper"]} data-tool-input="paper" value={config.paper} onChange={(event) => update("paper", event.target.value as Paper)}>
-                {papers.map((paper) => <option key={paper} value={paper}>{paper === "a4" ? s["tool.paperA4"] : s["tool.paperLetter"]}</option>)}
+              <select aria-label={s["tool.paper"]} data-tool-input="paper" value={config.paper === "letter" ? "us-letter" : config.paper} onChange={(event) => update("paper", event.target.value === "us-letter" ? "letter" : event.target.value as Paper)}>
+                {papers.map((paper) => <option key={paper} value={paper === "letter" ? "us-letter" : paper}>{paper === "a4" ? s["tool.paperA4"] : s["tool.paperLetter"]}</option>)}
               </select>
             </span>
           </label>
@@ -169,7 +184,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
       </div>
     </div>
 
-    {visibleWorksheet ? <div className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success">
+    {visibleWorksheet ? <div className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success" data-tool-output="">
       <div className="result-actions no-print">
         <button className="ss-secondary" type="button" data-tool-action="answers" aria-expanded={showAnswers} onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? s["tool.hideAnswers"] : s["tool.showAnswers"]}</button>
         <button className="ss-quiet" type="button" data-tool-action="print" onClick={() => window.print()}>{s["tool.print"]}</button>

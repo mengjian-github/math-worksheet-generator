@@ -52,7 +52,7 @@ export const UI_STRINGS = {
     "tool.operationMultiplication": "Multiplication",
     "tool.operationDivision": "Division",
     "tool.worksheetTitle": "Math Worksheet Generator",
-    "tool.problemCount": "{count} problems",
+    "tool.problemCount": "{count} questions",
     "tool.answerNumber": "Answer {n}",
     "tool.questionNumber": "Question {n}",
     "tool.blankAnswer": "Write your answer",

@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+export type LegalItem = { title: string; body: string };
+
 export type LegalSection = {
   id: string;
   title: string;
   body: string;
-  items?: string[];
+  items?: (string | LegalItem)[];
 };
 
 export type LegalContent = {
@@ -57,11 +59,15 @@ export function LegalDoc({ content, updated, children }: { content: LegalContent
             </p>
             {section.items?.length ? (
               <ul>
-                {section.items.map((item, i) => (
-                  <li key={i}>
-                    <LegalBody body={item} />
-                  </li>
-                ))}
+                {section.items.map((item, i) => {
+                  const isObj = typeof item === "object";
+                  return (
+                    <li key={i}>
+                      {isObj ? <strong>{(item as LegalItem).title}</strong> : null}
+                      <LegalBody body={isObj ? (item as LegalItem).body : (item as string)} />
+                    </li>
+                  );
+                })}
               </ul>
             ) : null}
           </section>
