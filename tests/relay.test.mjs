@@ -8,80 +8,23 @@ import { handleApi } from "../backend/api.mjs";
 const SECRET = "whsec_test_owner_relay";
 const PROJECT = "prj_f85d35b0-9d2";
 
-function mockDb() {
-  const db = {
-    orders: new Map(),
-    plans: new Map(),
-    events: new Map(),
-    shipsiteEvents: 0,
-    failNextRun: false,
-  };
-  const wrap = (fn) => async (...a) => {
-    if (db.failNextRun) { db.failNextRun = false; throw new Error("simulated transient failure"); }
-    return fn(...a);
-  };
-  db.prepare = (sql) => ({
-    bind: (...vals) => ({
-      first: wrap(async () => {
-        if (/FROM webhook_events/.test(sql)) {
-          return db.events.has(vals[0]) ? { event_id: vals[0] } : null;
-        }
-        if (/FROM orders WHERE id/.test(sql)) return db.orders.get(vals[0]) ?? null;
-        if (/FROM plans WHERE provider_subscription_id/.test(sql)) {
-          for (const plan of db.plans.values()) if (plan.provider_subscription_id === vals[0]) return { id: plan.id };
-          return null;
-        }
-        return null;
-      }),
-      run: wrap(async () => {
-        if (/INSERT (OR IGNORE )?INTO webhook_events/.test(sql)) {
-          if (db.events.has(vals[0])) return { meta: { changes: 0 } };
-          db.events.set(vals[0], { event_id: vals[0], event_type: vals[1] });
-          return { meta: { changes: 1 } };
-        }
-        if (/INSERT INTO plans/.test(sql)) {
-          db.plans.set(vals[0], {
-            id: vals[0], order_id: vals[1], user_id: vals[2], provider_customer_id: vals[4],
-            provider_subscription_id: vals[5], tier: vals[6], billing_period: vals[7],
-            status: "active", current_period_end: vals[9],
-          });
-          return { meta: { changes: 1 } };
-        }
-        if (/UPDATE plans SET status/.test(sql) && /WHERE provider_subscription_id/.test(sql)) {
-          for (const plan of db.plans.values()) {
-            if (plan.provider_subscription_id === vals[3]) { plan.status = vals[0]; plan.current_period_end = vals[1]; }
-          }
-          return { meta: { changes: 1 } };
-        }
-        if (/UPDATE plans SET status = 'cancelled'/.test(sql)) {
-          for (const plan of db.plans.values()) if (plan.order_id === vals[1]) plan.status = "cancelled";
-          return { meta: { changes: 1 } };
-        }
-        if (/UPDATE orders SET status = 'cancelled'/.test(sql)) {
-          for (const order of db.orders.values()) if (order.provider_subscription_id === vals[1]) order.status = "cancelled";
-          return { meta: { changes: 1 } };
-        }
-        if (/UPDATE orders SET status = 'paid'/.test(sql)) {
-          const order = db.orders.get(vals[3]);
-          if (order) {
-            order.status = "paid";
-            order.provider_customer_id = vals[0] ?? order.provider_customer_id;
-            order.provider_subscription_id = vals[1] ?? order.provider_subscription_id;
-          }
-          return { meta: { changes: 1 } };
-        }
-        if (/UPDATE orders SET status = 'refunded'/.test(sql)) {
-          const order = db.orders.get(vals[1]);
-          if (order) order.status = "refunded";
-          return { meta: { changes: 1 } };
-        }
-        if (/INSERT INTO shipsite_events/.test(sql)) { db.shipsiteEvents += 1; return { meta: { changes: 1 } }; }
-        return { meta: { changes: 0 } };
-      }),
-      all: wrap(async () => ({ results: [] })),
-    }),
-  });
-  return db;
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync, readdirSync } from 'node:fs';
+function mockDb(){
+ const conn=new DatabaseSync(':memory:');
+ for(const name of readdirSync('migrations').sort()) conn.exec(readFileSync(`migrations/${name}`,'utf8'));
+ const table=(name,key='id')=>({
+  get(id){return conn.prepare(`SELECT * FROM ${name} WHERE ${key}=?`).get(id)},
+  has(id){return !!this.get(id)},
+  delete(id){conn.prepare(`DELETE FROM ${name} WHERE ${key}=?`).run(id)},
+  get size(){return conn.prepare(`SELECT count(*) n FROM ${name}`).get().n},
+  set(id,row){const keys=Object.keys(row); conn.prepare(`INSERT INTO ${name}(${keys},created_at,updated_at) VALUES(${keys.map(()=>'?')},1,1)`).run(...Object.values(row))}
+ });
+ const db={conn,orders:table('orders'),plans:table('plans'),events:table('webhook_events','event_id'),
+ get shipsiteEvents(){return table('shipsite_events').size},
+ prepare(q){return {bind(...args){const st=conn.prepare(q);return {first:()=>st.get(...args),run:()=>st.run(...args)}}}},
+ batch(stmts){conn.exec('BEGIN');try{for(const st of stmts){st.run();if(db.failNextRun&&st===stmts.at(-1)){db.failNextRun=false;throw Error('late failure')}}conn.exec('COMMIT');return stmts.map(()=>({success:true}))}catch(e){conn.exec('ROLLBACK');throw e}}
+ };return db;
 }
 
 function makeOrder(db, over = {}) {
@@ -113,7 +56,7 @@ const completion = (over = {}) => ({
   id: "evt_1", type: "checkout.session.completed", livemode: true,
   data: { object: {
     id: "cs_live_123", customer: "cus_live_1", subscription: "sub_live_1",
-    amount_total: 299, currency: "usd",
+    payment_status:"paid", amount_total: 299, currency: "usd",
     metadata: { shipsite_project_id: PROJECT, order_id: "ord_test1" },
   } },
   ...over,
@@ -219,7 +162,7 @@ await test("committed event replays as verified (received:true, no double grant)
   assert.deepEqual(await res.json(), { received: true, error: null });
   assert.equal(db.orders.get("ord_test1").status, "paid");
   // already-paid order hitting fulfillment is also a verified replay
-  db.events.delete("evt_1");
+
   const res2 = await relay(db, completion({ id: "evt_2" }));
   assert.deepEqual(await res2.json(), { received: true, error: null });
 });
@@ -273,7 +216,7 @@ await test("unknown order refused", async () => {
 
 await test("lifetime order without subscription still grants", async () => {
   const db = mockDb();
-  makeOrder(db, { id: "ord_lt", billing_period: "lifetime", amount_cents: 1290, provider_session_id: "cs_live_lt" });
+  makeOrder(db, { id: "ord_lt", tier:"teacher_pack", billing_period: "lifetime", amount_cents: 1290, provider_session_id: "cs_live_lt" });
   const evt = completion();
   evt.data.object.metadata.order_id = "ord_lt";
   evt.data.object.id = "cs_live_lt";
@@ -288,7 +231,7 @@ await test("subscription event before its grant is out of order and retryable", 
   const db = mockDb();
   const res = await relay(db, { id: "evt_sub", type: "customer.subscription.updated", livemode: true,
     data: { object: { id: "sub_unknown", status: "active", metadata: { shipsite_project_id: PROJECT } } } });
-  assert.equal(res.status, 422);
+  assert.equal(res.status, 503);
   assert.equal((await res.json()).error, "out_of_order");
   assert.equal(db.events.size, 0);
 });
@@ -297,7 +240,7 @@ await test("subscription cancellation after grant cancels plan and order", async
   const db = mockDb();
   makeOrder(db);
   await relay(db, completion());
-  db.events.delete("evt_1");
+
   const res = await relay(db, { id: "evt_del", type: "customer.subscription.deleted", livemode: true,
     data: { object: { id: "sub_live_1", status: "canceled", metadata: { shipsite_project_id: PROJECT } } } });
   assert.deepEqual(await res.json(), { received: true, error: null });
@@ -309,9 +252,9 @@ await test("refund of an unpaid order refused (refund ownership)", async () => {
   const db = mockDb();
   makeOrder(db); // still pending
   const res = await relay(db, { id: "evt_ref", type: "charge.refunded", livemode: true,
-    data: { object: { amount_refunded: 299, metadata: { shipsite_project_id: PROJECT, order_id: "ord_test1" } } } });
-  assert.equal(res.status, 422);
-  assert.equal((await res.json()).error, "refund_without_purchase");
+    data: { object: { id:"ch_1", subscription:"sub_live_1", currency:"usd", amount_refunded: 299, metadata: { shipsite_project_id: PROJECT, order_id: "ord_test1" } } } });
+  assert.equal(res.status, 409);
+  assert.equal((await res.json()).error, "unknown_ownership");
   assert.equal(db.events.size, 0);
 });
 
@@ -319,26 +262,27 @@ await test("refund of a paid order refunds it and cancels the plan", async () =>
   const db = mockDb();
   makeOrder(db);
   await relay(db, completion());
-  db.events.delete("evt_1");
+
   const res = await relay(db, { id: "evt_ref", type: "charge.refunded", livemode: true,
-    data: { object: { amount_refunded: 299, metadata: { shipsite_project_id: PROJECT, order_id: "ord_test1" } } } });
+    data: { object: { id:"ch_1", subscription:"sub_live_1", currency:"usd", amount_refunded: 299, metadata: { shipsite_project_id: PROJECT, order_id: "ord_test1" } } } });
   assert.deepEqual(await res.json(), { received: true, error: null });
   assert.equal(db.orders.get("ord_test1").status, "refunded");
   assert.equal(db.plans.get("ord_test1").status, "cancelled");
 });
 
-await test("transient DB failure answers 500 and stays retryable (no event row)", async () => {
+await test("transient DB failure answers 503 and stays retryable (no event row)", async () => {
   const db = mockDb();
   makeOrder(db);
   db.failNextRun = true;
   const res = await relay(db, completion());
-  assert.equal(res.status, 500);
+  assert.equal(res.status, 503);
   // Failure before any effect: nothing recorded, error label may come from either the
   // relay's own catch (processing_failed) or the handler's outer catch (internal_error).
   await res.json();
   assert.equal(db.events.size, 0);
+  assert.equal(db.plans.size,0); assert.equal(db.shipsiteEvents,0); assert.equal(db.orders.get("ord_test1").status,"pending");
   // retry succeeds
-  const retry = await relay(db, completion({ id: "evt_retry" }));
+  const retry = await relay(db, completion());
   assert.deepEqual(await retry.json(), { received: true, error: null });
   assert.equal(db.orders.get("ord_test1").status, "paid");
 });
@@ -356,10 +300,22 @@ await test("direct /api/pay/webhook still verifies with its own secret, ignoring
   }), { STRIPE_WEBHOOK_SECRET: "whsec_direct_stripe", SHIPSITE_PROJECT_ID: PROJECT, DB: db });
   assert.deepEqual(await res.json(), { received: true, error: null });
   assert.equal(db.orders.get("ord_test1").status, "paid");
+  assert.equal((await relay(db,evt)).status,200);
+  assert.equal((await relay(db,completion({id:"evt_same_session"}))).status,200);
   const wrong = await handleApi(new Request("https://example.test/api/pay/webhook", {
     method: "POST", headers: { "stripe-signature": sign(raw, "whsec_other").header, "content-type": "application/json" }, body: raw,
   }), { STRIPE_WEBHOOK_SECRET: "whsec_direct_stripe", SHIPSITE_PROJECT_ID: PROJECT, DB: mockDb() });
   assert.equal(wrong.status, 400);
+});
+
+await test("legacy session must match even without order metadata", async () => {
+  const db=mockDb(); makeOrder(db);
+  const evt=completion(); delete evt.data.object.metadata.order_id;
+  evt.data.object.id="cs_foreign";
+  assert.equal((await relay(db,evt)).ok,false);
+  evt.data.object.id="cs_live_123";
+  assert.equal((await relay(db,evt)).status,200);
+  assert.equal(db.orders.get("ord_test1").status,"paid");
 });
 
 console.log(`\n${passed} tests passed`);
