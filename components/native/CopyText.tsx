@@ -8,7 +8,11 @@ export function CopyText({ text }: { text: string }) {
   let key = 0;
   while ((match = pattern.exec(text))) {
     if (match.index > last) parts.push(text.slice(last, match.index));
-    parts.push(<a key={`link-${key++}`} href={match[2]}>{match[1]}</a>);
+    const href = match[2];
+    const outbound = href.startsWith("https://") || href.startsWith("http://");
+    parts.push(outbound
+      ? <a key={`link-${key++}`} href={href} rel="noopener noreferrer" target="_blank">{match[1]}</a>
+      : <a key={`link-${key++}`} href={href}>{match[1]}</a>);
     last = pattern.lastIndex;
   }
   if (last < text.length) parts.push(text.slice(last));

@@ -47,9 +47,23 @@
       ]
     },
     {
+      "id": "teachers",
+      "title": "Built for the way teachers prepare a lesson",
+      "body": "If you teach, this math worksheet generator fits the way you already prepare. For class practice, set the grade and operations to match today's topic and put a fresh page up. For homework sheets, print a set with its answer key and marking takes minutes. When one class spans several levels, generate an easier or harder version of the same sheet so every student works at their own pace — differentiation by grade is one shuffle, not one evening.\n\nThe number ranges and operations follow the grade expectations in the [Common Core State Standards for Mathematics](https://www.corestandards.org/Math/), and short, regular printed practice is the approach [NCTM](https://www.nctm.org/) classroom guidance recommends.",
+      "items": [
+        "Choose the grade, operations, difficulty and question count — the number range follows the grade automatically.",
+        "Live preview: every problem shows on screen before it reaches paper, and one shuffle replaces them all.",
+        "Print-ready on A4 and US Letter, with a separate answer key that matches the questions one to one.",
+        "Free and browser-only: nothing to install, no sign-up to print, and it keeps working offline once the page has loaded."
+      ],
+      "image": "/images/worksheet-at-table.png",
+      "imageAlt": "A student solving printed arithmetic problems at a wooden table",
+      "imageCaption": "Printed practice from the generator, ready for pencil work."
+    },
+    {
       "id": "get-started",
       "title": "Make your first set",
-      "body": "The generator is on this page, ready now: every grade, operation and question count is free, with no sign-up and no watermark. Need class packs, reusable setups or the printable template pack? The [plans and prices](/pricing/) page has the details, and [contact](/contact/) answers anything else."
+      "body": "The math worksheet generator is on this page, ready now: every grade, operation and question count is free, with no sign-up and no watermark. Need class packs, reusable setups or the printable template pack? The [plans and prices](/pricing/) page has the details, and [contact](/contact/) answers anything else."
     }
   ],
   "faq": [

@@ -23,7 +23,7 @@ export default function HomePage({ route, content, config }: any) {
             title={section.title}
             band={index % 2 === 1}
             className={`home-section section-${section.id}`}
-            aside={section.image ? <figure className="section-figure"><img src={section.image} alt="A child solving a printed addition and subtraction worksheet with pencils beside the page." /><figcaption>A finished worksheet, ready for printing and practice.</figcaption></figure> : undefined}
+            aside={section.image ? <figure className="section-figure"><img src={section.image} alt={section.imageAlt || section.title} /><figcaption>{section.imageCaption || section.title}</figcaption></figure> : undefined}
           >
             {section.body.split("\n\n").map((paragraph: string, i: number) => <CopyText key={i} text={paragraph} />)}
             {section.items ? (typeof section.items[0] === "string"

@@ -147,6 +147,11 @@ main { display: block; }
 /* The page's title reads at the display step everywhere, not the 32px default
    the un-themed headers fall back to. */
 .legal-head h1 { font-size: var(--step-3); }
+.site-shell .ss-hero h1 { font-size: var(--step-4); }
+/* Reading measure: body copy and the hero intro stay near 45-75 characters a
+   line so the eye does not lose the next line's start on wide screens. */
+.site-shell .copy-paragraph,
+.site-shell .ss-hero-intro p { max-width: 72ch; }
 .home-sections {
   display: flex;
   flex-direction: column;
