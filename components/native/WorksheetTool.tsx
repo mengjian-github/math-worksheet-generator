@@ -7,7 +7,8 @@ import { fill, type UiStrings } from "@/lib/ui-strings";
 type Worksheet = { config: WorksheetConfig; seed: number; problems: Problem[] };
 
 type State = "idle" | "working" | "success" | "error";
-const DEFAULTS: WorksheetConfig = { grade: "3", operation: "multiplication", difficulty: "easy", count: 12, paper: "a4" };
+const DEFAULTS: WorksheetConfig = { grade: "3", operation: "multiplication", difficulty: "easy", count: 10, paper: "a4" };
+const sampleProblems = generateWorksheet(DEFAULTS, 178);
 const grades: Grade[] = ["K", "1", "2", "3", "4", "5"];
 const operations: Operation[] = ["mixed", "addition", "subtraction", "multiplication", "division"];
 const difficulties: Difficulty[] = ["easy", "medium", "hard"];
@@ -23,7 +24,7 @@ function difficultyLabel(value: Difficulty, s: UiStrings) {
   return s[`tool.difficulty${value[0].toUpperCase()}${value.slice(1)}` as keyof UiStrings];
 }
 function validConfig(config: WorksheetConfig): WorksheetConfig {
-  return { ...config, count: Math.max(6, Math.min(60, Number.isFinite(config.count) ? Math.round(config.count) : 12)) };
+  return { ...config, count: Math.max(6, Math.min(60, Number.isFinite(config.count) ? Math.round(config.count) : DEFAULTS.count)) };
 }
 
 export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
@@ -34,6 +35,23 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
   const [progress, setProgress] = useState(0);
   const [notice, setNotice] = useState("");
   const runRef = useRef(0);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const requested = useRef(false);
+  useEffect(() => {
+    if (!showAnswers) return;
+    const key = resultRef.current?.querySelector<HTMLElement>(".answer-key-strip");
+    if (key && key.getBoundingClientRect().top + 100 > window.innerHeight) {
+      key.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [showAnswers]);
+  useEffect(() => {
+    if (state === "working" || !requested.current) return;
+    requested.current = false;
+    const result = resultRef.current;
+    if (result && result.getBoundingClientRect().top + 260 > window.innerHeight) {
+      result.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [state, worksheet]);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   function clearTimers() {
@@ -52,7 +70,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         operation: operations.includes(saved.operation as Operation) ? saved.operation as Operation : DEFAULTS.operation,
         difficulty: difficulties.includes(saved.difficulty as Difficulty) ? saved.difficulty as Difficulty : DEFAULTS.difficulty,
         paper: papers.includes(saved.paper as Paper) ? saved.paper as Paper : DEFAULTS.paper,
-        count: Math.max(6, Math.min(60, Number(saved.count) || 12))
+        count: Math.max(6, Math.min(60, Math.round(Number(saved.count)) || DEFAULTS.count))
       };
       setConfig(restored);
       lastConfig.current = JSON.stringify(restored);
@@ -134,6 +152,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
   const visibleWorksheet = worksheet && state === "success" ? worksheet : null;
 
   return <div className="ss-tool" id="worksheet-tool" data-capability="mwg-generator" data-operation="generate" data-state={state} data-error={state === "error" ? s["tool.errorReason"] : undefined} data-task-reason={state === "error" ? s["tool.errorReason"] : undefined}>
+    <p className="sheet-intro">Make a printable practice sheet with a separate answer key.</p>
     <div className="ss-controls">
       <div className="control-grid">
         <label className="bus-field">
@@ -156,7 +175,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
           <span className="field-label">{s["tool.count"]}</span>
           <span className="ss-select-wrap">
             <select aria-label={s["tool.count"]} data-tool-input="questions" value={String(config.count)} onChange={(event) => update("count", Number(event.target.value))}>
-              {["10", "20", "30", "40"].map((n) => <option key={n} value={n}>{n}</option>)}
+              {Array.from(new Set(["10", "20", "30", "40", String(config.count)])).sort((a,b) => Number(a) - Number(b)).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </span>
         </label>
@@ -182,17 +201,24 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
           </label>
         </div>
       </details>
-      <button type="button" className="ss-primary generate-button" data-tool-primary="generate" onClick={generate} disabled={state === "working"} aria-busy={state === "working"}>{label}</button>
+      <button type="button" className="ss-primary generate-button" data-tool-primary="generate" onClick={() => { requested.current = true; generate(); }} disabled={state === "working"} aria-busy={state === "working"}>{label}<span aria-hidden="true">→</span></button>
       <div className="bench-status" role="status" aria-live="polite">
         {state === "working" ? <div className="working-status">
           <div className="progress-line"><strong>{s["tool.progress"]}</strong><span>{progress}%</span></div>
           <div className="progress-track" role="progressbar" aria-label={s["tool.progress"]} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>
           <p>{s["tool.progressHint"]}</p>
-        </div> : state === "error" ? <p className="error-text">{s["tool.error"]}</p> : state === "idle" ? <p>{s["tool.readyHint"]}</p> : null}
+        </div> : state === "error" ? <p className="error-text">{s["tool.error"]}</p> : null}
       </div>
     </div>
 
-    {visibleWorksheet ? <div className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success" data-tool-output="">
+    {state === "idle" && <section className="worksheet-sample" aria-label="Sample worksheet">
+      <div className="sample-label"><strong>Sample worksheet</strong><span>{fill(s["tool.problemCount"], { count: sampleProblems.length })} · {s["tool.paperA4"]}</span></div>
+      <article className="sheet-preview">
+        <header className="sheet-head"><h2>{operationLabel(DEFAULTS.operation, s)} practice</h2><div className="student-fields"><span>{s["tool.studentName"]} ______________</span></div></header>
+        <ol className="problem-grid">{sampleProblems.map((problem) => <li key={problem.expression}><span className="problem-expression">{problem.expression}</span><span className="answer-blank" /></li>)}</ol>
+      </article>
+    </section>}
+    {visibleWorksheet ? <div ref={resultRef} className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success" data-tool-output="">
       <div className="result-actions no-print">
         <button className="ss-secondary" type="button" data-tool-action="answers" aria-expanded={showAnswers} onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? s["tool.hideAnswers"] : s["tool.showAnswers"]}</button>
         <button className="ss-quiet" type="button" data-tool-action="print" onClick={() => window.print()}>{s["tool.print"]}</button>
@@ -206,12 +232,15 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         </header>
         <p className="sheet-meta">{fill(s["tool.problemCount"], { count: visibleWorksheet.problems.length })} · {gradeLabel(visibleWorksheet.config.grade, s)} · {operationLabel(visibleWorksheet.config.operation, s)} · {visibleWorksheet.config.paper === "a4" ? s["tool.paperA4"] : s["tool.paperLetter"]}</p>
         <ol className="problem-grid">
-          {visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-${index}`} data-problem data-answer={problem.answer}><span className="problem-expression">{problem.expression}</span><span className="answer-blank">________</span></li>)}
+          {visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-${index}`} data-problem data-answer={problem.answer}><span className="problem-expression">{problem.expression}</span><span className="answer-blank" /></li>)}
         </ol>
         <p className="sheet-guarantees">{s["tool.uniqueHint"]}</p>
       </article>
       <section className="answer-key-strip" aria-label={s["tool.answerKey"]} hidden={!showAnswers}>
-        <h3>{s["tool.answerKey"]}</h3>
+        <div className="key-heading">
+          <h3>{s["tool.answerKey"]}</h3>
+          <button type="button" className="no-print" onClick={() => resultRef.current?.scrollIntoView({ block: "start", behavior: "instant" })}>Back to worksheet</button>
+        </div>
         <ol>{visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
       </section>
     </div> : null}
