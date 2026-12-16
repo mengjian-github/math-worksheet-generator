@@ -72,14 +72,22 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
   }, [config.paper]);
 
   // Any change to the settings produces the sheet for those settings at once.
+  // A touch on an input that leaves every value at its default still owes a
+  // sheet (a sample may set only default values), so track touches too.
+  const touched = useRef(false);
+  const worksheetRef = useRef(worksheet);
+  worksheetRef.current = worksheet;
   useEffect(() => {
     const key = JSON.stringify(config);
-    if (lastConfig.current === key) return;
+    const changed = lastConfig.current !== key;
     lastConfig.current = key;
+    if (!changed && (!touched.current || worksheetRef.current)) return;
+    touched.current = false;
     generate();
   }, [config]);
 
   function update<K extends keyof WorksheetConfig>(key: K, value: WorksheetConfig[K]) {
+    touched.current = true;
     setConfig((current) => ({ ...current, [key]: value }));
     setNotice("");
   }

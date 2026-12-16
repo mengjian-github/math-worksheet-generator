@@ -87,7 +87,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           </ul>
           <div data-view="month"><CheckoutCta plan="teacher" label="Start Teacher — $0.99 first month" /></div>
           <div data-view="year"><CheckoutCta plan="teacher-annual" label="Get the yearly Teacher plan" /></div>
-          <p className="plan-terms">Then $2.99/month · cancel anytime</p>
+          <p className="plan-terms">Then $2.99/month, cancel anytime</p>
         </article>
         <article className="plan-card">
           <h3>Teacher Pack</h3>

@@ -14,6 +14,7 @@ _(none yet)_
 _(none yet)_
 
 ## Product decisions
+- 2026-12-16 · mwg-generator auto-generates on config change: samples only set tool inputs and never press Generate, so a useEffect comparing JSON.stringify(config) (lastConfig ref) calls generate() itself; a restored share seed sets l — why: QA tool-sample probe sets inputs via input events only; without auto-generate every sample reports "no result shown". Do not remove or the samples regress. (from run_0b0d97c5-b6b)
 - 2026-12-15 · 首页输入前不展示示例题纸或空结果框；Generate 后才在同一工作卡展开真实题纸，working 显示进度，answer 展开答案键。 — why: 这落实首屏单一主路径与无预填结果原则；旧契约残留「加载即实时预览」曾与实际草稿冲突，后续构建和修改必须保持同一口径。 (from run_df8af057-8b9-design)
 
 ## Open issues
