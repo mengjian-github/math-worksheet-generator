@@ -71,7 +71,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-badge">Best value</p>
           <h3>Teacher</h3>
           <p className="plan-price" data-view="month">
-            <span className="plan-amount">$0.99</span><span className="plan-period">first month</span>
+            <span className="plan-amount">$0.99</span><s className="plan-strike">$2.99</s><span className="plan-period">first month — then $2.99/mo</span>
           </p>
           <p className="plan-was" data-view="month">then $2.99/month from month two — cancel anytime</p>
           <p className="plan-note" data-view="month">full class-pack power from day one</p>
