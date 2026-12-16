@@ -136,6 +136,9 @@ html { scroll-behavior: smooth; }
 /* ---------- home ---------- */
 main { display: block; }
 .site-shell > section { scroll-margin-top: 84px; }
+/* One section rhythm site-wide: every page's content sections get the same
+   room above them that the home wrapper gives its own. */
+.legal-section { margin-top: var(--section-gap); }
 .home-sections {
   display: flex;
   flex-direction: column;
@@ -355,7 +358,7 @@ main { display: block; }
 .plans-block[data-billing="year"] [data-view="month"] { display: none; }
 
 .comparison-table {
-  width: 100%; min-width: 480px; border-collapse: collapse;
+  width: 100%; min-width: 640px; border-collapse: collapse;
   background: var(--surface);
   font-size: 15px;
 }
@@ -364,7 +367,7 @@ main { display: block; }
   text-align: left; padding: 12px 16px;
   border-bottom: 1px solid var(--line);
 }
-.comparison-table thead th { border-bottom: 2px solid var(--text); font-size: 14px; }
+.comparison-table thead th { border-bottom: 2px solid var(--text); font-size: 14px; white-space: nowrap; }
 .comparison-table tbody th { font-weight: 600; }
 .comparison-table caption {
   text-align: left; font-weight: 700; font-family: var(--font-display);

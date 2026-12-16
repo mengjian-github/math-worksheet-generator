@@ -1,5 +1,5 @@
 {
-  "title": "Pricing – Math Worksheet Generator",
+  "title": "Pricing – Math Worksheet Generator for Teachers",
   "description": "Plans for teachers and parents. The full worksheet generator stays free; the Teacher plan adds class packs and saved setups from $2.99 a month.",
   "h1": "Math Worksheet Generator pricing",
   "heroText": "Everything the generator does today stays free, for good. These plans are for the teacher who wants a different paper for every student in one click, and setups saved for next term.",
@@ -41,7 +41,6 @@
       "table": {
         "caption": "Plan differences",
         "columns": [
-          "Feature",
           "Free",
           "Teacher",
           "Teacher yearly",

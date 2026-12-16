@@ -47,7 +47,7 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Pricing – Math Worksheet Generator",
+      "title": "Pricing – Math Worksheet Generator for Teachers",
       "description": "Plans for teachers and parents. The full worksheet generator stays free; the Teacher plan adds class packs and saved setups from $2.99 a month.",
       "index": true,
       "canonical": "/pricing/",
@@ -1291,6 +1291,10 @@
   "analyticsTags": {
     "ga4": "G-N40KG1WK3D",
     "clarity": "ztptq8ri8u",
-    "gtm": "GTM-N32L8LJ4"
+    "gtm": "GTM-N32L8LJ4",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "mathworksheetgenerator.org"
+    }
   }
 }

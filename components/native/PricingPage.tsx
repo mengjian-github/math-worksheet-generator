@@ -90,7 +90,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-terms">Then $2.99/month, cancel anytime</p>
         </article>
         <article className="plan-card">
-          <h3>Teacher Pack</h3>
+          <h3>Teacher Template Pack</h3>
           <p className="plan-price"><span className="plan-amount">$12.90</span><span className="plan-period">once</span></p>
           <p className="plan-note">yours for good, no renewal</p>
           <ul className="plan-list">

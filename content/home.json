@@ -19,97 +19,37 @@
     {
       "id": "how-it-works",
       "title": "Three steps to a printed page",
-      "body": "Nothing to install and nothing to upload. The whole job — deciding, previewing, printing — happens on this page.",
+      "body": "Nothing to install and nothing to upload. The whole job happens on this page.",
       "steps": [
         {
           "title": "Set the worksheet up",
-          "body": "Choose the grade level, the operations to practise, a difficulty level and how many questions you want. The number range follows the grade, so first-grade pages stay within easy sums while upper grades reach bigger numbers."
+          "body": "Choose the grade, operations, difficulty and question count — the number range follows the grade."
         },
         {
-          "title": "Preview it live",
-          "body": "The page shows the actual problems before anything reaches paper. Not happy with the mix? Shuffle once and every question is replaced — no duplicate problems across a set."
+          "title": "Preview and shuffle",
+          "body": "The real problems show before anything reaches paper; one shuffle replaces every question."
         },
         {
           "title": "Print or save as PDF",
-          "body": "Print on A4 paper or US Letter, straight from your browser's print dialog, or save a local PDF. A separate answer key prints with its own pages, so answers never sit beside the questions."
-        },
-        {
-          "title": "Hand it out",
-          "body": "The sheet carries a name line and date line and nothing else that dates it, so it works as morning work, homework or a quick skill check. Make another set for the next day in under a minute."
+          "body": "A4 or US Letter, with a separate answer key on its own pages."
         }
       ]
     },
     {
       "id": "correctness",
       "title": "Every page checks out",
-      "body": "A worksheet is only useful if you never have to double-check it by hand. The generator enforces rules on every set it makes.",
+      "body": "The generator enforces its rules on every set, so you never double-check by hand:",
       "items": [
-        {
-          "title": "No duplicate problems",
-          "body": "Within one set, each question appears once. Shuffling produces a genuinely different paper, not the same twenty sums in a new order."
-        },
-        {
-          "title": "Exact division only",
-          "body": "Division problems always divide evenly. Students never meet a remainder they have not been taught, and the answer key never rounds."
-        },
-        {
-          "title": "No zero divisors, no negative answers",
-          "body": "Nothing is divided by zero, and subtraction never dips below zero — early learners get clean, solvable questions on every line."
-        },
-        {
-          "title": "Answer key matches one to one",
-          "body": "The answer key numbers correspond exactly to the printed questions. Spot-check one answer and trust the rest."
-        }
-      ]
-    },
-    {
-      "id": "operations",
-      "title": "Built around what each grade drills",
-      "body": "Pick the skill your class is on. Times tables, addition and subtraction, division and mixed operations all come from the same controls, so one page covers the whole year's arithmetic practice.",
-      "items": [
-        {
-          "title": "Addition and subtraction",
-          "body": "From single-digit facts in grade 1 to multi-digit carrying and borrowing in the upper grades, with the number range set by the grade you choose."
-        },
-        {
-          "title": "Times tables and division",
-          "body": "Multiplication pages follow the facts for the chosen grade, and every division problem divides exactly — see the rules above."
-        },
-        {
-          "title": "Mixed operations",
-          "body": "Combine operations on one page when you want retrieval practice across skills, or keep a single operation when a student needs focused drilling."
-        },
-        {
-          "title": "Question count you control",
-          "body": "Short exit tickets of ten questions or full practice pages of thirty: set the question count to match the time you actually have."
-        }
-      ]
-    },
-    {
-      "id": "printing-and-offline",
-      "title": "Prints right, works anywhere",
-      "body": "The layout is tested against A4 paper and US Letter, so nothing clips at the margins on either size. After the page loads, it works offline: no account, no ads, no server round-trip between you and a printed set — handy in a classroom with unreliable Wi-Fi.",
-      "items": [
-        {
-          "title": "Separate answer key",
-          "body": "Questions and answers print as separate pages, so you can photocopy the question sheet for the class while keeping the key at your desk."
-        },
-        {
-          "title": "Local PDF",
-          "body": "Save a PDF instead of printing when you want to file the set or share it with a colleague."
-        }
+        "No duplicate problems within a set, and a shuffle makes a genuinely different paper.",
+        "Division always divides exactly; subtraction never dips below zero.",
+        "The answer key matches the printed questions one to one, on separate pages.",
+        "The layout is tested on A4 and US Letter, and works offline once the page has loaded."
       ]
     },
     {
       "id": "get-started",
       "title": "Make your first set",
-      "body": "The generator is on this page, ready now.",
-      "items": [
-        {
-          "title": "Free for the whole core",
-          "body": "Every setting above is free, with no sign-up and no watermark on what you print. If you later want a whole class pack in one click or reusable setups, the Teacher plan adds them without changing how the free tool works."
-        }
-      ]
+      "body": "The generator is on this page, ready now: every grade, operation and question count is free, with no sign-up and no watermark. Need class packs, reusable setups or the printable template pack? The [plans and prices](/pricing/) page has the details, and [contact](/contact/) answers anything else."
     }
   ],
   "faq": [
@@ -119,19 +59,11 @@
     },
     {
       "question": "Does it work without internet?",
-      "answer": "After the page loads once, all problem generation happens in your browser, so you can go offline and keep making and printing worksheets. This makes it dependable on classroom devices with weak Wi-Fi. Nothing you type is uploaded anywhere — the [privacy policy](/privacy/) explains exactly what the site holds."
+      "answer": "After the page loads once, all problem generation happens in your browser, so you can go offline and keep making and printing worksheets. Nothing you type is uploaded anywhere — the [privacy policy](/privacy/) explains exactly what the site holds."
     },
     {
       "question": "Can I use printed pages in my classroom?",
-      "answer": "Yes. Teachers and homeschooling parents can print, photocopy and hand out the worksheets and answer keys for their own students. There is no watermark and no per-print limit on the free tool. Questions about a paid plan? [Write to us](/contact/)."
-    },
-    {
-      "question": "Will the answer key match the questions exactly?",
-      "answer": "Yes. The answer key is generated from the same problems on the same numbered lines, as a separate page. Division answers are whole numbers and subtraction answers are never negative, so there are no surprises when you mark."
-    },
-    {
-      "question": "What paper sizes does printing support?",
-      "answer": "A4 and US Letter. The layout is checked on both so questions and answer lines never run off the page. Choose your paper in the browser's print dialog, or save a PDF instead."
+      "answer": "Yes. Teachers and homeschooling parents can print, photocopy and hand out the worksheets and answer keys for their own students — no watermark, no per-print limit. Questions about a paid plan? [Write to us](/contact/)."
     }
   ],
   "schema": {
