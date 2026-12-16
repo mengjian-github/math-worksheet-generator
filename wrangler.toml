@@ -21,6 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-f85d35b0-9d2-math-worksheet.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_f85d35b0-9d2"
 
 [env.preview]
 name = "math-worksheet-generator-preview"
@@ -69,8 +70,13 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-f85d35b0-9d2-math-worksheet.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://math-worksheet-generator.xjtumj.workers.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_f85d35b0-9d2"
+STRIPE_PRICE_TEACHER = "price_1UnDg8GILeKe9UoaH8HPMNbe"
+STRIPE_PRICE_TEACHER_ANNUAL = "price_1UnDg8GILeKe9UoaUzhJfB6t"
+STRIPE_PRICE_TEMPLATE_PACK = "price_1UnDg9GILeKe9Uoaymq8JbrO"
+STRIPE_COUPON_FIRST_MONTH = "AidqoNOY"
 
 [[env.production.d1_databases]]
 binding = "DB"
