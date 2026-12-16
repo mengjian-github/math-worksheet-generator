@@ -331,9 +331,20 @@ async function handlePayCheckout(env, request) {
     cancel_url: `${url.origin}/?checkout=cancelled`,
     client_reference_id: order.id,
     "metadata[order_id]": order.id,
+    "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
     "line_items[0][quantity]": "1",
     customer_email: user.email ?? "",
   });
+  // Server-owned metadata also rides on whichever nested object Stripe charges
+  // with, so every later relay event can be attributed to this project and
+  // this order even if the caller does not forward them.
+  for (const [key, value] of Object.entries({
+    "metadata[order_id]": order.id,
+    "metadata[shipsite_project_id]": env.SHIPSITE_PROJECT_ID ?? "",
+  })) {
+    if (plan.billing_period === "lifetime") body.set(`payment_intent_data[${key}]`, value);
+    else body.set(`subscription_data[${key}]`, value);
+  }
   const catalogPrice = plan.price_var ? env[plan.price_var] : "";
   if (catalogPrice) {
     // Catalog price created on the payment platform for this project/tier.
@@ -501,6 +512,137 @@ async function handlePayWebhook(env, request) {
   return json({ received: true, error: null });
 }
 
+// ---- payment relay (owner's shared Stripe Worker) --------------------------
+// Inbound endpoint for the owner Worker's service binding. Every event must be
+// signed with the dedicated OWNER_RELAY_SECRET (Stripe-Signature v1 over
+// `${timestamp}.${raw}`, 300s tolerance), be live mode, and carry server-owned
+// metadata naming this project. Fulfillment keeps the direct webhook's rules
+// but is hardened: paid status, exact money/currency, order and session match,
+// subscription/customer linkage, refund ownership. The event row is written
+// only AFTER its effects commit, so a rejected, failed or out-of-order event
+// stays retryable and a committed event replays as verified.
+
+class RelayRejection extends Error {}
+
+function relayRejection(message) {
+  return json({ received: false, error: message }, 422);
+}
+
+async function relayApplyEvent(env, eventType, object, now) {
+  const orderId = object?.metadata?.order_id ?? object?.client_reference_id ?? null;
+
+  if (eventType === "checkout.session.completed") {
+    if (!orderId) throw new RelayRejection("unknown_order");
+    const order = await env.DB.prepare(
+      "SELECT id, tier, billing_period, user_id, buyer_token_hash, amount_cents, currency, status, provider_session_id FROM orders WHERE id = ?"
+    ).bind(orderId).first();
+    if (!order) throw new RelayRejection("unknown_order");
+    if (order.status === "paid") return; // already fulfilled: verified replay
+    if (typeof object.payment_status === "string" && object.payment_status !== "paid") throw new RelayRejection("not_paid");
+    if (typeof object.amount_total === "number" && object.amount_total !== order.amount_cents) throw new RelayRejection("amount_mismatch");
+    if (typeof object.currency === "string" && object.currency !== order.currency) throw new RelayRejection("currency_mismatch");
+    if (order.provider_session_id && object.id !== order.provider_session_id) throw new RelayRejection("session_mismatch");
+    if (!object.customer) throw new RelayRejection("customer_missing");
+    if (order.billing_period !== "lifetime" && !object.subscription) throw new RelayRejection("subscription_missing");
+    await env.DB.prepare(
+      "UPDATE orders SET status = 'paid', provider_customer_id = COALESCE(?, provider_customer_id), provider_subscription_id = COALESCE(?, provider_subscription_id), updated_at = ? WHERE id = ?"
+    ).bind(object.customer ?? null, object.subscription ?? null, now, orderId).run();
+    const periodEnd = order.billing_period === "monthly" ? now + 30 * 24 * 3600
+      : order.billing_period === "yearly" ? now + 365 * 24 * 3600 : null;
+    await env.DB.prepare(
+      "INSERT INTO plans (id, order_id, user_id, buyer_token_hash, provider_customer_id, provider_subscription_id, tier, billing_period, status, current_period_end, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?) " +
+      "ON CONFLICT (id) DO UPDATE SET status = 'active', provider_customer_id = excluded.provider_customer_id, provider_subscription_id = excluded.provider_subscription_id, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at"
+    ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
+    await insertEvent(env, "purchase", "/api/pay/relay", { plan: order.tier, billing_period: order.billing_period, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null }, null);
+    return;
+  }
+
+  if (eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
+    const subscriptionId = object?.id ?? null;
+    if (!subscriptionId) throw new RelayRejection("unknown_subscription");
+    const linked = await env.DB.prepare(
+      "SELECT id FROM plans WHERE provider_subscription_id = ?"
+    ).bind(subscriptionId).first();
+    if (!linked) throw new RelayRejection("out_of_order"); // grant arrives first, retry later
+    const cancelled = eventType === "customer.subscription.deleted" || object?.status === "canceled";
+    const status = cancelled ? "cancelled" : (object?.status === "past_due" ? "past_due" : "active");
+    const periodEnd = typeof object?.current_period_end === "number" ? object.current_period_end : null;
+    await env.DB.prepare(
+      "UPDATE plans SET status = ?, current_period_end = ?, updated_at = ? WHERE provider_subscription_id = ?"
+    ).bind(status, periodEnd, now, subscriptionId).run();
+    if (cancelled) {
+      await env.DB.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE provider_subscription_id = ?").bind(now, subscriptionId).run();
+    }
+    return;
+  }
+
+  if (eventType === "charge.refunded" || eventType === "refund.updated" || eventType === "refund.created") {
+    if (!orderId) throw new RelayRejection("refund_without_purchase");
+    const order = await env.DB.prepare(
+      "SELECT id, amount_cents, currency, status, provider_session_id FROM orders WHERE id = ?"
+    ).bind(orderId).first();
+    if (!order) throw new RelayRejection("refund_without_purchase");
+    if (order.status === "refunded") return; // already refunded: verified replay
+    if (order.status !== "paid") throw new RelayRejection("refund_without_purchase");
+    if (typeof object.amount_refunded === "number" && object.amount_refunded > order.amount_cents) throw new RelayRejection("refund_amount_mismatch");
+    await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
+    await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
+    return;
+  }
+
+  // Other owned, live events are acknowledged without effects.
+}
+
+async function handlePayRelay(env, request) {
+  const secret = env.OWNER_RELAY_SECRET ?? "";
+  if (!secret) return json({ received: false, error: "relay_not_configured" }, 503);
+  const raw = await request.text();
+  const header = request.headers.get("Stripe-Signature") ?? "";
+  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2).map((s) => s.trim())).filter((p) => p.length === 2));
+  const timestamp = parts.t;
+  const signatures = (header.match(/v1=[a-f0-9]+/gi) ?? []).map((s) => s.slice(3));
+  if (!timestamp || signatures.length === 0) return json({ received: false, error: "invalid_signature" }, 400);
+  if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > 300) return json({ received: false, error: "invalid_signature" }, 400);
+  const expected = await hmacHex(secret, `${timestamp}.${raw}`);
+  if (!signatures.some((sig) => constantTimeEqual(sig, expected))) return json({ received: false, error: "invalid_signature" }, 400);
+
+  let event;
+  try { event = JSON.parse(raw); } catch { return json({ received: false, error: "invalid_signature" }, 400); }
+  const projectId = env.SHIPSITE_PROJECT_ID ?? "";
+  const eventType = typeof event?.type === "string" ? event.type : "";
+  if (!eventType) return json({ received: false, error: "invalid_signature" }, 400);
+
+  if (eventType === "shipsite.relay.probe") {
+    return projectId && event?.project === projectId
+      ? new Response(null, { status: 204 })
+      : json({ received: false, error: "wrong_project" }, 403);
+  }
+
+  const object = event?.data?.object ?? {};
+  if (event?.livemode !== true) return json({ received: false, error: "wrong_mode" }, 403);
+  if (!projectId || object?.metadata?.shipsite_project_id !== projectId) return json({ received: false, error: "wrong_project" }, 403);
+
+  const eventId = typeof event?.id === "string" ? event.id : "";
+  if (!eventId) return json({ received: false, error: "invalid_signature" }, 400);
+  if (!env.DB) return json({ received: false, error: "storage_unavailable" }, 503);
+  // A committed event replays as verified; nothing is recorded before effects.
+  const seen = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventId).first();
+  if (seen) return json({ received: true, error: null });
+
+  const now = Math.floor(Date.now() / 1000);
+  try {
+    await relayApplyEvent(env, eventType, object, now);
+  } catch (error) {
+    if (error instanceof RelayRejection) return relayRejection(error.message);
+    // Transient failure (DB, storage): nothing recorded, the caller may retry.
+    return json({ received: false, error: "processing_failed" }, 500);
+  }
+  await env.DB.prepare("INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)")
+    .bind(eventId, eventType, now).run();
+  return json({ received: true, error: null });
+}
+
 // ---- contact -------------------------------------------------------------
 
 async function handleContact(env, request) {
@@ -597,6 +739,7 @@ export async function handleApi(request, env) {
       case "GET /api/pay/return": return await handlePayReturn(env, request);
       case "GET /api/pay/webhook":
       case "POST /api/pay/webhook": return await handlePayWebhook(env, request);
+      case "POST /api/pay/relay": return await handlePayRelay(env, request);
       case "GET /api/pay/plan": return await handlePayPlan(env, request);
       case "GET /api/pay/portal": return await handlePayPortal(env, request);
       case "GET /api/pay/status": return await handlePayStatus(env);
