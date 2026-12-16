@@ -129,6 +129,9 @@ html { scroll-behavior: smooth; }
    .home-sections, so the kit's extra container padding is cancelled there
    (it doubled the inset and pushed headings 16px off the shared edge). */
 .site-shell .home-sections .ss-container { padding-inline: 0; }
+/* Painted bands need inner padding of their own: the background box spans the
+   shell's content width while its text keeps the shell gutter inside it. */
+.site-shell .home-sections section.ss-band { padding-inline: var(--ss-gutter, 1.25rem); }
 
 /* ---------- home ---------- */
 main { display: block; }
