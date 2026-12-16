@@ -34,6 +34,7 @@ export default function HomePage({ route, content, config }: any) {
               return { title: item.title, text };
             }).filter((point: any) => point.title || point.text)} /> : null}
             {section.steps ? <ol className="step-list">{section.steps.map((step: any, i: number) => <li key={step.title}><span>{i + 1}</span><div><strong>{step.title}</strong><p>{renderCopy(step.body)}</p></div></li>)}</ol> : null}
+            {index === 0 ? <a className="button button-secondary" href="/multiplication-worksheet-generator/">Multiplication worksheets</a> : null}
           </Section>)}
         </div>
         <Faq items={content.faq || []} />

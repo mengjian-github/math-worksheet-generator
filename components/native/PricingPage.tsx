@@ -155,6 +155,7 @@ export default function PricingPage({ route, content, config }: { route: any; co
             </section>
           ))}
           {content.faq?.length ? <Faq items={content.faq} /> : null}
+          <a className="button button-secondary" href="/multiplication-worksheet-generator/">Multiplication worksheets</a>
         </div>
       </main>
       <SiteFooter config={config} />

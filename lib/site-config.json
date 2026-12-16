@@ -210,6 +210,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-16"
+    },
+    {
+      "path": "/multiplication-worksheet-generator/",
+      "contentKey": "multiplication-worksheet-generator",
+      "role": "tool_variant",
+      "title": "Multiplication Worksheet Generator with Answer Key",
+      "description": "Make a printable worksheet with 10 third-grade multiplication questions. Preview the quiz and print a separate answer key to grade by question number.",
+      "index": true,
+      "navLabel": "Multiplication worksheets",
+      "lastModified": "2026-12-16",
+      "canonical": "/multiplication-worksheet-generator/"
     }
   ],
   "nav": [
@@ -1249,6 +1260,10 @@
         {
           "label": "Worksheet generator",
           "href": "/"
+        },
+        {
+          "label": "Multiplication worksheets",
+          "href": "/multiplication-worksheet-generator/"
         },
         {
           "label": "Pricing",

@@ -1,0 +1,39 @@
+{
+  "title": "Multiplication Worksheet Generator with Answer Key",
+  "description": "Make a printable worksheet with 10 third-grade multiplication questions. Preview the quiz and print a separate answer key to grade by question number.",
+  "h1": "Make a multiplication quiz",
+  "heroText": "Start with the Grade 3 preset, or change the grade and question count to fit your class. The operation is set to Multiplication.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "presets",
+      "title": "Print a 10-question warm-up",
+      "body": "Select **Generate** to see the quiz before you use any paper. Read through the factors in the preview and look for facts your class has already practiced. For a start-of-class check, those should be facts students can work through on their own, without a reminder of the method. Use the worksheet’s print control to open the student copy in your browser’s print dialog. Check that the last problem and its answer space are on the page before sending it to the printer. Then use the answer key’s print control to make a teacher copy without including it in the student handouts. For a review that covers more than one operation, use [mixed practice](/)."
+    },
+    {
+      "id": "correctness",
+      "title": "Check the answer key by question number",
+      "body": "Start with the number beside the problem, not its position on the page. Find that number on the key, then work out the product without using the printed answer. The two checks below use repeated addition: the first factor tells you how many equal groups to count, and the second tells you how many are in each group. That gives you a way to check both the arithmetic and the match between the two pages. When grading, mark the problem number a student should revisit.",
+      "items": [
+        {
+          "title": "Question {{default_check_1_number}}",
+          "body": "Student sheet: {{default_check_1_problem}}. Key entry {{default_check_1_number}}: {{default_check_1_key}}. Independent check: {{default_check_1_repeated_addition}}."
+        },
+        {
+          "title": "Question {{default_check_2_number}}",
+          "body": "Student sheet: {{default_check_2_problem}}. Key entry {{default_check_2_number}}: {{default_check_2_key}}. Independent check: {{default_check_2_repeated_addition}}."
+        }
+      ]
+    },
+    {
+      "id": "shuffle",
+      "title": "What changes when you shuffle?",
+      "body": "Shuffle changes the problem set without changing the grade, operation, or question count. In the checked run, question {{shuffle_check_number}} changed from {{shuffle_before_problem}} to {{shuffle_after_problem}}. The new key reads {{shuffle_after_key}} at that number; {{shuffle_independent_check}}. Print the new key whenever you print a shuffled worksheet, even if some facts look familiar."
+    },
+    {
+      "id": "make-another-worksheet",
+      "title": "Make another worksheet",
+      "body": "[Generate another worksheet](#generator)"
+    }
+  ]
+}
