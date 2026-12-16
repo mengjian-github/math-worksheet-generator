@@ -511,16 +511,20 @@ async function handleContact(env, request) {
   let body;
   try { body = JSON.parse(raw); } catch { return errorJson("invalid_input", 400); }
   const email = typeof body?.email === "string" ? body.email.trim() : "";
+  const name = typeof body?.name === "string" ? body.name.trim().slice(0, 200) : "";
   const message = typeof body?.message === "string" ? body.message.trim() : "";
   const settings = typeof body?.settings === "string" ? body.settings : "";
+  const path = typeof body?.path === "string" && body.path.startsWith("/") ? body.path.slice(0, 300) : "/contact/";
   const emailOk = email.length > 0 && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  if (!emailOk || message.length < 1 || message.length > 5000 || settings.length > 2000) {
+  if (!emailOk || message.length < 1 || message.length > 5000 || name.length > 200 || settings.length > 2000) {
     return errorJson("invalid_input", 400);
   }
   if (!env.DB) return errorJson("invalid_input", 400);
-  await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, settings, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(crypto.randomUUID(), email, message, settings || null, Math.floor(Date.now() / 1000)).run();
-  return json({ accepted: true });
+  const id = "msg_" + Array.from(crypto.getRandomValues(new Uint8Array(8))).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const payload = JSON.stringify({ name, email, message });
+  await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, email, message, settings, path, payload, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, email, message, settings || null, path, payload, Math.floor(Date.now() / 1000)).run();
+  return json({ ok: true, id });
 }
 
 // ---- measurement events --------------------------------------------------

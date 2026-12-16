@@ -16,7 +16,7 @@ export default function ContactForm({ labels }: { labels: { email: string; email
       const response = await fetch("/api/_site/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: String(data.get("email") || ""), message: String(data.get("message") || "") }),
+        body: JSON.stringify({ email: String(data.get("email") || ""), message: String(data.get("message") || ""), path: typeof window === "undefined" ? "/contact/" : window.location.pathname }),
       });
       const body = await response.json().catch(() => ({}));
       if (response.ok && body.ok) {

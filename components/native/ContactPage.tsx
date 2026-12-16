@@ -25,7 +25,7 @@ export default function ContactPage({ route, content, config }: any) {
               sending: "Sending…",
             }} />
           </div>
-          <div className="contact-aside">
+          <div className="contact-aside" id="what-to-write">
             <h2>{items.length ? "What to write about" : ""}</h2>
             <ul className="contact-topics">
               {items.map((item: any) => (

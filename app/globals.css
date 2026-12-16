@@ -138,7 +138,15 @@ main { display: block; }
 .site-shell > section { scroll-margin-top: 84px; }
 /* One section rhythm site-wide: every page's content sections get the same
    room above them that the home wrapper gives its own. */
-.legal-section { margin-top: var(--section-gap); }
+.legal-section {
+  margin-top: var(--section-gap);
+  /* The same room above a section's content that the kit's own sections give,
+     so the pricing/legal pages share the home page's section rhythm. */
+  padding-block-start: var(--ss-section);
+}
+/* The page's title reads at the display step everywhere, not the 32px default
+   the un-themed headers fall back to. */
+.legal-head h1 { font-size: var(--step-3); }
 .home-sections {
   display: flex;
   flex-direction: column;

@@ -73,7 +73,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-price" data-view="month">
             <span className="plan-amount">$0.99</span><span className="plan-period">first month</span>
           </p>
-          <p className="plan-was" data-view="month"><s>$2.99</s> then $2.99/month, cancel anytime</p>
+          <p className="plan-was" data-view="month">then $2.99/month from month two — cancel anytime</p>
           <p className="plan-note" data-view="month">full class-pack power from day one</p>
           <p className="plan-price" data-view="year">
             <span className="plan-amount">$2.42</span><span className="plan-period">/month</span>
@@ -85,9 +85,9 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
-          <div data-view="month"><CheckoutCta plan="teacher" label="Start Teacher — $0.99 first month" /></div>
+          <div data-view="month"><CheckoutCta plan="teacher" label="Start Teacher" /></div>
           <div data-view="year"><CheckoutCta plan="teacher-annual" label="Get the yearly Teacher plan" /></div>
-          <p className="plan-terms">Then $2.99/month, cancel anytime</p>
+          <p className="plan-terms">Intro price for the first month only, for new customers</p>
         </article>
         <article className="plan-card">
           <h3>Teacher Template Pack</h3>
@@ -95,8 +95,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-note">yours for good, no renewal</p>
           <ul className="plan-list">
             <li>Batch variants and teacher templates, no subscription</li>
-            <li>Commercial print licence for everything you generate</li>
-            <li>Everything in Free, unchanged</li>
+            <li>Print and sell your sheets at tutoring centres, copy shops and marketplaces</li>
           </ul>
           <CheckoutCta plan="template-pack" label="Buy the Template Pack — $12.90" />
           <p className="plan-terms">One-time purchase · yours for good</p>
@@ -142,7 +141,7 @@ export default function PricingPage({ route, content, config }: { route: any; co
       <main id="main-content" className="pricing-main">
         <div className="site-shell legal-wrap">
           <header className="legal-head">
-            <h1>{content.h1}</h1>
+            <h1 className="text-display">{content.h1}</h1>
             {content.heroText ? <p className="legal-lead">{renderCopy(content.heroText)}</p> : null}
           </header>
           {content.sections.map((section) => (

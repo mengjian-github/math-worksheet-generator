@@ -21,7 +21,7 @@
           "body": "Every grade, operation, difficulty and question count, live preview, reshuffle, separate answer key, A4 and US Letter printing, PDF, offline use. No sign-up, no ads, no watermark."
         },
         {
-          "title": "Teacher — $0.99 for your first month, then $2.99/month (regular price $2.99)",
+          "title": "Teacher — $0.99 for your first month, then $2.99/month",
           "body": "Class packs in one click — 12 different versions of the same worksheet, so each student gets their own. Class header templates: your class name on every page. Save up to 40 worksheet setups to reuse next term. Everything in Free, still ad-free. Cancel anytime."
         },
         {
@@ -51,7 +51,7 @@
             "cells": [
               "Price",
               "$0",
-              "$0.99 first month, then $2.99/month",
+              "Monthly billing; switch to yearly anytime in the billing portal",
               "$2.42/month, billed $29 yearly",
               "$12.90 once"
             ],
@@ -131,8 +131,8 @@
   ],
   "faq": [
     {
-      "question": "How does the first month $0.99 offer work?",
-      "answer": "New customers pay $0.99 for their first month of the Teacher plan, then $2.99/month from the second month. It applies to the first purchase only — if you cancel and come back, the regular $2.99/month applies. Cancel anytime, even during the first month."
+      "question": "How does the first-month intro offer work?",
+      "answer": "New customers pay the intro price shown on the Teacher card for their first month, then the regular monthly rate from month two. It applies to the first purchase only — if you cancel and come back, the regular rate applies. Cancel anytime, even during the first month."
     },
     {
       "question": "How do I cancel a subscription?",
@@ -184,10 +184,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How does the first month $0.99 offer work?",
+            "name": "How does the first-month intro offer work?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "New customers pay $0.99 for their first month of the Teacher plan, then $2.99/month from the second month. It applies to the first purchase only; cancel anytime."
+              "text": "New customers pay the intro price shown on the Teacher card for their first month, then the regular monthly rate from month two. It applies to the first purchase only; cancel anytime."
             }
           },
           {
