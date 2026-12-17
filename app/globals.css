@@ -631,7 +631,7 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
 .legal-main .legal-section li > strong { display:block; margin-bottom:3px; color:#162849; }
 .legal-main .legal-section a { text-underline-offset:.17em; }
 .contact-columns { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:clamp(32px,4vw,58px); align-items:start; margin-top:clamp(28px,3vw,40px); --panel-pad:clamp(18px,2.6vw,32px); }
-.contact-form-panel { padding:var(--panel-pad); background:#fff; border:1px solid #d4deed; border-radius:18px; box-shadow:0 8px 28px #2346770b; }
+.contact-form-panel { padding-block:var(--panel-pad); }
 .contact-form,.contact-form .form-row { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .contact-form { gap:0; margin-top:22px; }
 .contact-form .form-row { margin-bottom:21px; }
@@ -711,6 +711,7 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
   #worksheet-tool .problem-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:660px) {
+  #worksheet-tool.ss-tool { background:#fff; border:1px solid #c5d2e4; border-radius:22px; box-shadow:0 12px 32px #2346770c,0 2px 5px #1d2a4407; }
   .site-header .header-row { min-height:62px; gap:10px; }
   .site-header .brand { font-size:15px; gap:7px; line-height:1.2; }
   .site-header .brand span { display:block; white-space:normal; overflow:visible; }
@@ -718,7 +719,7 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
   #worksheet .ss-hero { padding-top:30px; }
   #worksheet .ss-hero h1 { font-size:clamp(28px,7.9vw,36px); }
   #worksheet-tool .sheet-intro { margin:12px auto 24px; }
-  #worksheet-tool .ss-controls { padding:21px 17px; grid-template-columns:minmax(0,1fr); gap:14px; border-radius:17px; }
+  #worksheet-tool .ss-controls { background:transparent; border:none; box-shadow:none; padding:21px 17px; grid-template-columns:minmax(0,1fr); gap:14px; border-radius:17px; }
   #worksheet-tool .control-grid { grid-template-columns:1.35fr 1fr; gap:16px 12px; }
   #worksheet-tool .bus-field:nth-child(2) { grid-column:1/-1; grid-row:2; }
   #worksheet-tool .field-label { font-size:14px; }

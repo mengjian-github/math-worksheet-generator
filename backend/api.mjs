@@ -143,12 +143,25 @@ const PLANS = {
   "template-pack": { tier: "teacher_pack", billing_period: "lifetime", amount_cents: 1290, price_var: "STRIPE_PRICE_TEMPLATE_PACK", name: "Math Worksheet Generator — Teacher Template Pack" },
 };
 
+const freeLimits = { generation_limit: null, reshuffle_limit: null, batch_variants_per_generation: 0, saved_templates: 0, template_bundles: 0, commercial_print_licence: false };
+const teacherLimits = { ...freeLimits, batch_variants_per_generation: 12, saved_templates: 40, commercial_print_licence: true };
+const plans = {
+  free: { limits: freeLimits },
+  teacher: { limits: teacherLimits },
+  "template-pack": { limits: { ...teacherLimits, template_bundles: 40 } },
+};
+
+function allowances(id) {
+  const { limits } = plans[id];
+  return { ...limits, batch_variants: limits.batch_variants_per_generation, limits, plans };
+}
+
 function freePlan() {
-  return { tier: "free", billing_period: "none", status: "free", generation_limit: null, reshuffle_limit: null, batch_variants: 0, saved_templates: 0, commercial_print_licence: false, current_period_end: null };
+  return { tier: "free", billing_period: "none", status: "free", ...allowances("free"), current_period_end: null };
 }
 
 function paidPlan(tier, billing_period, current_period_end, status = "active") {
-  return { tier, billing_period, status, generation_limit: null, reshuffle_limit: null, batch_variants: 12, batch_variants_per_generation: 12, saved_templates: 40, template_bundles: tier === "teacher_pack" ? 40 : 0, commercial_print_licence: true, current_period_end };
+  return { tier, billing_period, status, ...allowances(tier === "teacher_pack" ? "template-pack" : "teacher"), current_period_end };
 }
 
 async function sessionUser(env, request) {

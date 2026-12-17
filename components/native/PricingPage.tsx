@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import { Faq, Section } from "@/components/Layout";
 import { LegalBody } from "@/components/site/LegalDoc";
@@ -31,7 +31,13 @@ function CheckoutCta({ plan, label }: { plan: string; label: string }) {
   );
 }
 
-function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBilling: (b: "year" | "month") => void }) {
+type Plans = Record<"teacher" | "template-pack", { limits: {
+  batch_variants_per_generation: number;
+  saved_templates: number;
+  template_bundles: number;
+} }>;
+
+function PlanCards({ plans, billing, setBilling }: { plans?: Plans; billing: "year" | "month"; setBilling: (b: "year" | "month") => void }) {
   return (
     <div className="plans-block" data-billing={billing}>
       <div className="billing-toggle" role="group" aria-label="Billing period">
@@ -80,8 +86,8 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           </p>
           <p className="plan-note" data-view="year"><s>$35.88</s> billed $29 yearly — save 19%</p>
           <ul className="plan-list">
-            <li>Class sets in one go: up to 12 different-numbered versions per generation</li>
-            <li>Teacher templates: header, class name, byline and layout presets you save and reuse (up to 40)</li>
+            <li>Class sets in one go: up to {plans?.teacher.limits.batch_variants_per_generation ?? "…"} different-numbered versions per generation</li>
+            <li>Teacher templates: header, class name, byline and layout presets you save and reuse (up to {plans?.teacher.limits.saved_templates ?? "…"})</li>
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
@@ -94,7 +100,7 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-price"><span className="plan-amount">$12.90</span><span className="plan-period">once</span></p>
           <p className="plan-note">yours for good, no renewal</p>
           <ul className="plan-list">
-            <li>Up to 12 versions per batch and 40 teacher templates, no subscription</li>
+            <li>Up to {plans?.["template-pack"].limits.batch_variants_per_generation ?? "…"} versions per batch and {plans?.["template-pack"].limits.template_bundles ?? "…"} teacher templates, no subscription</li>
             <li>Print and sell your sheets at tutoring centres, copy shops and marketplaces</li>
           </ul>
           <CheckoutCta plan="template-pack" label="Buy the Template Pack — $12.90 once" />
@@ -108,7 +114,14 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
   );
 }
 
-function ComparisonTable({ table }: { table: any }) {
+function ComparisonTable({ table, plans }: { table: any; plans?: Plans }) {
+  function allowance(key: string, column: number, cell: string) {
+    if (column < 2) return cell;
+    const limits = plans?.[column === 4 ? "template-pack" : "teacher"].limits;
+    if (key === "plan-batch") return limits?.batch_variants_per_generation ?? "…";
+    if (key === "plan-saved" && column !== 4) return limits?.saved_templates ?? "…";
+    return cell;
+  }
   return (
     <div className="ss-scroll table-wrap">
       <table className="comparison-table">
@@ -123,7 +136,7 @@ function ComparisonTable({ table }: { table: any }) {
           {table.rows.map((row: any, i: number) => (
             <tr key={i}>
               {row.cells.map((cell: string, j: number) =>
-                j === 0 ? <th scope="row" key={j}>{cell}</th> : <td key={j}>{cell}</td>
+                j === 0 ? <th scope="row" key={j}>{cell}</th> : <td key={j}>{allowance(row.recordKey, j, cell)}</td>
               )}
             </tr>
           ))}
@@ -134,6 +147,15 @@ function ComparisonTable({ table }: { table: any }) {
 }
 
 export default function PricingPage({ route, content, config }: { route: any; content: Content; config: any }) {
+  const [plans, setPlans] = useState<Plans>();
+  useEffect(() => {
+    fetch("/api/pay/plan", { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data?.plans?.teacher?.limits && data.plans["template-pack"]?.limits) setPlans(data.plans);
+      })
+      .catch(() => {});
+  }, []);
   const [billing, setBilling] = useState<"year" | "month">("month");
   return (
     <>
@@ -150,9 +172,9 @@ export default function PricingPage({ route, content, config }: { route: any; co
               <h2>{section.title}</h2>
               <p className="legal-section-body"><LegalBody body={section.body} /></p>
               {section.id === "plans" ? (
-                <PlanCards billing={billing} setBilling={setBilling} />
+                <PlanCards plans={plans} billing={billing} setBilling={setBilling} />
               ) : null}
-              {section.table ? <ComparisonTable table={section.table} /> : null}
+              {section.table ? <ComparisonTable plans={plans} table={section.table} /> : null}
             </section>
           ))}
           {content.faq?.length ? <Faq items={content.faq} /> : null}

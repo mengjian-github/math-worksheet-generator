@@ -40,7 +40,7 @@ export function LegalBody({ body }: { body: string }) {
 
 export function LegalDoc({ content, updated, children }: { content: LegalContent; updated?: string; children?: ReactNode }) {
   return (
-    <main className="legal-main">
+    <main id="main-content" className="legal-main">
       <div className="legal-wrap">
         <header className="legal-head">
           <h1>{content.h1}</h1>

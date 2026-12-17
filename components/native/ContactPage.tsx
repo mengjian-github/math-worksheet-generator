@@ -12,6 +12,7 @@ export default function ContactPage({ route, content, config }: any) {
         <header className="page-head">
           <h1>{content.h1}</h1>
           <p className="page-lead">{renderCopy(content.heroText)}</p>
+          <p>Last updated: <time itemProp="dateModified" dateTime="2026-12-17">December 17, 2026</time></p>
         </header>
         <div className="contact-columns">
           <div className="contact-form-panel">
