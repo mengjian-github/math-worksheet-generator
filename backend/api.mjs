@@ -453,6 +453,14 @@ async function handlePayPortal(env, request) {
   return redirect(data.url);
 }
 
+// Refunded amount in USD: charge.refunded carries amount_refunded (cents),
+// refund.created/updated carry amount (cents).
+function refundAmountUsd(object) {
+  const cents = typeof object?.amount_refunded === "number" ? object.amount_refunded
+    : typeof object?.amount === "number" ? object.amount : null;
+  return cents == null ? null : cents / 100;
+}
+
 async function handlePayWebhook(env, request) {
   const secret = env.STRIPE_WEBHOOK_SECRET ?? env.PAYMENT_WEBHOOK_SECRET ?? "";
   if (!secret) return json({ received: false, error: "invalid_signature" }, 400);
@@ -495,6 +503,9 @@ async function handlePayWebhook(env, request) {
     ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
     // Reported by the same one helper, only when a purchase actually happens.
     await insertEvent(env, "purchase", "/api/pay/webhook", { plan: order.tier, billing_period: order.billing_period, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null }, null);
+    // checkout_completed: the provider reported this checkout paid. Once per
+    // checkout — webhook_events dedupes retries of the same provider event.
+    await insertEvent(env, "checkout_completed", "/api/pay/webhook", { plan: order.tier, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null, provider: "stripe", order_id: order.id }, null);
     return json({ received: true, error: null });
   }
 
@@ -516,8 +527,13 @@ async function handlePayWebhook(env, request) {
 
   if (eventType === "charge.refunded" || eventType === "refund.updated" || eventType === "refund.created") {
     if (orderId) {
-      await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
-      await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
+      const order = await env.DB.prepare("SELECT status FROM orders WHERE id = ?").bind(orderId).first();
+      if (order && order.status !== "refunded") {
+        await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
+        await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
+        // One refund row per verified refund; the purchase stays as history.
+        await insertEvent(env, "refund", "/api/pay/webhook", { provider: "stripe", order_id: orderId, amount_usd: refundAmountUsd(object) }, null);
+      }
     }
     return json({ received: true, error: null });
   }
@@ -568,6 +584,8 @@ async function relayApplyEvent(env, eventType, object, now) {
       "ON CONFLICT (id) DO UPDATE SET status = 'active', provider_customer_id = excluded.provider_customer_id, provider_subscription_id = excluded.provider_subscription_id, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at"
     ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
     await insertEvent(env, "purchase", "/api/pay/relay", { plan: order.tier, billing_period: order.billing_period, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null }, null);
+    // Once per checkout: the already-paid guard above makes replays silent.
+    await insertEvent(env, "checkout_completed", "/api/pay/relay", { plan: order.tier, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null, provider: "stripe", order_id: order.id }, null);
     return;
   }
 
@@ -601,6 +619,8 @@ async function relayApplyEvent(env, eventType, object, now) {
     if (typeof object.amount_refunded === "number" && object.amount_refunded > order.amount_cents) throw new RelayRejection("refund_amount_mismatch");
     await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
     await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
+    // One refund row per verified refund; the purchase stays as history.
+    await insertEvent(env, "refund", "/api/pay/relay", { provider: "stripe", order_id: orderId, amount_usd: refundAmountUsd(object) }, null);
     return;
   }
 
@@ -684,27 +704,26 @@ async function handleContact(env, request) {
 
 // ---- measurement events --------------------------------------------------
 
-// One helper for every shipsite_events write (checkout_started here,
-// purchase in the webhook, browser events in handleSiteEvents). Fails soft:
-// measurement must never break the request it rides on.
-function newEventId() {
-  const bytes = new Uint8Array(8);
-  crypto.getRandomValues(bytes);
-  return "evt_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function insertEvent(env, name, path, props, sid = null) {
-  if (!env.DB) return;
+// Browser rows keep "evt_" + 16 hex ids (handleSiteEvents below).
+// Only verified payment paths may use the server event namespace.
+async function insertEvent(env, name, path, props, sid = null, browser = false) {
   try {
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    const id = (browser ? "evt_" : "evs_") + [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
     await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(newEventId(), name, path ?? null, props ? JSON.stringify(props) : null, new Date().toISOString(), sid ?? null)
+      .bind(id, name, path ?? null, props ? JSON.stringify(props) : null, new Date().toISOString(), sid)
       .run();
   } catch (caught) {
+    if (browser) throw caught;
     console.error(`event-insert-failed ${name}: ${caught?.message ?? caught}`);
   }
 }
 
-const EVENT_NAME_OK = /^[a-z][a-z0-9_]{0,39}$/;
+const EVENT_NAME_OK = /^[a-z][a-z0-9_]{1,39}$/;
+// Server-only events: written by the Worker's own verified payment code with
+// "evs_" ids, never accepted from a browser (owner-accounts.md, Events).
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_expired", "payment_failed", "checkout_started", "checkout_completed"]);
+const RESERVED_EVENT_PREFIXES = ["shipsite_", "shipsite.", "shipsite-", "stripe.", "stripe_"];
 
 async function handleSiteEvents(env, request) {
   if (!sameOrigin(request)) return errorJson("invalid_origin", 403);
@@ -719,20 +738,15 @@ async function handleSiteEvents(env, request) {
   const rows = [];
   for (const item of items) {
     const name = typeof item?.name === "string" ? item.name : "";
-    if (!EVENT_NAME_OK.test(name)) return errorJson("invalid_input", 400);
-    const path = typeof item?.path === "string" && item.path.length <= 300 ? item.path : null;
-    let props = null;
-    if (item?.props != null) {
-      props = typeof item.props === "string" ? item.props : JSON.stringify(item.props);
-      if (props.length > 2000) return errorJson("invalid_input", 400);
-    }
-    const sid = typeof item?.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
-    rows.push({ id: newEventId(), name, path, props, occurred_at: new Date().toISOString(), sid });
+    if (!EVENT_NAME_OK.test(name) || SERVER_ONLY_EVENTS.has(name) || RESERVED_EVENT_PREFIXES.some((p) => name.startsWith(p))) return errorJson("invalid_input", 400);
+    const path = typeof item.path === "string" && item.path.startsWith("/") ? item.path.split(/[?#]/)[0].slice(0, 300) : null;
+    const props = item.props ?? {};
+    if (typeof props !== "object" || Array.isArray(props) || JSON.stringify(props).length > 2000) return errorJson("invalid_input", 400);
+    if (request.headers.get("x-shipsite-probe") === "1" || request.headers.has("x-shipsite-qa-visit")) props.probe = 1;
+    const sid = typeof item.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
+    rows.push({ name, path, props, sid });
   }
-  for (const row of rows) {
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(row.id, row.name, row.path, row.props, row.occurred_at, row.sid).run();
-  }
+  for (const row of rows) await insertEvent(env, row.name, row.path, row.props, row.sid, true);
   return json({ accepted: true });
 }
 
