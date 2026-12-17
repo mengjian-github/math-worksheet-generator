@@ -37,6 +37,7 @@ export default function HomePage({ route, content, config }: any) {
           </Section>)}
         </div>
         <Faq items={content.faq || []} />
+        {content.lastUpdated ? <p className="home-updated">Last updated: <time dateTime={content.lastUpdated}>{new Date(`${content.lastUpdated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></p> : null}
         <Closing
           id="closing"
           title={closing.title}

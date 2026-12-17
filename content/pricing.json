@@ -140,7 +140,7 @@
     },
     {
       "question": "Can I get a refund?",
-      "answer": "Subscriptions can be cancelled anytime, which stops all future charges; see the full refund terms on the [refund page](/refund/). One-time Template Pack purchases can be refunded within 14 days if you have not downloaded the pack — [write to us](/contact/) through the contact form."
+      "answer": "Subscriptions can be cancelled anytime in your account, which stops all future charges — cancelling renewal is not a refund. Refunds follow the [Refund Policy](/refund/): a Teacher plan charge can be refunded within 14 days of that charge, and the one-time Template Pack within 30 days of purchase. To request a refund, [write to us](/contact/) through the contact form."
     },
     {
       "question": "Do batch variants and saved setups stay after I downgrade?",
@@ -203,7 +203,7 @@
             "name": "Can I get a refund?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Subscriptions can be cancelled anytime, stopping future charges; one-time Template Pack purchases can be refunded within 14 days if not downloaded."
+              "text": "Subscriptions can be cancelled anytime, stopping all future charges; cancelling renewal is not a refund. Refunds follow the Refund Policy: a Teacher plan charge can be refunded within 14 days of that charge, and the one-time Template Pack within 30 days of purchase."
             }
           }
         ]

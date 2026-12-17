@@ -566,7 +566,7 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 #worksheet-tool .ss-select-wrap { position:relative; display:block; width:100%; }
 #worksheet-tool .ss-select-wrap::after, #worksheet-tool .ss-tool-more summary::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
 #worksheet-tool .ss-select-wrap::after { position:absolute; right:17px; top:calc(50% - 6px); pointer-events:none; }
-#worksheet-tool select { appearance:none; display:block; width:100%; max-width:100%; min-width:0; min-height:56px; padding:10px 38px 10px 15px; font:inherit; font-size:18px; font-weight:500; color:#172840; background:#fff; border:1px solid #acbdcf; border-radius:10px; cursor:pointer; }
+#worksheet-tool select { appearance:none; display:block; width:100%; max-width:100%; min-width:0; min-height:56px; padding:10px 38px 10px 15px; font:inherit; font-size:18px; font-weight:500; color:#172840; background:#fff; border:1px solid #7f92aa; border-radius:10px; cursor:pointer; }
 #worksheet-tool select:hover { border-color:#436baa; }
 #worksheet-tool :is(button,select,summary):focus-visible { outline:3px solid #376fc9; outline-offset:3px; }
 #worksheet-tool .ss-tool-more { margin:0; min-width:0; }
@@ -595,13 +595,17 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 #worksheet-tool .answer-blank { flex:0 1 56px; min-width:28px; border-bottom:1px solid #65738a; margin:0; }
 #worksheet-tool .worksheet-result { padding:0; margin-top:26px; gap:18px; scroll-margin-top:92px; min-width:0; }
 #worksheet-tool .result-actions { justify-content:center; gap:10px; }
-#worksheet-tool .result-actions button { display:inline-flex; align-items:center; justify-content:center; text-align:center; background:white; border:1px solid #9fb5d5; padding:10px 18px; font:inherit; font-size:16px; font-weight:600; text-decoration:none; color:#214889; border-radius:10px; cursor:pointer; min-height:48px; }
-#worksheet-tool .result-actions button:hover { border-color:#224fa5; background:#e8effc; }
+#worksheet-tool :is(.result-actions,.sample-verify) button { display:inline-flex; align-items:center; justify-content:center; text-align:center; background:white; border:1px solid #9fb5d5; padding:10px 18px; font:inherit; font-size:16px; font-weight:600; text-decoration:none; color:#214889; border-radius:10px; cursor:pointer; min-height:48px; }
+#worksheet-tool :is(.result-actions,.sample-verify) button:hover { border-color:#224fa5; background:#e8effc; }
 #worksheet-tool .result-actions [data-tool-action=print] { background:#224fa5; border-color:#224fa5; color:white; }
 #worksheet-tool .result-actions [data-tool-action=print]:hover { background:#183e80; }
 #worksheet-tool .answer-key-strip { scroll-margin-top:92px; }
 #worksheet-tool .key-heading { display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px; }
 #worksheet-tool .key-heading h3 { margin:0; }
+#worksheet-tool .sample-verify { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
+#worksheet-tool .sample-verify p { margin:0; font-size:14px; color:#516175; }
+#worksheet-tool .feedback-invite { margin:14px 0 0; font-size:14px; color:#516175; }
+.home-updated { margin:0 0 24px; font-size:14px; color:#516175; }
 #worksheet-tool .key-heading button { min-height:44px; padding:0; color:#214889; text-decoration:underline; text-underline-offset:4px; background:none; border:0; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
 #worksheet-tool .answer-key-strip[hidden] { display:none; }
 #worksheet .ss-hero-intro { width:min(768px,100%); margin:36px auto 0; }
@@ -751,7 +755,8 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
   #main-content:has(.worksheet-result) > .site-shell > :not(#worksheet),
   #worksheet:has(.worksheet-result) .ss-hero > :not(.ss-hero-tool),
   #worksheet-tool:has(.worksheet-result) > :not(.worksheet-result),
-  #worksheet-tool .worksheet-result :is(.no-print,.sheet-guarantees) { display:none; }
+  #worksheet-tool .worksheet-result :is(.no-print,.sheet-guarantees),
+  #worksheet-tool .worksheet-sample :is(.sample-verify,.sample-answer-key) { display:none; }
   body:has(#worksheet-tool .worksheet-result) { background:white; }
   #main-content:has(.worksheet-result) :is(.site-shell,#worksheet,.ss-hero,.ss-hero-tool,#worksheet-tool,.worksheet-result) {
     display:block; padding:0; margin:0; border:0; background:white;

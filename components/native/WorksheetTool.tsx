@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { generateWorksheet, type Difficulty, type Grade, type Operation, type Paper, type Problem, type WorksheetConfig } from "@/lib/worksheet-engine";
 import { fill, type UiStrings } from "@/lib/ui-strings";
 
-type Worksheet = { config: WorksheetConfig; seed: number; problems: Problem[] };
+type Worksheet = { generatedHere?: boolean; config: WorksheetConfig; seed: number; problems: Problem[] };
 
 type State = "idle" | "working" | "success" | "error";
 const DEFAULTS: WorksheetConfig = { grade: "3", operation: "multiplication", difficulty: "easy", count: 10, paper: "a4" };
@@ -32,6 +32,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
   const [state, setState] = useState<State>("idle");
   const [worksheet, setWorksheet] = useState<Worksheet | null>(null);
   const [showAnswers, setShowAnswers] = useState(false);
+  const [sampleAnswers, setSampleAnswers] = useState(false);
   const [progress, setProgress] = useState(0);
   const [notice, setNotice] = useState("");
   const runRef = useRef(0);
@@ -123,7 +124,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
       try {
         const seed = Math.floor(Math.random() * 0xffffffff) >>> 0;
         const cfg = validConfig(configRef.current);
-        const next: Worksheet = { config: cfg, seed, problems: generateWorksheet(cfg, seed) };
+        const next: Worksheet = { generatedHere: true, config: cfg, seed, problems: generateWorksheet(cfg, seed) };
         setWorksheet(next);
         setProgress(100);
         setState("success");
@@ -217,6 +218,14 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         <header className="sheet-head"><h2>{operationLabel(DEFAULTS.operation, s)} practice</h2><div className="student-fields"><span>{s["tool.studentName"]} ______________</span></div></header>
         <ol className="problem-grid">{sampleProblems.map((problem) => <li key={problem.expression}><span className="problem-expression">{problem.expression}</span><span className="answer-blank" /></li>)}</ol>
       </article>
+      <div className="sample-verify">
+        <button type="button" className="ss-secondary" aria-expanded={sampleAnswers} onClick={() => setSampleAnswers((value) => !value)}>{sampleAnswers ? s["tool.sampleAnswersHide"] : s["tool.sampleAnswersShow"]}</button>
+        <p>{s["tool.sampleVerifyHint"]}</p>
+      </div>
+      <section className="answer-key-strip sample-answer-key" aria-label={s["tool.sampleAnswerKey"]} hidden={!sampleAnswers}>
+        <div className="key-heading"><h3>{s["tool.sampleAnswerKey"]}</h3></div>
+        <ol>{sampleProblems.map((problem, index) => <li key={`sample-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
+      </section>
     </section>}
     {visibleWorksheet ? <div ref={resultRef} className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success" data-tool-output="">
       <div className="result-actions no-print">
@@ -243,6 +252,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         </div>
         <ol>{visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
       </section>
+      {visibleWorksheet.generatedHere && <p className="feedback-invite no-print">{s["tool.feedbackInvite"]} <a href="/contact/">{s["tool.feedbackLink"]}</a></p>}
     </div> : null}
   </div>;
 }
