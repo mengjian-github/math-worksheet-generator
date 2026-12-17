@@ -74,7 +74,6 @@ function PlanCards({ plans, billing, setBilling }: { plans?: Plans; billing: "ye
           <a className="button button-secondary plan-cta" href="/">Use the free generator</a>
         </article>
         <article className="plan-card plan-card-featured">
-          <p className="plan-badge">Best value</p>
           <h3>Teacher</h3>
           <p className="plan-price" data-view="month">
             <span className="plan-amount">$0.99</span><s className="plan-strike">$2.99</s><span className="plan-period">first month — then $2.99/mo</span>
