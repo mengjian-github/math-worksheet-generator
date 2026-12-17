@@ -358,6 +358,10 @@ async function handlePayCheckout(env, request) {
     if (plan.billing_period === "lifetime") body.set(`payment_intent_data[${key}]`, value);
     else body.set(`subscription_data[${key}]`, value);
   }
+  // The amount this order actually charges: an intro first month when the
+  // coupon applies, else the catalog price. The relay verifies amount_total
+  // against this, so a legitimate intro checkout is never rejected.
+  let chargedCents = plan.amount_cents;
   const catalogPrice = plan.price_var ? env[plan.price_var] : "";
   if (catalogPrice) {
     // Catalog price created on the payment platform for this project/tier.
@@ -367,7 +371,7 @@ async function handlePayCheckout(env, request) {
         "SELECT id FROM orders WHERE user_id = ? AND status = 'paid' LIMIT 1"
       ).bind(user.id).first();
       const coupon = env[plan.intro_coupon_var];
-      if (!paidBefore && coupon) body.set("discounts[0][coupon]", coupon);
+      if (!paidBefore && coupon) { body.set("discounts[0][coupon]", coupon); chargedCents = plan.intro_cents; }
     }
   } else {
     // Fallback until the catalog price id is bound to the environment.
@@ -378,6 +382,7 @@ async function handlePayCheckout(env, request) {
       body.set("line_items[0][price_data][recurring][interval]", plan.billing_period === "monthly" ? "month" : "year");
     }
   }
+  await env.DB.prepare("UPDATE orders SET charged_amount_cents = ?, updated_at = ? WHERE id = ?").bind(chargedCents, now, order.id).run();
   const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
@@ -509,7 +514,7 @@ async function handlePayWebhook(env, request) {
     return json({ received: true, error: null });
   }
 
-  if (eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
+  if (eventType === "customer.subscription.created" || eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
     const subscriptionId = object?.id ?? null;
     if (subscriptionId) {
       const cancelled = eventType === "customer.subscription.deleted" || object?.status === "canceled";
@@ -589,7 +594,7 @@ async function relayApplyEvent(env, eventType, object, now) {
     return;
   }
 
-  if (eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
+  if (eventType === "customer.subscription.created" || eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
     const subscriptionId = object?.id ?? null;
     if (!subscriptionId) throw new RelayRejection("unknown_subscription");
     const linked = await env.DB.prepare(
@@ -629,7 +634,10 @@ async function relayApplyEvent(env, eventType, object, now) {
 
 async function handlePayRelay(env, request) {
   const secret = env.OWNER_RELAY_SECRET ?? "";
-  if (!secret) return json({ received: false, error: "relay_not_configured" }, 503);
+  const directSecret = env.STRIPE_WEBHOOK_SECRET ?? env.PAYMENT_WEBHOOK_SECRET ?? "";
+  // Dedicated relay secret: at least 32 chars and never the direct webhook's,
+  // so a leaked direct secret can never forge relay events. Fail closed.
+  if (!secret || secret.length < 32 || secret === directSecret) return json({ received: false, error: "relay_not_configured" }, 503);
   const raw = await request.text();
   const header = request.headers.get("Stripe-Signature") ?? "";
   const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2).map((s) => s.trim())).filter((p) => p.length === 2));
