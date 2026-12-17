@@ -218,6 +218,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         <header className="sheet-head"><h2>{operationLabel(DEFAULTS.operation, s)} practice</h2><div className="student-fields"><span>{s["tool.studentName"]} ______________</span></div></header>
         <ol className="problem-grid">{sampleProblems.map((problem) => <li key={problem.expression}><span className="problem-expression">{problem.expression}</span><span className="answer-blank" /></li>)}</ol>
       </article>
+      <p className="sample-check">Check the same number on both pages: question 7 is {sampleProblems[6].expression} {sampleProblems[6].answer}, so answer 7 must be {sampleProblems[6].answer}. Teachers: after you shuffle, save or print the matching new answer key with the new question sheet.</p>
       <div className="sample-verify">
         <button type="button" className="ss-secondary" aria-expanded={sampleAnswers} onClick={() => setSampleAnswers((value) => !value)}>{sampleAnswers ? s["tool.sampleAnswersHide"] : s["tool.sampleAnswersShow"]}</button>
         <p>{s["tool.sampleVerifyHint"]}</p>

@@ -73,6 +73,25 @@
       ]
     },
     {
+      "id": "answer-key-after-shuffle",
+      "title": "How to check the answer key after a shuffle",
+      "body": "Use this math worksheet generator with answer key to check a fresh set before it reaches the class. Every shuffle creates a new numbered worksheet, so the previous key belongs only to the previous set.",
+      "steps": [
+        {
+          "title": "Compare the same question and answer numbers",
+          "body": "Open the sample answer key and find question 7 and answer 7. Sample question 7 is 11 × 12 =, and 11 × 12 = 132, so answer 7 must be 132. Matching numbers make the check quick and unambiguous."
+        },
+        {
+          "title": "Check the new set, not the old key",
+          "body": "After Shuffle, open Show answers on the newly generated worksheet. Compare a few question numbers with the same answer numbers, and do not reuse an answer key from an earlier set."
+        },
+        {
+          "title": "Save the matching new key",
+          "body": "Teachers should save the matching new key after every shuffle. Select Print / Save PDF, turn on Include answer key, and choose Save as PDF to keep the current questions and their separate answer-key page together."
+        }
+      ]
+    },
+    {
       "id": "operations",
       "title": "Built around what each grade drills",
       "body": "Pick the skill your class is on. Times tables, addition and subtraction, division and mixed operations all come from the same controls, so one page covers the whole year's arithmetic practice.",
