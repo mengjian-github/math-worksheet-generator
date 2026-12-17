@@ -38,10 +38,10 @@ export function LegalBody({ body }: { body: string }) {
   );
 }
 
-export function LegalDoc({ content, updated, children }: { content: LegalContent; updated?: string; children?: ReactNode }) {
+export function LegalDoc({ content, updated, children, narrow }: { narrow?: boolean; content: LegalContent; updated?: string; children?: ReactNode }) {
   return (
     <main id="main-content" className="legal-main">
-      <div className="legal-wrap">
+      <div className={narrow ? "legal-wrap reading-doc" : "legal-wrap"}>
         <header className="legal-head">
           <h1>{content.h1}</h1>
           {content.heroText ? <p className="legal-lead">{content.heroText}</p> : null}

@@ -26,14 +26,24 @@ export default function HomePage({ route, content, config }: any) {
             aside={section.image ? <figure className="section-figure"><img src={section.image} alt={section.imageAlt || section.title} /><figcaption>{section.imageCaption || section.title}</figcaption></figure> : undefined}
           >
             {section.body.split("\n\n").map((paragraph: string, i: number) => <CopyText key={i} text={paragraph} />)}
-            {section.items?.length ? <Points items={section.items.map((item: any) => {
+            {section.steps || ["correctness", "operations", "printing-and-offline", "teachers"].includes(section.id) ? (
+              <div className="ss-scroll">
+                <table className="data-table" aria-label={section.title}>
+                  <tbody>{(section.steps || section.items).map((row: any, i: number) => (
+                    <tr key={row.title ?? i}>
+                      {row.title ? <th scope="row">{section.steps ? `${i + 1}. ` : null}{row.title}</th> : null}
+                      <td>{renderCopy(row.body ?? row)}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            ) : section.items?.length ? <Points items={section.items.map((item: any) => {
               if (typeof item === "string") return { text: item };
               // Older lists contain plain strings that the content loader
               // spreads into numbered character keys before rendering.
               const text = item.body || (!item.title && Object.keys(item).filter(key => /^\d+$/.test(key)).map(key => item[key]).join(""));
               return { title: item.title, text };
             }).filter((point: any) => point.title || point.text)} /> : null}
-            {section.steps ? <ol className="step-list">{section.steps.map((step: any, i: number) => <li key={step.title}><span>{i + 1}</span><div><strong>{step.title}</strong><p>{renderCopy(step.body)}</p></div></li>)}</ol> : null}
           </Section>)}
         </div>
         <Faq items={content.faq || []} />

@@ -148,16 +148,17 @@ main { display: block; }
    the un-themed headers fall back to. */
 .legal-head h1 { font-size: var(--step-3); }
 .site-shell .ss-hero h1 { font-size: var(--step-4); }
-/* Reading measure: body copy and the hero intro stay near 45-75 characters a
-   line so the eye does not lose the next line's start on wide screens. `ch` is
-   the width of "0", wider than an average lowercase letter, so ~55ch lands the
-   actual count in that band on this 16px face (72ch ran ~90 characters a line). */
+/* Reading measure: one shared width for body copy, FAQ answers and the hero
+   intro so right edges do not jump between blocks, kept near 45-75 characters
+   a line on every face it carries (580px runs ~63-73 characters here). */
+.home-sections .ss-head,
+.legal-main .legal-wrap.reading-doc :is(.legal-lead, .legal-section p, .legal-section ul),
 .site-shell .copy-paragraph,
 .site-shell .legal-lead,
 .site-shell .legal-section-body,
 .site-shell .plan-manage,
 .site-shell .ss-faq-answer p,
-.site-shell .ss-hero-intro p { max-width: 55ch; }
+.site-shell .ss-hero-intro p { max-width: 580px; }
 .home-sections {
   display: flex;
   flex-direction: column;
@@ -553,8 +554,8 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 #worksheet .ss-hero { padding-block:clamp(34px,5.8vh,62px) 0; }
 #worksheet .ss-hero h1 { margin:0 auto; max-width:100%; color:#162849; font-size:clamp(34px,4vw,50px); font-weight:750; letter-spacing:-.035em; line-height:1.13; text-align:center; text-wrap:balance; }
 #worksheet .ss-hero-tool { margin:0; }
-#worksheet-tool { max-width:940px; margin-inline:auto; border:0; padding:0; background:transparent; gap:0; container-type:normal; }
-#worksheet-tool .sheet-intro { font-size:clamp(16px,1.5vw,20px); color:#50617b; margin:16px auto 34px; line-height:1.5; text-align:center; text-wrap:balance; }
+#worksheet-tool { text-align:left; max-width:940px; margin-inline:auto; border:0; padding:0; background:transparent; gap:0; container-type:normal; }
+#worksheet-tool .sheet-intro { font-size:clamp(16px,1.5vw,20px); color:#50617b; margin:16px auto 34px; line-height:1.5; text-wrap:balance; }
 #worksheet-tool .ss-controls {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start;
   gap:28px 18px; padding:32px 36px 30px; background:#fff; border:1px solid #dce4ef; border-radius:22px;
@@ -608,8 +609,7 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 .home-updated { margin:0 0 24px; font-size:14px; color:#516175; }
 #worksheet-tool .key-heading button { min-height:44px; padding:0; color:#214889; text-decoration:underline; text-underline-offset:4px; background:none; border:0; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
 #worksheet-tool .answer-key-strip[hidden] { display:none; }
-#worksheet .ss-hero-intro { width:min(768px,100%); margin:36px auto 0; }
-#worksheet .ss-hero-intro p { max-width:none; }
+#worksheet .ss-hero-intro { width:min(580px,100%); margin:36px auto 0; }
 .site-shell .home-sections { padding-top:48px; gap:32px; }
 .site-shell .home-sections .ss-section { padding-block:clamp(26px,4vw,48px); }
 .step-list li > span { background:#224fa5; color:white; }

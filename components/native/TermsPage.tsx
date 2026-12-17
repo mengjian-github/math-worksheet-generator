@@ -5,7 +5,7 @@ export default function TermsPage({ route, content, config }: any) {
   return (
     <>
       <SiteHeader route={route} config={config} />
-      <LegalDoc content={content} updated={content.schema?.dateModified} />
+      <LegalDoc narrow content={content} updated={content.schema?.dateModified} />
       <SiteFooter config={config} />
     </>
   );

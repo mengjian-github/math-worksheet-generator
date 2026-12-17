@@ -29,11 +29,11 @@
     {
       "id": "how-it-works",
       "title": "Three steps to a printed page",
-      "body": "Nothing to install and nothing to upload. The whole job — deciding, previewing, printing — happens on this page.",
+      "body": "Nothing to install and nothing to upload. The whole job — deciding, previewing, printing — happens on this page.\n\nThe math worksheet generator sets the number range by grade: K–2 starts within 20, grades 3–4 within 100, grades 5–6 within 1,000.",
       "steps": [
         {
           "title": "Set the worksheet up",
-          "body": "Choose the grade level, the operations to practise, a difficulty level and how many questions you want. The number range follows the grade, so first-grade pages stay within easy sums while upper grades reach bigger numbers."
+          "body": "Choose the grade level, the operations to practise, a difficulty level and how many questions you want. The number range follows the grade."
         },
         {
           "title": "Preview it live",
@@ -87,7 +87,7 @@
         },
         {
           "title": "Save the matching new key",
-          "body": "Teachers should save the matching new key after every shuffle. Select Print / Save PDF, turn on Include answer key, and choose Save as PDF to keep the current questions and their separate answer-key page together."
+          "body": "Select Print / Save PDF, turn on Include answer key, and choose Save as PDF to keep the current questions and their separate answer-key page together."
         }
       ]
     },
