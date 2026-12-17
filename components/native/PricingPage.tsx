@@ -18,7 +18,7 @@ type Content = {
 function CheckoutCta({ plan, label }: { plan: string; label: string }) {
   return (
     <a
-      className="button button-primary plan-cta"
+      className={plan === "template-pack" ? "button button-secondary plan-cta" : "button button-primary plan-cta"}
       href={`/api/pay/checkout?plan=${plan}`}
       data-shipsite-checkout
       data-product={plan}
@@ -73,8 +73,8 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
           <p className="plan-price" data-view="month">
             <span className="plan-amount">$0.99</span><s className="plan-strike">$2.99</s><span className="plan-period">first month — then $2.99/mo</span>
           </p>
-          <p className="plan-was" data-view="month">then $2.99/month from month two — cancel anytime</p>
-          <p className="plan-note" data-view="month">full class-pack power from day one</p>
+          <p className="plan-was" data-view="month">New customers only · Cancel anytime</p>
+          <p className="plan-note" data-view="month">Returning customers pay $2.99/month.</p>
           <p className="plan-price" data-view="year">
             <span className="plan-amount">$2.42</span><span className="plan-period">/month</span>
           </p>
@@ -85,24 +85,24 @@ function PlanCards({ billing, setBilling }: { billing: "year" | "month"; setBill
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
-          <div data-view="month"><CheckoutCta plan="teacher" label="Start Teacher" /></div>
-          <div data-view="year"><CheckoutCta plan="teacher-annual" label="Get the yearly Teacher plan" /></div>
-          <p className="plan-terms">Intro price for the first month only, for new customers</p>
+          <div data-view="month"><CheckoutCta plan="teacher" label="Get Teacher — $0.99 first month, then $2.99/month" /></div>
+          <div data-view="year"><CheckoutCta plan="teacher-annual" label="Get Teacher — $29/year" /></div>
+          <p className="plan-terms">Renews {billing === "month" ? "monthly at $2.99" : "yearly at $29"} until you cancel in the billing portal. <a href="/refund/">Request a refund within 14 days of a charge.</a></p>
         </article>
         <article className="plan-card">
           <h3>Teacher Template Pack</h3>
           <p className="plan-price"><span className="plan-amount">$12.90</span><span className="plan-period">once</span></p>
           <p className="plan-note">yours for good, no renewal</p>
           <ul className="plan-list">
-            <li>Batch variants and teacher templates, no subscription</li>
+            <li>Up to 12 versions per batch and 40 teacher templates, no subscription</li>
             <li>Print and sell your sheets at tutoring centres, copy shops and marketplaces</li>
           </ul>
-          <CheckoutCta plan="template-pack" label="Buy the Template Pack — $12.90" />
-          <p className="plan-terms">One-time purchase · yours for good</p>
+          <CheckoutCta plan="template-pack" label="Buy the Template Pack — $12.90 once" />
+          <p className="plan-terms">No recurring charge. <a href="/refund/">Request a refund within 30 days of purchase.</a></p>
         </article>
       </div>
       <p className="plan-manage">
-        Already paying? <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan</a> — the billing portal opens in a new step, where you can update your card or cancel anytime. Sign in with the account you bought with.
+        Cancelling stops renewal but does not request a refund. <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan</a> — the billing portal opens in a new step, where you can update your card or cancel anytime. Sign in with the account you bought with.
       </p>
     </div>
   );
@@ -142,6 +142,7 @@ export default function PricingPage({ route, content, config }: { route: any; co
         <div className="site-shell legal-wrap">
           <header className="legal-head">
             <h1 className="text-display">{content.h1}</h1>
+            <small>Last updated <time dateTime="2026-12-17">December 17, 2026</time></small>
             {content.heroText ? <p className="legal-lead">{renderCopy(content.heroText)}</p> : null}
           </header>
           {content.sections.map((section) => (

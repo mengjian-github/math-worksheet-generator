@@ -20,19 +20,24 @@ export default function HomePage({ route, content, config }: any) {
           {content.sections.map((section: any, index: number) => <Section
             key={section.id}
             id={section.id}
-            title={section.title}
+            title={section.title === "Three steps to a printed page" && section.steps?.length === 4 ? "Four steps to a printed page" : section.title}
             band={index % 2 === 1}
             className={`home-section section-${section.id}`}
             aside={section.image ? <figure className="section-figure"><img src={section.image} alt={section.imageAlt || section.title} /><figcaption>{section.imageCaption || section.title}</figcaption></figure> : undefined}
           >
             {section.body.split("\n\n").map((paragraph: string, i: number) => <CopyText key={i} text={paragraph} />)}
-            {section.items ? (typeof section.items[0] === "string"
-              ? <ul className="content-list">{section.items.map((item: string) => <li key={item}>{item}</li>)}</ul>
-              : <Points items={section.items.map((it: any) => ({ title: it.title, text: it.body }))} />) : null}
+            {section.items?.length ? <Points items={section.items.map((item: any) => {
+              if (typeof item === "string") return { text: item };
+              // Older lists contain plain strings that the content loader
+              // spreads into numbered character keys before rendering.
+              const text = item.body || (!item.title && Object.keys(item).filter(key => /^\d+$/.test(key)).map(key => item[key]).join(""));
+              return { title: item.title, text };
+            }).filter((point: any) => point.title || point.text)} /> : null}
             {section.steps ? <ol className="step-list">{section.steps.map((step: any, i: number) => <li key={step.title}><span>{i + 1}</span><div><strong>{step.title}</strong><p>{renderCopy(step.body)}</p></div></li>)}</ol> : null}
           </Section>)}
         </div>
         <Faq items={content.faq || []} />
+        {content.lastUpdated ? <p className="home-updated">Last updated: <time dateTime={content.lastUpdated}>{new Date(`${content.lastUpdated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></p> : null}
         <Closing
           id="closing"
           title={closing.title}
