@@ -655,9 +655,14 @@ async function handlePayRelay(env, request) {
   if (!eventType) return json({ received: false, error: "invalid_signature" }, 400);
 
   if (eventType === "shipsite.relay.probe") {
-    return projectId && event?.project === projectId
-      ? new Response(null, { status: 204 })
-      : json({ received: false, error: "wrong_project" }, 403);
+    if (!projectId || event?.project !== projectId) {
+      return json({ received: false, error: "wrong_project" }, 403);
+    }
+    const expectedHost = new URL(request.url).hostname;
+    if (!expectedHost || event.host !== expectedHost) {
+      return json({ received: false, error: "wrong_host" }, 403);
+    }
+    return new Response(null, { status: 204 });
   }
 
   const object = event?.data?.object ?? {};

@@ -1,11 +1,11 @@
 // Regression tests for POST /api/pay/relay (owner's shared Stripe Worker receiver)
 // and the direct /api/pay/webhook's separation. No network: the DB is mocked,
-// every host used is https://example.test. Run with: node tests/relay.test.mjs
+// requests are passed directly to handleApi. Run with: node tests/relay.test.mjs
 import { strict as assert } from "node:assert";
 import { createHmac } from "node:crypto";
 import { handleApi } from "../backend/api.mjs";
 
-const SECRET = "whsec_test_owner_relay";
+const SECRET = "offline-only-relay-signing-fixture-0123456789";
 const PROJECT = "prj_f85d35b0-9d2";
 
 function mockDb() {
@@ -106,7 +106,7 @@ async function relay(envIn, payload, { secret = SECRET, ts } = {}) {
   const { header } = sign(raw, secret, ts ?? Math.floor(Date.now() / 1000));
   const headers = { "content-type": "application/json" };
   if (header) headers["stripe-signature"] = header;
-  return handleApi(new Request("https://example.test/api/pay/relay", { method: "POST", headers, body: raw }), env);
+  return handleApi(new Request("https://mathworksheetgenerator.org/api/pay/relay", { method: "POST", headers, body: raw }), env);
 }
 
 const completion = (over = {}) => ({
@@ -131,7 +131,7 @@ async function test(name, fn) {
 await test("missing OWNER_RELAY_SECRET is refused, never accepted", async () => {
   const db = mockDb();
   const raw = JSON.stringify(completion());
-  const res = await handleApi(new Request("https://example.test/api/pay/relay", {
+  const res = await handleApi(new Request("https://mathworksheetgenerator.org/api/pay/relay", {
     method: "POST", headers: { "stripe-signature": sign(raw).header }, body: raw,
   }), { SHIPSITE_PROJECT_ID: PROJECT, DB: db });
   assert.equal(res.status, 503);
@@ -141,7 +141,7 @@ await test("missing OWNER_RELAY_SECRET is refused, never accepted", async () => 
 
 await test("missing signature header refused", async () => {
   const raw = JSON.stringify(completion());
-  const res = await handleApi(new Request("https://example.test/api/pay/relay", {
+  const res = await handleApi(new Request("https://mathworksheetgenerator.org/api/pay/relay", {
     method: "POST", headers: { "content-type": "application/json" }, body: raw,
   }), { OWNER_RELAY_SECRET: SECRET, SHIPSITE_PROJECT_ID: PROJECT, DB: mockDb() });
   assert.equal(res.status, 400);
@@ -164,7 +164,7 @@ await test("stale timestamp (over 300s tolerance) refused", async () => {
 
 await test("signed probe for this project answers 204 with no DB writes", async () => {
   const db = mockDb();
-  const res = await relay(db, { type: "shipsite.relay.probe", project: PROJECT });
+  const res = await relay(db, { type: "shipsite.relay.probe", host: "mathworksheetgenerator.org", project: PROJECT });
   assert.equal(res.status, 204);
   assert.equal(await res.text(), "");
   assert.equal(db.events.size, 0);
@@ -172,7 +172,7 @@ await test("signed probe for this project answers 204 with no DB writes", async 
 });
 
 await test("probe naming another project refused", async () => {
-  const res = await relay(mockDb(), { type: "shipsite.relay.probe", project: "prj_other" });
+  const res = await relay(mockDb(), { type: "shipsite.relay.probe", host: "mathworksheetgenerator.org", project: "prj_other" });
   assert.equal(res.status, 403);
   assert.equal((await res.json()).error, "wrong_project");
 });
@@ -194,6 +194,16 @@ await test("event for another site's project refused", async () => {
   assert.equal((await res.json()).error, "wrong_project");
   assert.equal(db.events.size, 0);
 });
+
+for (const host of [undefined, "www.mathworksheetgenerator.org"]) {
+  await test(`signed probe rejects ${host ? "wrong" : "missing"} host without DB access`, async () => {
+    const db = mockDb();
+    db.prepare = () => assert.fail("probe accessed DB");
+    const res = await relay(db, { type: "shipsite.relay.probe", project: PROJECT, host });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).error, "wrong_host");
+  });
+}
 
 // ---- relay: fulfillment ----------------------------------------------------
 
