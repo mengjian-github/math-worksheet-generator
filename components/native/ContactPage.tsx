@@ -12,6 +12,7 @@ export default function ContactPage({ route, content, config }: any) {
         <header className="page-head">
           <h1>{content.h1}</h1>
           <p className="page-lead">{renderCopy(content.heroText)}</p>
+          <p>Email <a style={{ overflowWrap: "anywhere" }} href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a> or use the form below.</p>
         </header>
         <div className="contact-columns">
           <div className="contact-form-panel">

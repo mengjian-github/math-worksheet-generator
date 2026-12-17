@@ -319,6 +319,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   const organizationSchema = isHome ? {
     "@context": "https://schema.org",
     "@type": "Organization",
+    email: config.contactEmail,
     "@id": `${homeUrl}#organization`,
     name: config.brandName,
     url: homeUrl,

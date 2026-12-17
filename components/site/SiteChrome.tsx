@@ -74,6 +74,7 @@ export function SiteFooter({ config }: { config: any }) {
           <span>{config.brandName}</span>
         </a>
         <p>{strings["chrome.footerTagline"]}</p>
+        <a style={{ overflowWrap: "anywhere" }} href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
       </div>
       {groups.map((group: any) => <nav key={group.title} aria-label={group.title} className="footer-group">
         <h2>{group.title}</h2>
