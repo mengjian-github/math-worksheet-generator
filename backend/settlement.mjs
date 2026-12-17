@@ -9,7 +9,8 @@ export async function settle(env,event,plans,json,relay=false) {
   if((event.project!=null && event.project!==env.SHIPSITE_PROJECT_ID) || (m.shipsite_project_id!=null && m.shipsite_project_id!==env.SHIPSITE_PROJECT_ID)) return bad('wrong_project',403);
   if(o.livemode!=null && o.livemode!==event.livemode) return bad('wrong_mode',403);
   const checkout=type==='checkout.session.completed';
-  const subscription=['customer.subscription.deleted','customer.subscription.updated'].includes(type);
+  const creation=type==='customer.subscription.created';
+  const subscription=creation||['customer.subscription.deleted','customer.subscription.updated'].includes(type);
   const charge=type==='charge.refunded';
   if(!checkout&&!subscription&&!charge&&!['refund.created','refund.updated'].includes(type)) return ok();
   if(!env.DB) return bad('storage_unavailable',503);
@@ -21,8 +22,15 @@ export async function settle(env,event,plans,json,relay=false) {
   if(seen) return seen===type?ok():bad('event_mismatch');
   if(!o.id || typeof o.id!=='string') return bad('unknown_object');
   const sub=subscription?o.id:ref(o.subscription), customer=ref(o.customer), pi=ref(o.payment_intent), ch=charge?o.id:ref(o.charge);
+  // Creation may precede checkout. Metadata may identify an observation,
+  // never a grant or a provider link usable by later events.
+  if(creation){
+    if(!env.SHIPSITE_PROJECT_ID || m.shipsite_project_id!==env.SHIPSITE_PROJECT_ID) return bad('wrong_project',403);
+    if(typeof m.order_id!=='string'||!m.order_id || typeof customer!=='string'||!customer.trim() || !sub.trim() ||
+       (o.object!=null && o.object!=='subscription') || (o.subscription!=null && ref(o.subscription)!==sub)) return bad('invalid_subscription');
+  }
   const links=[pi&&`:pi:${pi}`,ch&&`:charge:${ch}`,sub&&`:sub:${sub}`].filter(Boolean);
-  const owners=new Set();
+  const owners=new Set(creation?[m.order_id]:[]);
   for(const link of links){const owner=await lookup(link); if(owner) owners.add(owner);}
   const session=checkout?o.id:ref(o.checkout_session);
   if(session){
@@ -36,7 +44,7 @@ export async function settle(env,event,plans,json,relay=false) {
   if(sub){
     const match=await sql('SELECT id FROM orders WHERE provider_subscription_id=?',sub).first();
     if(match) owners.add(match.id);
-    else if(subscription) return bad('out_of_order',503);
+    else if(subscription&&!creation) return bad('out_of_order',503);
   }
   if(!owners.size) return bad('unknown_ownership',409);
   const [orderId]=owners;
@@ -50,6 +58,16 @@ export async function settle(env,event,plans,json,relay=false) {
   const item=(o.items||o.line_items)?.data?.[0];
   const price=item?.price||o.price||m.price_id;
   if((price&&env[plan.price_var]&&ref(price)!==env[plan.price_var]) || (price?.unit_amount!=null&&price.unit_amount!==order.amount_cents)|| (price?.currency&&price.currency!==order.currency)|| (item?.quantity!=null&&item.quantity!==1)|| (m.shipsite_tier_id&&m.shipsite_tier_id!==order.tier)) return bad('price_mismatch');
+  if(creation && (order.billing_period==='lifetime'||order.amount_cents!==plan.amount_cents||
+      !['pending','paid','cancelled','refunded'].includes(order.status))) return bad('order_mismatch');
+  if(!checkout && order.status!=='pending'){
+    // Refunds must target the same local buyer and plan as the grant too.
+    const linked=await sql('SELECT * FROM plans WHERE order_id=?',orderId).first();
+    if(!linked || linked.user_id!==order.user_id || linked.buyer_token_hash!==order.buyer_token_hash ||
+       linked.provider_customer_id!==order.provider_customer_id || linked.tier!==order.tier ||
+       linked.billing_period!==order.billing_period || linked.provider_subscription_id!==order.provider_subscription_id ||
+       (sub && sub!==linked.provider_subscription_id)) return bad('subscription_mismatch');
+  }
   const writes=[mark(id,type)];
   const analytics=(name,cents)=>sql('INSERT INTO shipsite_events(id,name,path,props,occurred_at) VALUES(?,?,?,?,?)',`stripe:${id}`,name,relay?'/api/pay/relay':'/api/pay/webhook',JSON.stringify({tier:order.tier,amount_usd:cents/100}),now);
   if(checkout){
@@ -64,13 +82,14 @@ export async function settle(env,event,plans,json,relay=false) {
       writes.push(sql("UPDATE orders SET status='paid',provider_customer_id=?,provider_subscription_id=?,updated_at=? WHERE id=?",customer??null,sub??null,now,orderId),
         sql("INSERT INTO plans(id,order_id,user_id,buyer_token_hash,provider_customer_id,provider_subscription_id,tier,billing_period,status,current_period_end,updated_at) VALUES(?,?,?,?,?,?,?,?,'active',?,?)",orderId,orderId,order.user_id,order.buyer_token_hash,customer??null,sub??null,order.tier,order.billing_period,once?null:now+86400*(order.billing_period==="monthly"?30:365),now),analytics('purchase',o.amount_total));
     } else if(!['paid','cancelled','refunded'].includes(order.status)) return bad('order_mismatch');
+  } else if(creation){
+    // Record only the original Stripe event ID in the common atomic batch.
+    if(order.status==='pending' && await sql('SELECT id FROM plans WHERE order_id=? OR provider_subscription_id=?',orderId,sub).first()) return bad('subscription_mismatch');
   } else if(subscription){
-    const linked=await sql('SELECT * FROM plans WHERE provider_subscription_id=?',sub).first();
-    if(!linked||linked.order_id!==orderId||linked.user_id!==order.user_id||linked.buyer_token_hash!==order.buyer_token_hash||linked.provider_customer_id!==order.provider_customer_id||linked.tier!==order.tier) return bad('subscription_mismatch');
     const cancel=type.endsWith('.deleted')||o.status==='canceled';
     const status=cancel?'cancelled':['active','trialing'].includes(o.status)?'active':'past_due';
     if(order.status==='paid'){
-      writes.push(sql("UPDATE plans SET status=?,current_period_end=?,updated_at=? WHERE order_id=? AND status!='cancelled'",status,o.current_period_end??item?.current_period_end??null,now,orderId));
+      writes.push(sql("UPDATE plans SET status=?,current_period_end=?,updated_at=? WHERE order_id=? AND status NOT IN ('cancelled','refunded')",status,o.current_period_end??item?.current_period_end??null,now,orderId));
       if(cancel) writes.push(sql("UPDATE orders SET status='cancelled',updated_at=? WHERE id=? AND status='paid'",now,orderId));
     }
   } else {

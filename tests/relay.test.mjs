@@ -318,4 +318,79 @@ await test("legacy session must match even without order metadata", async () => 
   assert.equal(db.orders.get("ord_test1").status,"paid");
 });
 
+function direct(db,event) {
+  const body=JSON.stringify(event), secret='whsec_direct_stripe';
+  return handleApi(new Request('https://example.test/api/pay/webhook',{
+    method:'POST',body,headers:{'stripe-signature':sign(body,secret).header,'content-type':'application/json'}
+  }),{STRIPE_WEBHOOK_SECRET:secret,SHIPSITE_PROJECT_ID:PROJECT,DB:db});
+}
+const created=()=>({id:'evt_created',type:'customer.subscription.created',livemode:true,data:{object:{
+  id:'sub_live_1',customer:'cus_live_1',status:'active',metadata:completion().data.object.metadata
+}}});
+const changes=db=>db.conn.prepare('SELECT total_changes() n').get().n;
+const refund=()=>({id:'evt_ref',type:'charge.refunded',livemode:true,data:{object:{
+  id:'ch_1',metadata:completion().data.object.metadata,subscription:'sub_live_1',currency:'usd',amount_refunded:299
+}}});
+await test('signed probe checks project and host without writes',async()=>{
+  const db=mockDb(), before=changes(db);
+  const probe={type:'shipsite.relay.probe',project:PROJECT,host:'example.test'};
+  assert.equal((await relay(db,probe)).status,204);
+  for(const over of [{host:'other.test'},{project:'other'}]) assert.equal((await relay(db,{...probe,...over})).status,403);
+  assert.equal(changes(db),before);
+});
+for(const phase of ['pending','paid','cancelled','refunded']) await test(`creation while ${phase} is audit-only across transports`,async()=>{
+  const db=mockDb(); makeOrder(db);
+  if(phase!=='pending') assert.equal((await relay(db,completion())).status,200);
+  if(phase==='cancelled') assert.equal((await relay(db,{...created(),id:'evt_delete',type:'customer.subscription.deleted'})).status,200);
+  if(phase==='refunded') assert.equal((await relay(db,refund())).status,200);
+  const state=()=>[db.orders.get('ord_test1'),db.plans.get('ord_test1'),db.shipsiteEvents];
+  const before=state(); assert.equal(before[0].status,phase);
+  const event=created();
+  assert.equal((await relay(db,event)).status,200);
+  assert.equal(db.events.get(event.id).event_type,event.type);
+  const n=changes(db);
+  for(const send of [direct,relay]) assert.equal((await send(db,event)).status,200);
+  assert.equal(changes(db),n); assert.deepEqual(state(),before);
+  const stale={...created(),id:'evt_stale',type:'customer.subscription.updated'};
+  if(phase==='pending') {
+    assert.equal((await relay(db,stale)).status,503);
+    assert.deepEqual(state(),before);
+    assert.equal((await relay(db,completion())).status,200);
+    assert.equal(db.plans.get('ord_test1').status,'active');
+  } else if(phase!=='paid') {
+    assert.equal((await relay(db,stale)).status,200);
+    assert.deepEqual(state(),before); assert.equal(before[1].status,'cancelled');
+  }
+});
+await test('failed creation batch can retry directly then replay through relay',async()=>{
+  const db=mockDb(); makeOrder(db); db.failNextRun=true;
+  assert.equal((await relay(db,created())).status,503);
+  assert.equal(db.events.size,0);
+  assert.equal((await direct(db,created())).status,200);
+  const n=changes(db);
+  assert.equal((await relay(db,created())).status,200);
+  assert.equal(changes(db),n); assert.equal(db.plans.size,0);
+});
+await test('creation rejects wrong mode, project, order, buyer, customer and subscription without writes',async()=>{
+  const db=mockDb(); makeOrder(db);
+  assert.equal((await relay(db,completion())).status,200);
+  const before=changes(db);
+  assert.equal((await relay(db,created(),{secret:"wrong"})).status,400);
+  for(const mutate of [e=>e.livemode=false,e=>e.data.object.metadata.shipsite_project_id='other',
+    e=>e.data.object.metadata.order_id='ord_other',e=>e.data.object.metadata.user_id='other',
+    e=>e.data.object.customer='cus_other',e=>e.data.object.id='sub_other']) {
+    const event=created(); mutate(event);
+    const res=await relay(db,event);
+    assert.ok(res.status>=400 && res.status<500,String(mutate));
+    assert.equal(changes(db),before);
+  }
+});
+await test('refund and creation reject conflicting local buyer',async()=>{
+  const db=mockDb(); makeOrder(db);
+  assert.equal((await relay(db,completion())).status,200);
+  db.conn.exec("UPDATE plans SET buyer_token_hash='another'");
+  const before=changes(db);
+  for(const event of [created(),refund()]) assert.equal((await relay(db,event)).status,422);
+  assert.equal(changes(db),before);
+});
 console.log(`\n${passed} tests passed`);
