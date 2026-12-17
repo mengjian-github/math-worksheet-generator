@@ -148,7 +148,7 @@ function freePlan() {
 }
 
 function paidPlan(tier, billing_period, current_period_end, status = "active") {
-  return { tier, billing_period, status, generation_limit: null, reshuffle_limit: null, batch_variants: 30, saved_templates: 20, commercial_print_licence: true, current_period_end };
+  return { tier, billing_period, status, generation_limit: null, reshuffle_limit: null, batch_variants: 12, batch_variants_per_generation: 12, saved_templates: 40, template_bundles: tier === "teacher_pack" ? 40 : 0, commercial_print_licence: true, current_period_end };
 }
 
 async function sessionUser(env, request) {

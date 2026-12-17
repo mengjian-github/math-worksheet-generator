@@ -212,7 +212,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
       </div>
     </div>
 
-    {state === "idle" && <section className="worksheet-sample" aria-label="Sample worksheet">
+    {state === "idle" && <section className="worksheet-sample" data-shipsite-proof="sample" aria-label="Sample worksheet">
       <div className="sample-label"><strong>Sample worksheet</strong><span>{fill(s["tool.problemCount"], { count: sampleProblems.length })} · {s["tool.paperA4"]}</span></div>
       <article className="sheet-preview">
         <header className="sheet-head"><h2>{operationLabel(DEFAULTS.operation, s)} practice</h2><div className="student-fields"><span>{s["tool.studentName"]} ______________</span></div></header>
@@ -252,7 +252,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         </div>
         <ol>{visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
       </section>
-      {visibleWorksheet.generatedHere && <p className="feedback-invite no-print">{s["tool.feedbackInvite"]} <a href="/contact/">{s["tool.feedbackLink"]}</a></p>}
+      {visibleWorksheet.generatedHere && <p className="feedback-invite no-print" data-shipsite-review-prompt="result">{s["tool.feedbackInvite"]} <a href="/contact/">{s["tool.feedbackLink"]}</a></p>}
     </div> : null}
   </div>;
 }
