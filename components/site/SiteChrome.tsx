@@ -47,7 +47,7 @@ export function SiteHeader({ config, route, currentPath }: ChromeProps) {
             return <a key={item.href} href={item.href} aria-current={current ? "page" : undefined}>{item.label}</a>;
           })}
         </nav>
-        <AccountArea className="header-account" />
+        <div className="header-account"><AccountArea /></div>
         <button ref={buttonRef} className="menu-button" type="button" aria-label={open ? strings["chrome.closeMenu"] : strings["chrome.openMenu"]} aria-expanded={open} aria-controls="phone-menu" onClick={() => setOpen((value) => !value)}>
           <span aria-hidden="true">{open ? "×" : "☰"}</span>
         </button>
