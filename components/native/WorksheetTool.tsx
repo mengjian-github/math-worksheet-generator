@@ -230,7 +230,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
     {visibleWorksheet ? <div ref={resultRef} className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success" data-tool-output="">
       <div className="result-actions no-print">
         <button className="ss-secondary" type="button" data-tool-action="answers" aria-expanded={showAnswers} onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? s["tool.hideAnswers"] : s["tool.showAnswers"]}</button>
-        <button className="ss-quiet" type="button" data-tool-action="print" aria-describedby="worksheet-print-scope" onClick={() => window.print()}>{s["tool.print"]}</button>
+        <button className="ss-quiet" type="button" data-tool-action="print" data-shipsite-export="print" aria-describedby="worksheet-print-scope" onClick={() => window.print()}>{s["tool.print"]}</button>
         <button className="ss-quiet" type="button" data-tool-action="share" onClick={copyShare}>{s["tool.copyShare"]}</button>
       </div>
       <p id="worksheet-print-scope" className="no-print" role="status" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.5 }}>

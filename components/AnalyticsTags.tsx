@@ -17,11 +17,14 @@ type AnalyticsTags = {
   plausible?: { src?: string; domain?: string };
 };
 
+let initialized = false;
+
 export default function AnalyticsTags() {
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
     const tags = (siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags;
-    if (!tags) return;
+    if (!tags || initialized) return;
+    initialized = true;
     const add = (src: string, attrs: Record<string, string> = {}) => {
       const script = document.createElement("script");
       script.src = src;
@@ -36,8 +39,8 @@ export default function AnalyticsTags() {
     };
     if (tags.ga4) {
       w.dataLayer = w.dataLayer || [];
-      w.gtag = function gtag(...args: unknown[]) {
-        (w.dataLayer as unknown[]).push(args);
+      w.gtag = function gtag() {
+        (w.dataLayer as unknown[]).push(arguments);
       };
       w.gtag("js", new Date());
       w.gtag("config", tags.ga4);
@@ -46,10 +49,10 @@ export default function AnalyticsTags() {
     if (tags.clarity) {
       w.clarity =
         w.clarity ||
-        function clarity(...args: unknown[]) {
+        function clarity() {
           const q = ((w.clarity as { q?: unknown[] }) ?? {}).q ?? [];
           (w.clarity as { q?: unknown[] }).q = q;
-          q.push(args);
+          q.push(arguments);
         };
       add(`https://www.clarity.ms/tag/${tags.clarity}`);
     }
@@ -63,8 +66,8 @@ export default function AnalyticsTags() {
         "data-cf-beacon": JSON.stringify({ token: tags.cloudflare }),
       });
     }
-    if (tags.plausible?.src) {
-      add(tags.plausible.src, { "data-domain": tags.plausible.domain ?? "" });
+    if (tags.plausible?.src && tags.plausible.domain) {
+      add(tags.plausible.src, { "data-domain": tags.plausible.domain });
     }
   }, []);
   return null;
