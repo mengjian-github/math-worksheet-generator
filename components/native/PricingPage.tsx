@@ -161,7 +161,7 @@ export default function PricingPage({ route, content, config }: { route: any; co
     <>
       <SiteHeader config={config} route={route} />
       <main id="main-content" className="pricing-main">
-        <div className="site-shell legal-wrap">
+        <div className="ss-container legal-wrap">
           <header className="legal-head">
             <h1 className="text-display">{content.h1}</h1>
             <small>Last updated <time dateTime="2026-12-17">December 17, 2026</time></small>
