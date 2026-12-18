@@ -20,6 +20,7 @@ function mockDb() {
     if (db.failNextRun) { db.failNextRun = false; throw new Error("simulated transient failure"); }
     return fn(...a);
   };
+  db.batch = async statements => Promise.all(statements.map(s => s.run()));
   db.prepare = (sql) => ({
     bind: (...vals) => ({
       first: wrap(async () => {
@@ -43,7 +44,7 @@ function mockDb() {
           db.plans.set(vals[0], {
             id: vals[0], order_id: vals[1], user_id: vals[2], provider_customer_id: vals[4],
             provider_subscription_id: vals[5], tier: vals[6], billing_period: vals[7],
-            status: "active", current_period_end: vals[9],
+            status: "active", current_period_end: vals[8],
           });
           return { meta: { changes: 1 } };
         }

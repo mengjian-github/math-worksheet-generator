@@ -328,8 +328,16 @@ async function handlePayCheckout(env, request) {
 
   const now = Math.floor(Date.now() / 1000);
   let order = await env.DB.prepare(
-    "SELECT id FROM orders WHERE user_id = ? AND tier = ? AND billing_period = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1"
+    "SELECT * FROM orders WHERE user_id = ? AND tier = ? AND billing_period = ? AND status = 'pending' ORDER BY created_at DESC LIMIT 1"
   ).bind(user.id, plan.tier, plan.billing_period).first();
+  if (env.SHIPSITE_ENVIRONMENT === 'preview') {
+    const resume = order?.provider_session_id && await reconcileCheckout(env, order, user.id);
+    const active = await env.DB.prepare(
+      "SELECT id FROM plans WHERE user_id = ? AND tier = ? AND status = 'active' AND (current_period_end IS NULL OR current_period_end > ?) LIMIT 1"
+    ).bind(user.id, plan.tier, now).first();
+    if (active) return json({ state: 'paid', tier: plan.tier });
+    if (order?.provider_session_id) return resume ? redirect(resume) : json({ state: 'pending' }, 202);
+  }
   if (!order) {
     order = { id: `ord_${randomToken().slice(0, 24)}` };
     await env.DB.prepare(
@@ -406,12 +414,115 @@ async function handlePayReturn(env, request) {
   const sessionId = url.searchParams.get("session_id") ?? "";
   const unknown = { state: "unknown", tier: null, billing_period: null };
   if (!sessionId || !env.DB) return json(unknown);
-  const order = await env.DB.prepare(
-    "SELECT status, tier, billing_period FROM orders WHERE provider_session_id = ?"
-  ).bind(sessionId).first();
+  const user = await sessionUser(env, request);
+  if (!user) return json(unknown);
+  let order = await env.DB.prepare(
+    "SELECT * FROM orders WHERE provider_session_id = ? AND user_id = ?"
+  ).bind(sessionId, user.id).first();
   if (!order) return json(unknown);
+  if (order.status === "pending") {
+    await reconcileCheckout(env, order, user.id);
+    order = await env.DB.prepare("SELECT * FROM orders WHERE id = ? AND user_id = ?").bind(order.id, user.id).first();
+    if (!order) return json(unknown);
+  }
   const state = order.status === "paid" ? "paid" : order.status === "pending" ? "pending" : "failed";
   return json({ state, tier: state === "paid" ? order.tier : null, billing_period: state === "paid" ? order.billing_period : null });
+}
+
+// Pin the read schema: invoice.payment_intent is available before Basil.
+async function stripeRead(key, path, expand, signal) {
+  const query = new URLSearchParams();
+  for (const field of expand) query.append('expand[]', field);
+  const response = await fetch(`https://api.stripe.com/v1/${path}?${query}`, {
+    method: 'GET', redirect: 'manual', signal,
+    headers: { Authorization: `Bearer ${key}`, 'Stripe-Version': '2024-06-20' },
+  });
+  if (!response.ok) throw new Error('checkout_unverified');
+  return response.json();
+}
+
+function settledIntent(intent, amount, live) {
+  const charge = intent?.latest_charge;
+  return intent?.livemode === live && intent.status === 'succeeded' &&
+    intent.amount_received === amount && intent.currency === 'usd' &&
+    charge?.livemode === live && charge.payment_intent === intent.id &&
+    charge.paid === true && charge.captured === true && charge.amount_captured === amount &&
+    charge.currency === 'usd' && charge.refunded === false && charge.amount_refunded === 0 &&
+    charge.disputed === false;
+}
+
+async function reconcileCheckout(env, order, userId) {
+  const key = stripeKeyFor(env);
+  const id = order.provider_session_id;
+  const project = env.SHIPSITE_PROJECT_ID;
+  const plan = Object.values(PLANS).find(p => p.tier === order.tier && p.billing_period === order.billing_period);
+  const amount = order.charged_amount_cents;
+  // Only preview needs the fallback. Its isolated DB, test key and price IDs
+  // must all agree. Never derive any provider request from URL parameters.
+  if (env.SHIPSITE_ENVIRONMENT !== 'preview' || !/^[sr]k_test_/.test(key) || !/^cs_test_[\w]+$/.test(id) ||
+      !project || !plan || !env[plan.price_var] || order.user_id !== userId || order.status !== 'pending' ||
+      order.buyer_token_hash !== await sha256Hex(`user:${userId}`) || order.currency !== 'usd' ||
+      order.amount_cents !== plan.amount_cents || !Number.isInteger(amount) ||
+      (amount !== plan.amount_cents && amount !== plan.intro_cents)) return;
+  const recurring = plan.billing_period !== 'lifetime';
+  const belongs = o => o?.livemode === false && o.metadata?.order_id === order.id && o.metadata.shipsite_project_id === project;
+  const signal = AbortSignal.timeout(6000);
+  try {
+    const session = await stripeRead(key, `checkout/sessions/${id}`, [
+      'line_items', recurring ? 'subscription' : 'payment_intent.latest_charge',
+    ], signal);
+    const items = session.line_items;
+    const line = items?.data?.[0];
+    const discount = plan.amount_cents - amount;
+    if (!belongs(session) || session.id !== id || session.client_reference_id !== order.id ||
+        session.mode !== (recurring ? 'subscription' : 'payment') || session.currency !== 'usd' ||
+        session.amount_subtotal !== plan.amount_cents || session.amount_total !== amount ||
+        session.total_details?.amount_discount !== discount || items?.has_more !== false || items.data.length !== 1 ||
+        line.quantity !== 1 || line.price?.id !== env[plan.price_var] || line.price.currency !== 'usd' ||
+        line.price.unit_amount !== plan.amount_cents || line.amount_total !== amount ||
+        (discount && (!env[plan.intro_coupon_var] || session.discounts?.length !== 1 ||
+          session.discounts[0].coupon !== env[plan.intro_coupon_var]))) return;
+    if (session.status === 'open' && session.payment_status === 'unpaid' && session.url && new URL(session.url).protocol === 'https:' && new URL(session.url).hostname === 'checkout.stripe.com') return session.url;
+    if (session.status !== 'complete' || session.payment_status !== 'paid') return;
+    const sub = session.subscription;
+    let intent = session.payment_intent;
+    if (recurring) {
+      if (!belongs(sub) || !sub.id || !session.customer || sub.customer !== session.customer || sub.status !== 'active' ||
+          !(sub.current_period_end > Date.now()/1000) || !/^in_\w+$/.test(session.invoice) || sub.latest_invoice !== session.invoice) return;
+      const invoice = await stripeRead(key, `invoices/${session.invoice}`, ['payment_intent.latest_charge'], signal);
+      if (invoice.id !== session.invoice || invoice.subscription !== sub.id || invoice.customer !== session.customer ||
+          invoice.livemode !== false || invoice.status !== 'paid' || invoice.currency !== 'usd' || invoice.amount_paid !== amount) return;
+      intent = invoice.payment_intent;
+    } else if (!belongs(intent)) return;
+    if (!intent?.id || !settledIntent(intent, amount, false)) return;
+    await grantCheckout(env, order, { ...session, subscription: sub?.id ?? null }, sub?.current_period_end ?? null);
+  } catch {
+    // Transient errors and incomplete provider responses leave the order pending.
+  }
+}
+
+// D1 serializes the batch. Both statements see the same pending order or
+// neither writes, including when a signed callback races the return.
+async function grantCheckout(env, order, object, end, path = '/api/pay/return') {
+  const now = Math.floor(Date.now() / 1000);
+  const periodEnd = end ?? (order.billing_period === 'monthly' ? now + 30 * 86400
+    : order.billing_period === 'yearly' ? now + 365 * 86400 : null);
+  const customer = object.customer ?? null;
+  const subscription = object.subscription ?? null;
+  const where = " WHERE id = ? AND status = 'pending' AND provider_session_id = ?";
+  const [, paid] = await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO plans (id, order_id, user_id, buyer_token_hash, provider_customer_id, provider_subscription_id, tier, billing_period, status, current_period_end, updated_at) " +
+      "SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ? FROM orders" + where
+    ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, customer, subscription, order.tier, order.billing_period, periodEnd, now, order.id, object.id),
+    env.DB.prepare(
+      "UPDATE orders SET status = 'paid', provider_customer_id = COALESCE(?, provider_customer_id), provider_subscription_id = COALESCE(?, provider_subscription_id), updated_at = ?" + where
+    ).bind(customer, subscription, now, order.id, object.id),
+  ]);
+  if (!paid.meta.changes) return;
+  const amount_usd = typeof object.amount_total === 'number' ? object.amount_total / 100 : null;
+  await insertEvent(env, "purchase", path, { plan: order.tier, billing_period: order.billing_period, amount_usd }, null);
+  await insertEvent(env, "checkout_completed", path, { plan: order.tier, amount_usd, provider: 'stripe', order_id: order.id }, null);
 }
 
 async function handlePayPlan(env, request) {
@@ -419,6 +530,12 @@ async function handlePayPlan(env, request) {
   if (!env.DB) return json(freePlan());
   const { user, hashes } = await buyerHashes(env, request);
   if (!user && hashes.length === 0) return json(freePlan());
+  if (user) {
+    const pending = await env.DB.prepare(
+      "SELECT * FROM orders WHERE user_id = ? AND status = 'pending' AND provider_session_id IS NOT NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 1"
+    ).bind(user.id, Math.floor(Date.now() / 1000) - 86400 * 7).first();
+    if (pending) await reconcileCheckout(env, pending, user.id);
+  }
   const now = Math.floor(Date.now() / 1000);
   const params = [...hashes, user?.id ?? ""];
   const rows = (await env.DB.prepare(
@@ -496,21 +613,7 @@ async function handlePayWebhook(env, request) {
     if (!orderId) return json({ received: true, error: null });
     const order = await env.DB.prepare("SELECT id, tier, billing_period, user_id, buyer_token_hash, provider_session_id FROM orders WHERE id = ?").bind(orderId).first();
     if (!order) return json({ received: true, error: null });
-    await env.DB.prepare(
-      "UPDATE orders SET status = 'paid', provider_customer_id = COALESCE(?, provider_customer_id), provider_subscription_id = COALESCE(?, provider_subscription_id), updated_at = ? WHERE id = ?"
-    ).bind(object.customer ?? null, object.subscription ?? null, now, orderId).run();
-    const periodEnd = order.billing_period === "monthly" ? now + 30 * 24 * 3600
-      : order.billing_period === "yearly" ? now + 365 * 24 * 3600 : null;
-    await env.DB.prepare(
-      "INSERT INTO plans (id, order_id, user_id, buyer_token_hash, provider_customer_id, provider_subscription_id, tier, billing_period, status, current_period_end, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?) " +
-      "ON CONFLICT (id) DO UPDATE SET status = 'active', provider_customer_id = excluded.provider_customer_id, provider_subscription_id = excluded.provider_subscription_id, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at"
-    ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
-    // Reported by the same one helper, only when a purchase actually happens.
-    await insertEvent(env, "purchase", "/api/pay/webhook", { plan: order.tier, billing_period: order.billing_period, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null }, null);
-    // checkout_completed: the provider reported this checkout paid. Once per
-    // checkout — webhook_events dedupes retries of the same provider event.
-    await insertEvent(env, "checkout_completed", "/api/pay/webhook", { plan: order.tier, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null, provider: "stripe", order_id: order.id }, null);
+    await grantCheckout(env, order, object, null, "/api/pay/webhook");
     return json({ received: true, error: null });
   }
 
@@ -578,19 +681,7 @@ async function relayApplyEvent(env, eventType, object, now) {
     if (order.provider_session_id && object.id !== order.provider_session_id) throw new RelayRejection("session_mismatch");
     if (!object.customer) throw new RelayRejection("customer_missing");
     if (order.billing_period !== "lifetime" && !object.subscription) throw new RelayRejection("subscription_missing");
-    await env.DB.prepare(
-      "UPDATE orders SET status = 'paid', provider_customer_id = COALESCE(?, provider_customer_id), provider_subscription_id = COALESCE(?, provider_subscription_id), updated_at = ? WHERE id = ?"
-    ).bind(object.customer ?? null, object.subscription ?? null, now, orderId).run();
-    const periodEnd = order.billing_period === "monthly" ? now + 30 * 24 * 3600
-      : order.billing_period === "yearly" ? now + 365 * 24 * 3600 : null;
-    await env.DB.prepare(
-      "INSERT INTO plans (id, order_id, user_id, buyer_token_hash, provider_customer_id, provider_subscription_id, tier, billing_period, status, current_period_end, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?) " +
-      "ON CONFLICT (id) DO UPDATE SET status = 'active', provider_customer_id = excluded.provider_customer_id, provider_subscription_id = excluded.provider_subscription_id, current_period_end = excluded.current_period_end, updated_at = excluded.updated_at"
-    ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, object.customer ?? null, object.subscription ?? null, order.tier, order.billing_period, periodEnd, now).run();
-    await insertEvent(env, "purchase", "/api/pay/relay", { plan: order.tier, billing_period: order.billing_period, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null }, null);
-    // Once per checkout: the already-paid guard above makes replays silent.
-    await insertEvent(env, "checkout_completed", "/api/pay/relay", { plan: order.tier, amount_usd: typeof object.amount_total === "number" ? object.amount_total / 100 : null, provider: "stripe", order_id: order.id }, null);
+    await grantCheckout(env, order, object, null, "/api/pay/relay");
     return;
   }
 
