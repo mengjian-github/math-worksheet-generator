@@ -331,7 +331,7 @@
               "variant": "worksheet-card",
               "label": "generator",
               "capability": "mwg-generator",
-              "motion": "Generate 按下 scale(0.98)；题纸与答案键以 160ms 上移淡入原地展开；prefers-reduc"
+              "motion": "Generate scales to 0.98 when pressed; the worksheet and answer key slide up and fade in over 160ms in place; respect prefers-reduced-motion"
             }
           ]
         },
@@ -691,7 +691,7 @@
                 "variant": "worksheet-card",
                 "label": "generator",
                 "capability": "mwg-generator",
-                "motion": "Generate 按下 scale(0.98)；题纸与答案键以 160ms 上移淡入原地展开；prefers-reduc"
+                "motion": "Generate scales to 0.98 when pressed; the worksheet and answer key slide up and fade in over 160ms in place; respect prefers-reduced-motion"
               }
             ]
           },
