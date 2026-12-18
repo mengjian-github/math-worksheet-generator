@@ -94,7 +94,7 @@
     {
       "id": "operations",
       "title": "Built around what each grade drills",
-      "body": "Pick the skill your class is on. Times tables, addition and subtraction, division and mixed operations all come from the same controls, so one page covers the whole year's arithmetic practice.",
+      "body": "Pick the skill your class is on. Times tables, addition and subtraction, division and mixed operations all come from the same controls, so one page covers the whole year's arithmetic practice. For a quick progress check, use the math worksheet generator to make two ten-question sets at the same difficulty and compare scores a week apart.",
       "items": [
         {
           "title": "Addition and subtraction",
@@ -132,7 +132,7 @@
     {
       "id": "teachers",
       "title": "Built for the way teachers prepare a lesson",
-      "body": "If you teach, this math worksheet generator fits the way you already prepare. For class practice, set the grade and operations to match today's topic and put a fresh page up. For homework sheets, print a set with its answer key and marking takes minutes. When one class spans several levels, generate an easier or harder version of the same sheet so every student works at their own pace — differentiation by grade is one shuffle, not one evening.\n\nThe number ranges and operations follow the grade expectations in the [Common Core State Standards for Mathematics](https://www.corestandards.org/Math/), and short, regular printed practice is the approach [NCTM](https://www.nctm.org/) classroom guidance recommends.",
+      "body": "If you teach, this math worksheet generator fits the way you already prepare.\n\nFor class practice, set the grade and operations to match today's topic and put a fresh page up. For homework sheets, print a set with its answer key and marking takes minutes.\n\nWhen one class spans several levels, generate an easier or harder version of the same sheet so every student works at their own pace — differentiation by grade is one shuffle, not one evening.\n\nThe number ranges and operations follow the grade expectations in the [Common Core State Standards for Mathematics](https://www.corestandards.org/Math/), and short, regular printed practice is the approach [NCTM](https://www.nctm.org/) classroom guidance recommends.",
       "items": [
         "Choose the grade, operations, difficulty and question count — the number range follows the grade automatically.",
         "Live preview: every problem shows on screen before it reaches paper, and one shuffle replaces them all.",

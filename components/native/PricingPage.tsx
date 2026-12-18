@@ -106,9 +106,11 @@ function PlanCards({ plans, billing, setBilling }: { plans?: Plans; billing: "ye
           <p className="plan-terms">No recurring charge. <a href="/refund/">Request a refund within 30 days of purchase.</a></p>
         </article>
       </div>
-      <p className="plan-manage">
-        Cancelling stops renewal but does not request a refund. <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan</a> — the billing portal opens in a new step, where you can update your card or cancel anytime. Sign in with the account you bought with.
-      </p>
+      <div className="ss-head">
+        <p className="plan-manage">
+          Cancelling stops renewal but does not request a refund. <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your plan</a> — the billing portal opens in a new step, where you can update your card or cancel anytime. Sign in with the account you bought with.
+        </p>
+      </div>
     </div>
   );
 }
@@ -161,15 +163,17 @@ export default function PricingPage({ route, content, config }: { route: any; co
       <SiteHeader config={config} route={route} />
       <main id="main-content" className="pricing-main">
         <div className="ss-container legal-wrap">
-          <header className="legal-head">
+          <header className="legal-head ss-head">
             <h1 className="text-display">{content.h1}</h1>
             <small>Last updated <time dateTime="2026-12-17">December 17, 2026</time></small>
             {content.heroText ? <p className="legal-lead">{renderCopy(content.heroText)}</p> : null}
           </header>
           {content.sections.map((section) => (
             <section key={section.id} id={section.id} className="legal-section pricing-section">
-              <h2>{section.title}</h2>
-              <p className="legal-section-body"><LegalBody body={section.body} /></p>
+              <div className="ss-head">
+                <h2>{section.title}</h2>
+                <p className="legal-section-body"><LegalBody body={section.body} /></p>
+              </div>
               {section.id === "plans" ? (
                 <PlanCards plans={plans} billing={billing} setBilling={setBilling} />
               ) : null}
