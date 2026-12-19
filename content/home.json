@@ -28,24 +28,16 @@
   "sections": [
     {
       "id": "how-it-works",
-      "title": "Three steps to a printed page",
-      "body": "Nothing to install and nothing to upload. The whole job — deciding, previewing, printing — happens on this page.\n\nChoose Kindergarten through Grade 5. Preview a few problems to check the difficulty before printing.",
+      "title": "Print the questions and keep the key",
+      "body": "The ten-question sample shows how this math worksheet generator keeps the answer key separate for teachers. On your generated worksheet, select Show answer key, then Print / Save PDF. If your browser’s print preview shows the questions on page 1 and the key on page 2, use these page ranges:",
       "steps": [
         {
-          "title": "Set the worksheet up",
-          "body": "Choose the grade level, the operations to practise, a difficulty level and how many questions you want. The number range follows the grade."
+          "title": "Class",
+          "body": "Select only page 1 and print a copy for each student."
         },
         {
-          "title": "Preview it live",
-          "body": "The page shows the actual problems before anything reaches paper. Not happy with the mix? Shuffle once and every question is replaced — no duplicate problems across a set."
-        },
-        {
-          "title": "Print or save as PDF",
-          "body": "Print on A4 paper or US Letter, straight from your browser's print dialog, or save a local PDF."
-        },
-        {
-          "title": "Hand it out",
-          "body": "The sheet carries a name line and date line and nothing else that dates it, so it works as morning work, homework or a quick skill check. Make another set for the next day in under a minute."
+          "title": "Key",
+          "body": "Without shuffling, select Print / Save PDF again to reopen the same preview. Choose Save as PDF and save only page 2 for yourself."
         }
       ]
     },
