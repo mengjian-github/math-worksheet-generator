@@ -795,7 +795,7 @@
     {
       "id": "contact-message",
       "title": "Send a support message",
-      "summary": "把访客在联系表单里写的姓名、邮箱与留言整理后通过站点联系通道发给站长。",
+      "summary": "Send your email address and message to the site owner through the contact form.",
       "operation": "text-transform",
       "params": {
         "pipeline": [
@@ -806,7 +806,7 @@
       },
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "留言通过站点的联系接口发送，只有站长收到；站点不保存浏览器里的草稿以外的副本。",
+      "privacyNote": "The site stores your message and email address so the owner can read and reply to your request.",
       "inputs": [
         {
           "id": "name",
@@ -835,27 +835,27 @@
         }
       ],
       "states": {
-        "idle": "表单为空，发送按钮降低对比并写明还缺什么",
+        "idle": "Enter your email address and message.",
         "working": "Sending…",
-        "success": "状态行确认 Message sent，我们通常几天内回复",
-        "error": "状态行指出缺失或无效的字段，保留已填内容",
+        "success": "Message sent. We usually reply within a few days.",
+        "error": "Check the missing or invalid fields. Your entries are still in the form.",
         "empty": "No result yet"
       },
       "validation": [
         {
           "id": "email-format",
-          "rule": "email 必须包含 @ 与域名",
+          "rule": "Enter a complete email address, such as name@example.org.",
           "message": "Please enter a valid email address."
         },
         {
           "id": "message-length",
-          "rule": "message 至少 10 个字符",
+          "rule": "The message must contain at least 10 characters.",
           "message": "Please tell us a little more."
         }
       ],
       "limits": {
         "maxInputBytes": 20000,
-        "notes": "单条留言最长 20000 字节"
+        "notes": "Each message can be up to 20,000 bytes."
       },
       "telemetry": [
         "contact-submit"
@@ -983,7 +983,7 @@
       ],
       "output": {
         "label": "Printable worksheet and matching answer key",
-        "description": "同一卡内展开的题纸：Name/Date 行、设置题头行（Grade · Operations · Difficulty · N questions）、两栏编号题列（浅方格底），下方是批改红两栏答案键（题号一一对应）；Check answers 给出规则自检结果，Print / Save as file 按 A4/US Letter 走浏览器打印，答案键单独成页。"
+        "description": "The worksheet opens in the same panel with a Name and Date line, settings (grade, operations, difficulty and problem count) and two columns of numbered problems on a light grid. The two-column answer key uses matching numbers in red. Check answers verifies the rules. Print or save as a file on A4 or US Letter with the answer key on a separate page."
       },
       "acceptance": [
         {
@@ -1077,7 +1077,7 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "年级、运算、难度与题数只在浏览器里算出题纸与答案键，不上传任何内容；纸型与打印同样在本机完成。"
+      "privacyNote": "Your browser generates the worksheet and answer key from your grade, operations, difficulty and problem count without uploading them. Paper selection and printing also happen on your device."
     }
   ],
   "runtimeRequirements": {

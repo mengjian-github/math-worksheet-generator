@@ -6,7 +6,7 @@ export const capabilityContracts: CapabilityContract[] = [
   {
     "id": "contact-message",
     "title": "Send a support message",
-    "summary": "把访客在联系表单里写的姓名、邮箱与留言整理后通过站点联系通道发给站长。",
+    "summary": "Send your email address and message to the site owner through the contact form.",
     "operation": "text-transform",
     "params": {
       "pipeline": [
@@ -17,7 +17,7 @@ export const capabilityContracts: CapabilityContract[] = [
     },
     "execution": "client",
     "privacy": "in-browser",
-    "privacyNote": "留言通过站点的联系接口发送，只有站长收到；站点不保存浏览器里的草稿以外的副本。",
+    "privacyNote": "The site stores your message and email address so the owner can read and reply to your request.",
     "inputs": [
       {
         "id": "name",
@@ -46,27 +46,27 @@ export const capabilityContracts: CapabilityContract[] = [
       }
     ],
     "states": {
-      "idle": "表单为空，发送按钮降低对比并写明还缺什么",
+      "idle": "Enter your email address and message.",
       "working": "Sending…",
-      "success": "状态行确认 Message sent，我们通常几天内回复",
-      "error": "状态行指出缺失或无效的字段，保留已填内容",
+      "success": "Message sent. We usually reply within a few days.",
+      "error": "Check the missing or invalid fields. Your entries are still in the form.",
       "empty": "No result yet"
     },
     "validation": [
       {
         "id": "email-format",
-        "rule": "email 必须包含 @ 与域名",
+        "rule": "Enter a complete email address, such as name@example.org.",
         "message": "Please enter a valid email address."
       },
       {
         "id": "message-length",
-        "rule": "message 至少 10 个字符",
+        "rule": "The message must contain at least 10 characters.",
         "message": "Please tell us a little more."
       }
     ],
     "limits": {
       "maxInputBytes": 20000,
-      "notes": "单条留言最长 20000 字节"
+      "notes": "Each message can be up to 20,000 bytes."
     },
     "telemetry": [
       "contact-submit"
