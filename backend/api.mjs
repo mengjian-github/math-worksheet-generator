@@ -822,14 +822,36 @@ async function handleContact(env, request) {
 
 // ---- measurement events --------------------------------------------------
 
+// The build that served this Worker, as the platform names it. Only a value of
+// the platform's own id shape is ever written, and only from the Worker's own
+// environment: a browser's claim of a version never reaches a server row.
+const SITE_VERSION_ID = /^ver_[a-zA-Z0-9_.-]{1,124}$/;
+
+function serverVersionId(env) {
+  const version = typeof env?.SHIPSITE_EVENT_VERSION === "string" ? env.SHIPSITE_EVENT_VERSION.trim() : "";
+  return SITE_VERSION_ID.test(version) ? version : null;
+}
+
 // Browser rows keep "evt_" + 16 hex ids (handleSiteEvents below).
 // Only verified payment paths may use the server event namespace.
 async function insertEvent(env, name, path, props, sid = null, browser = false) {
   try {
     const bytes = crypto.getRandomValues(new Uint8Array(8));
     const id = (browser ? "evt_" : "evs_") + [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+    let stored = null;
+    if (props) {
+      // Server rows: drop any version the caller passed and mark the row with
+      // the Worker's own build, when the environment names one.
+      const own = browser ? props : { ...props };
+      if (!browser) {
+        delete own.site_version_id;
+        const version = serverVersionId(env);
+        if (version) own.site_version_id = version;
+      }
+      stored = JSON.stringify(own);
+    }
     await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(id, name, path ?? null, props ? JSON.stringify(props) : null, new Date().toISOString(), sid)
+      .bind(id, name, path ?? null, stored, new Date().toISOString(), sid)
       .run();
   } catch (caught) {
     if (browser) throw caught;
@@ -842,6 +864,47 @@ const EVENT_NAME_OK = /^[a-z][a-z0-9_]{1,39}$/;
 // "evs_" ids, never accepted from a browser (owner-accounts.md, Events).
 const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_expired", "payment_failed", "checkout_started", "checkout_completed"]);
 const RESERVED_EVENT_PREFIXES = ["shipsite_", "shipsite.", "shipsite-", "stripe.", "stripe_"];
+
+// Browser props are first-party and aggregate: only the short marks the
+// SiteEvents kit and this site's funnel send (the kit's entrance and probe
+// flags, a referrer host name, a campaign tag, a plan or offer id, a variant,
+// a step code). Any other field is not stored at all, so a page cannot put an
+// identifier, a checkout reference, a raw URL or text a visitor typed into an
+// event row. The kit already filters; the Worker enforces it.
+const BROWSER_PROPS = new Set([
+  "probe", "entrance", "retry", "sample", "demo", "source",
+  "referrer", "utm_source", "utm_medium", "utm_campaign", "utm_content",
+  "moment", "offer_id", "variant", "plan_id", "where", "format", "reason", "sample_code",
+]);
+// The kit's own ids tie the events of one session together: kept on a row that
+// carries its session, never on an aggregate count (owner-accounts.md, Events).
+const SESSION_PROPS = new Set(["attempt_id", "ref"]);
+const KIT_ID = /^[0-9a-f]{16}$/;
+// A tag, not text: no space, no slash, no "@", no query, no scheme.
+const TAG_VALUE = /^[A-Za-z0-9][A-Za-z0-9._:,+-]{0,252}$/;
+// A route of the site, never a query string or a path a visitor could fill.
+const ROUTE_PATH = /^\/[A-Za-z0-9._/-]{0,299}$/;
+
+function cleanBrowserProps(props, sid) {
+  const clean = {};
+  for (const [field, value] of Object.entries(props)) {
+    if (field === "site_version_id") {
+      if (typeof value === "string" && SITE_VERSION_ID.test(value)) clean.site_version_id = value;
+      continue;
+    }
+    if (SESSION_PROPS.has(field)) {
+      if (sid != null && typeof value === "string" && KIT_ID.test(value)) clean[field] = value;
+      continue;
+    }
+    if (!BROWSER_PROPS.has(field)) continue;
+    if (typeof value === "string") {
+      if (TAG_VALUE.test(value)) clean[field] = value;
+    } else if (typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) {
+      clean[field] = value;
+    }
+  }
+  return clean;
+}
 
 async function handleSiteEvents(env, request) {
   if (!sameOrigin(request)) return errorJson("invalid_origin", 403);
@@ -857,11 +920,15 @@ async function handleSiteEvents(env, request) {
   for (const item of items) {
     const name = typeof item?.name === "string" ? item.name : "";
     if (!EVENT_NAME_OK.test(name) || SERVER_ONLY_EVENTS.has(name) || RESERVED_EVENT_PREFIXES.some((p) => name.startsWith(p))) return errorJson("invalid_input", 400);
-    const path = typeof item.path === "string" && item.path.startsWith("/") ? item.path.split(/[?#]/)[0].slice(0, 300) : null;
-    const props = item.props ?? {};
-    if (typeof props !== "object" || Array.isArray(props) || JSON.stringify(props).length > 2000) return errorJson("invalid_input", 400);
-    if (request.headers.get("x-shipsite-probe") === "1" || request.headers.has("x-shipsite-qa-visit")) props.probe = 1;
+    const wanted = typeof item.path === "string" && item.path.startsWith("/") ? item.path.split(/[?#]/)[0] : "";
+    const path = ROUTE_PATH.test(wanted) ? wanted : null;
+    const rawProps = item.props ?? {};
+    if (typeof rawProps !== "object" || Array.isArray(rawProps) || JSON.stringify(rawProps).length > 2000) return errorJson("invalid_input", 400);
     const sid = typeof item.sid === "string" && /^[0-9a-f]{16}$/.test(item.sid) ? item.sid : null;
+    // The kit's own marks (probe, entrance, the rendered build) are kept; the
+    // rendered build only when it has the platform's id shape.
+    const props = cleanBrowserProps(rawProps, sid);
+    if (request.headers.get("x-shipsite-probe") === "1" || request.headers.has("x-shipsite-qa-visit")) props.probe = 1;
     rows.push({ name, path, props, sid });
   }
   for (const row of rows) await insertEvent(env, row.name, row.path, row.props, row.sid, true);
