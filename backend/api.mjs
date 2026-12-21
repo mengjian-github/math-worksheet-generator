@@ -528,16 +528,18 @@ async function grantCheckout(env, order, object, end, path = '/api/pay/return') 
 async function handlePayPlan(env, request) {
   if (!(await rateLimit(env, "pay_plan", request, [[60, 300]]))) return errorJson("rate_limited", 429);
   if (!env.DB) return json(freePlan());
+  // A cookie-free visitor gets only the free plan and its public limits.
+  if (!getCookie(request, SESSION_COOKIE) && !getCookie(request, BUYER_COOKIE)) return json(freePlan());
   const { user, hashes } = await buyerHashes(env, request);
-  if (!user && hashes.length === 0) return json(freePlan());
-  if (user) {
-    const pending = await env.DB.prepare(
-      "SELECT * FROM orders WHERE user_id = ? AND status = 'pending' AND provider_session_id IS NOT NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 1"
-    ).bind(user.id, Math.floor(Date.now() / 1000) - 86400 * 7).first();
-    if (pending) await reconcileCheckout(env, pending, user.id);
-  }
+  // Buyer identity and private grants are answered only after both a session
+  // (or a buyer cookie) and a verified grant identity are present.
+  if (!user || hashes.length === 0) return json(freePlan());
+  const pending = await env.DB.prepare(
+    "SELECT * FROM orders WHERE user_id = ? AND status = 'pending' AND provider_session_id IS NOT NULL AND created_at >= ? ORDER BY created_at DESC LIMIT 1"
+  ).bind(user.id, Math.floor(Date.now() / 1000) - 86400 * 7).first();
+  if (pending) await reconcileCheckout(env, pending, user.id);
   const now = Math.floor(Date.now() / 1000);
-  const params = [...hashes, user?.id ?? ""];
+  const params = [...hashes, user.id];
   const rows = (await env.DB.prepare(
     "SELECT tier, billing_period, status, current_period_end FROM plans WHERE buyer_token_hash IN (?, ?) OR user_id = ? ORDER BY updated_at DESC"
   ).bind(...params).all()).results ?? [];
