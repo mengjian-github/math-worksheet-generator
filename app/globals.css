@@ -739,6 +739,26 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
   #worksheet-tool .problem-grid, #worksheet-tool .more-grid { grid-template-columns:1fr; }
   #worksheet-tool .generate-button { font-size:16px; }
 }
+/* Narrow phones only (screen): the bordered tool card needs room of its own, and the
+   intro, sample heading and sample note must sit on the same reading line as the
+   controls and content columns instead of against the card's edge. The card's own
+   top room is cut to the 14-18px band so the title never touches it; horizontal
+   padding is added only where a row had none, never over the controls' 16px form
+   padding, so nothing is double-indented. Desktop 1440/661 keeps its layout. */
+@media(max-width:660px) {
+  #worksheet-tool.ss-tool { padding:15px; }
+  #worksheet-tool .sheet-intro { margin:16px 0 18px; padding:0 16px; text-align:left; }
+  #worksheet-tool .sample-label,
+  #worksheet-tool .sheet-preview,
+  #worksheet-tool .sample-check,
+  #worksheet-tool .sample-verify,
+  #worksheet-tool .sample-answer-key { padding-inline:16px; }
+  #worksheet-tool .worksheet-sample { padding-top:16px; }
+  #worksheet-tool .answer-key-strip { padding-block:16px; }
+  /* The inline-flex summary fits its box, so the chevron overhangs the label;
+     3px keeps "More options" inside the button at every narrow width. */
+  #worksheet-tool .ss-tool-more summary { padding-inline-end:3px; }
+}
 @media print {
   @page worksheet-a4 { size:A4; margin:14mm; }
   @page worksheet-letter { size:letter; margin:14mm; }
