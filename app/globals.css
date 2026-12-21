@@ -294,6 +294,40 @@ main { display: block; }
 }
 .error-text { color: var(--secondary); font-weight: 600; }
 
+/* A hashed chunk of this page's deploy is gone: say so without reloading, and
+   retry the missing file in place so filled-in input, edits and results stay. */
+.chunk-error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--secondary);
+  border-radius: var(--radius-control, 8px);
+  background: var(--surface, var(--paper, #fff));
+  color: var(--text);
+}
+.chunk-error-text {
+  margin: 0;
+  flex: 1 1 240px;
+  color: var(--secondary);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.chunk-retry-button {
+  min-height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-control, 8px);
+  background: var(--accent);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chunk-retry-button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
 .worksheet-result {
   padding: clamp(16px, 3vw, 24px);
   padding-top: 0;

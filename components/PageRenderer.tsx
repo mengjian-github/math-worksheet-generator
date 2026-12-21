@@ -11,8 +11,93 @@ import { shareCard } from "../lib/share-card";
 // stays pinned and only reads the map.
 import { nativeRoutes } from "./native/registry";
 
-// One reload when a hashed chunk from the page's deploy is gone. The next deploy keeps those files; this covers the open tab.
-const CHUNK_RELOAD_SCRIPT = `(function(){try{var k="shipsite-chunk-reload:"+location.pathname;function once(){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){return}location.reload()}addEventListener("error",function(e){var t=e.target;if(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;if(String(t.src||t.href||"").indexOf("/_next/static/")>=0)once()},true);addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&(r.name==="ChunkLoadError"||/ChunkLoadError|Loading chunk .+ failed/.test(String((r&&r.message)||r))))once()})}catch(e){}})();`;
+// One recovery reload while an untouched open tab holds a page whose deploy hashed chunk is gone: afterwards a chunk
+// error keeps the visitor's filled-in input, edits and results and offers an in-place retry instead. The reload keys
+// notice text and retry label are read from <meta name="chunk-failure"> set in <head>.
+const CHUNK_RELOAD_SCRIPT = `(function(){try{
+var k="shipsite-chunk-reload:"+location.pathname;
+var RELOAD="shipsite-chunk-reload";
+var RELOADED="shipsite-chunk-reloaded";
+var banner=null, loading=null, reloadable=true, recovering=false, lastEvent=0;
+try{var n=sessionStorage.getItem(RELOADED);if(n&&Number(n)>=1)reloadable=false}catch(e){}
+function interacted(){return Date.now()-lastEvent<=1000}
+function interact(){lastEvent=Date.now()}
+var track=["click","pointerdown","keydown","input","change","paste","drop","focus"];
+for(var i=0;i<track.length;i++)addEventListener(track[i],interact,true);
+function toolHost(el){for(var n=el;n;n=n.parentNode){if(n&&n.nodeType===1&&n.getAttribute("data-tool")!==null)return n}return document.body}
+function retryable(t){var s=String(t&&t.src||t.href||"");return s.indexOf("/_next/static/")>=0&&/\\.(js|mjs|css)(\\?|$)/.test(s)}
+function notice(){try{var m=document.querySelector('meta[name="chunk-failure"]');if(!m)return null;return m}catch(e){return null}}
+function chunkMessage(){var n=notice();return n?String(n.getAttribute("data-message")||"").trim():"This page could not finish loading one of its parts. Your entries, edits and results are kept."}
+function retryLabel(){var n=notice();return n?String(n.getAttribute("data-retry")||"").trim():"Retry now"}
+function once(){
+\tif(!reloadable)return;
+\ttry{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");sessionStorage.setItem(RELOADED,"1")}catch(e){return}
+\tlocation.reload();
+}
+function removeBanner(){if(banner&&banner.parentNode){banner.parentNode.removeChild(banner)}banner=null}
+function fail(retryableFile){
+\tif(recovering)return;
+\tremoveBanner();
+\tvar host=toolHost(document.activeElement&&document.activeElement.nodeType===1?document.activeElement:document.body);
+\tif(!host||host.nodeType!==1){host=document.body||document.documentElement}
+\tif(host.nodeType!==1){return}
+\tbanner=document.createElement("div");
+\tbanner.setAttribute("role","alert");
+\tbanner.setAttribute("data-chunk-error","1");
+\tbanner.className="chunk-error-banner";
+\tvar text=document.createElement("p");
+\ttext.className="chunk-error-text";
+\ttext.textContent=chunkMessage();
+\tbanner.appendChild(text);
+\tif(retryableFile){
+\t\tvar button=document.createElement("button");
+\t\tbutton.type="button";
+\t\tbutton.className="chunk-retry-button";
+\t\tbutton.setAttribute("data-chunk-retry-button","");
+\t\tbutton.textContent=retryLabel()||"Retry";
+\t\tbutton.addEventListener("click",function(){retryInPlace(retryableFile)});
+\t\tbanner.appendChild(button);
+\t}
+\tvar parent=host.parentNode||document.documentElement;
+\tparent.insertBefore(banner,host);
+}
+function retryInPlace(file){
+\tif(recovering||!file)return;
+\trecovering=true;
+\tvar url=file.src||file.href;
+\tif(!url){recovering=false;return}
+\tvar isCss=String(file.tagName).toLowerCase()==="link"&&/\\.css(\\?|$)/.test(url);
+\tvar el=isCss?document.createElement("link"):document.createElement("script");
+\tif(isCss){el.rel="stylesheet";el.href=url}else{el.src=url;el.async=true}
+\tfunction done(ok){recovering=false;if(ok)removeBanner()}
+\tel.onload=function(){done(true)};
+\tel.onerror=function(){done(false)};
+\t(document.head||document.documentElement).appendChild(el);
+\tif(isCss){setTimeout(function(){if(el&&el.sheet)done(true)},1200)}
+}
+addEventListener("error",function(e){
+\tvar t=e.target;
+\tif(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;
+\tif(!retryable(t))return;
+\tif(interacted()){fail(t);return}
+\tonce();
+},true);
+addEventListener("unhandledrejection",function(e){
+\tvar r=e.reason;
+\tvar m=String((r&&r.message)||r||"");
+\tif(r&&r.name!=="ChunkLoadError"&&m.indexOf("ChunkLoadError")<0&&m.indexOf("Loading chunk")<0&&m.indexOf("dynamically imported module")<0&&m.indexOf("Importing a module script failed")<0)return;
+\tif(interacted()){fail(loading);return}
+\tonce();
+});
+// Legacy path: a chunk file is gone and the app never boots, so no event fires. Reload only while untouched,
+// only once per session, and never after the visitor has filled anything in.
+setTimeout(function(){
+\tif(!interacted()&&!sessionStorage.getItem(RELOADED)){
+\t\ttry{sessionStorage.setItem(k,"1");sessionStorage.setItem(RELOADED,"1")}catch(e){}
+\t\tlocation.reload();
+\t}
+},2500);
+}catch(e){}})();`;
 
 function isPlaceholderHost(host: string): boolean {
   return /\.example(?:\.com)?$/i.test(host) || host.endsWith(".example");
@@ -376,8 +461,11 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     .filter(Boolean)
     .map((schema) => rewritePlaceholderJsonLd(schema, origin)));
   return (
-    <html lang={pageLanguage}>
+    <html lang={pageLanguage} suppressHydrationWarning>
       <head>
+        <meta name="chunk-failure" data-message="This page could not finish loading one of its parts. Your entries, edits and results are kept." data-retry="Retry now" />
+        {/* Reads the notice meta above on failure: a chunk failure keeps the
+            visitor's input, edits and results and offers an in-place retry. */}
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RELOAD_SCRIPT }} />
         {/* charset, viewport, title and description come from Next metadata
             (generateMetadata, same fallback chain as pageTitle/pageDescription);
