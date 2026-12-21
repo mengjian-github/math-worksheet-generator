@@ -232,18 +232,12 @@ async function handleAuthStart(env, request) {
   const codeChallenge = b64urlFromBytes(new Uint8Array(challengeDigest));
   const nonce = randomToken();
   const now = Math.floor(Date.now() / 1000);
-  const stateRow = [await sha256Hex(state), codeVerifier, nonce, returnTo, now + 600, now];
-  try {
-    await env.DB.prepare(
-      "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at, plan_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
-    ).bind(...stateRow, planId).run();
-  } catch {
-    // A database without the plan_id column still signs the visitor in, just
-    // without carrying a plan; the migration adds it to every environment.
-    await env.DB.prepare(
-      "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-    ).bind(...stateRow).run();
-  }
+  // Without the plan column the state still signs the visitor in, just without
+  // carrying the checkout forward; the migration adds it to every environment.
+  const stateRow = [await sha256Hex(state), codeVerifier, nonce, returnTo, now + 600, now, planId];
+  await env.DB.prepare(
+    "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at, plan_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).bind(...stateRow).run();
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.searchParams.set("client_id", googleClientId(env));
   auth.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
@@ -305,8 +299,16 @@ async function handleAuthCallback(env, request) {
     .bind(await sha256Hex(token), userId, now + SESSION_LIFETIME, now).run();
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now).run();
   let target = sanitizeReturnTo(row.return_to);
-  // Never bounce a signed-in visitor back into a login-gated route.
-  if (target.startsWith("/api/")) target = target === "/api/pay/portal" ? "/pricing/?signed_in=1" : "/?signed_in=1";
+  // Never bounce a signed-in visitor back into a login-gated route: a buyer
+  // continues to the pricing page instead, where the checkout is one press
+  // away again. The sign-in that carried no plan never dead-ends there.
+  if (target.startsWith("/api/pay/checkout")) {
+    // A plan was carried in the same state row: rebuild the checkout from
+    // that stored id, never from the URL. A sign-in that stored no plan goes
+    // to pricing, one press away from the checkout again.
+    if (storedPlan) target = `/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
+    else target = "/pricing/?signed_in=1";
+  } else if (target.startsWith("/api/")) target = "/pricing/?signed_in=1";
   // The one login-gated route a sign-in may return to: the checkout of the plan
   // this OAuth state stored, rebuilt from that validated id, never from a URL
   // the visitor supplied. Every other /api/ return stays blocked above.
@@ -363,8 +365,14 @@ async function handlePayCheckout(env, request) {
 
   const user = await sessionUser(env, request);
   if (!user) {
-    // The plan travels in server-side OAuth state (see handleAuthStart).
-    return redirect(`${url.origin}/api/auth/google/start?plan=${encodeURIComponent(planKey)}`);
+    // The plan travels in server-side OAuth state (see handleAuthStart), which
+    // the callback turns back into this checkout. Its return address names the
+    // page the visitor was on, so a cancelled sign-in lands back on the same
+    // page, ready to press Buy again — never back into this gated route.
+    // The sign-in carries this exact checkout as its return address, so the
+    // buyer who presses Buy signed out is dropped straight back onto it
+    // once Google returns them — same plan, no second press of Buy.
+    return redirect(`${url.origin}/api/auth/google/start?plan=${encodeURIComponent(planKey)}&return_to=${encodeURIComponent(`/api/pay/checkout?plan=${planKey}`)}`);
   }
 
   const now = Math.floor(Date.now() / 1000);
