@@ -11,7 +11,10 @@ function b64urlFromBytes(bytes) {
 }
 
 function b64urlDecode(str) {
-  const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "==".slice((str.length + 3) % 4);
+  // Canonical padding: a base64url segment is unpadded, and its length can leave
+  // a remainder of 2 or 3, which some atob implementations refuse.
+  const base = str.replace(/=+$/, "").replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base + "=".repeat((4 - (base.length % 4)) % 4);
   const raw = atob(padded);
   const bytes = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
@@ -128,6 +131,14 @@ function sanitizeReturnTo(value) {
   return value;
 }
 
+// AccountArea links sign-in with returnTo=; the start handler reads return_to.
+// One accepted name so a visitor's sign-in comes back to the page they were on.
+function returnToParam(url) {
+  const named = url.searchParams.get("return_to");
+  if (named !== null) return named;
+  return url.searchParams.get("returnTo");
+}
+
 function googleClientId(env) { return env.GOOGLE_CLIENT_ID ?? ""; }
 function googleClientSecret(env) { return env.GOOGLE_CLIENT_SECRET ?? ""; }
 function stripeKeyFor(env) {
@@ -208,16 +219,31 @@ async function handleAuthStart(env, request) {
   if (!signReady(env)) {
     return wantsJson(request) ? errorJson("google_auth_not_configured", 409) : redirect("/?sign_in=google_auth_not_configured");
   }
-  const returnTo = sanitizeReturnTo(url.searchParams.get("return_to"));
+  const returnTo = sanitizeReturnTo(returnToParam(url));
+  // A checkout CTA sends the plan id, never a URL: an absolute return_to is
+  // rejected above and /api/ paths are never returned to. The plan is kept in
+  // this state row and its checkout URL is rebuilt after a verified sign-in.
+  // Exactly one value, and only a plan the approved pricing contract lists.
+  const planValues = url.searchParams.getAll("plan");
+  const planId = planValues.length === 1 && Object.hasOwn(PLANS, planValues[0]) ? planValues[0] : null;
   const state = randomToken();
   const codeVerifier = randomToken();
   const challengeDigest = await crypto.subtle.digest("SHA-256", enc.encode(codeVerifier));
   const codeChallenge = b64urlFromBytes(new Uint8Array(challengeDigest));
   const nonce = randomToken();
   const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare(
-    "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)"
-  ).bind(await sha256Hex(state), codeVerifier, nonce, returnTo, now + 600, now).run();
+  const stateRow = [await sha256Hex(state), codeVerifier, nonce, returnTo, now + 600, now];
+  try {
+    await env.DB.prepare(
+      "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at, plan_id) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(...stateRow, planId).run();
+  } catch {
+    // A database without the plan_id column still signs the visitor in, just
+    // without carrying a plan; the migration adds it to every environment.
+    await env.DB.prepare(
+      "INSERT INTO oauth_states (state_hash, code_verifier, nonce, return_to, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(...stateRow).run();
+  }
   const auth = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   auth.searchParams.set("client_id", googleClientId(env));
   auth.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
@@ -240,9 +266,16 @@ async function handleAuthCallback(env, request) {
   const code = url.searchParams.get("code") ?? "";
   const stateHash = await sha256Hex(state);
   const now = Math.floor(Date.now() / 1000);
-  const row = state
-    ? await env.DB.prepare("SELECT code_verifier, nonce, return_to, expires_at FROM oauth_states WHERE state_hash = ?").bind(stateHash).first()
-    : null;
+  let row = null;
+  if (state) {
+    try {
+      row = await env.DB.prepare("SELECT code_verifier, nonce, return_to, expires_at, plan_id FROM oauth_states WHERE state_hash = ?").bind(stateHash).first();
+    } catch {
+      // A database without the plan_id column still signs the visitor in; the
+      // migration adds the column to every environment.
+      row = await env.DB.prepare("SELECT code_verifier, nonce, return_to, expires_at FROM oauth_states WHERE state_hash = ?").bind(stateHash).first();
+    }
+  }
   if (!row || row.expires_at < now) return errorJson("invalid_oauth_state", 400);
   await env.DB.prepare("DELETE FROM oauth_states WHERE state_hash = ?").bind(stateHash).run();
   if (!code) return errorJson("invalid_oauth_state", 400);
@@ -274,6 +307,11 @@ async function handleAuthCallback(env, request) {
   let target = sanitizeReturnTo(row.return_to);
   // Never bounce a signed-in visitor back into a login-gated route.
   if (target.startsWith("/api/")) target = target === "/api/pay/portal" ? "/pricing/?signed_in=1" : "/?signed_in=1";
+  // The one login-gated route a sign-in may return to: the checkout of the plan
+  // this OAuth state stored, rebuilt from that validated id, never from a URL
+  // the visitor supplied. Every other /api/ return stays blocked above.
+  const storedPlan = typeof row.plan_id === "string" && Object.hasOwn(PLANS, row.plan_id) ? row.plan_id : null;
+  if (storedPlan) target = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
   return new Response(null, { status: 302, headers: { Location: target, "Set-Cookie": sessionCookie(token), "cache-control": "no-store" } });
 }
 
@@ -307,8 +345,11 @@ async function handlePayStatus(env) {
 
 async function handlePayCheckout(env, request) {
   const url = new URL(request.url);
-  const planKey = url.searchParams.get("plan") ?? "";
-  const plan = PLANS[planKey];
+  // Exactly one plan id, and only one the approved pricing contract lists.
+  // A duplicate, an unknown id or a prototype key is not a plan.
+  const planValues = url.searchParams.getAll("plan");
+  const planKey = planValues.length === 1 ? planValues[0] : "";
+  const plan = Object.hasOwn(PLANS, planKey) ? PLANS[planKey] : null;
   if (!plan) {
     // A visitor who clicks a stale or unknown plan link gets a page, not raw JSON.
     if (wantsHtml(request)) return redirect(`${url.origin}/pricing/?checkout=unavailable`);
@@ -322,8 +363,8 @@ async function handlePayCheckout(env, request) {
 
   const user = await sessionUser(env, request);
   if (!user) {
-    const back = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(planKey)}`;
-    return redirect(`${url.origin}/api/auth/google/start?return_to=${encodeURIComponent(back)}`);
+    // The plan travels in server-side OAuth state (see handleAuthStart).
+    return redirect(`${url.origin}/api/auth/google/start?plan=${encodeURIComponent(planKey)}`);
   }
 
   const now = Math.floor(Date.now() / 1000);
