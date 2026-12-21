@@ -746,7 +746,7 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
    padding is added only where a row had none, never over the controls' 16px form
    padding, so nothing is double-indented. Desktop 1440/661 keeps its layout. */
 @media(max-width:660px) {
-  #worksheet-tool.ss-tool { padding:15px; }
+  #worksheet-tool.ss-tool { padding:0; margin-top:16px; }
   #worksheet-tool .sheet-intro { margin:16px 0 18px; padding:0 16px; text-align:left; }
   #worksheet-tool .sample-label,
   #worksheet-tool .sheet-preview,
