@@ -7,6 +7,8 @@ import { handleApi } from "../backend/api.mjs";
 
 const SECRET = "offline-only-relay-signing-fixture-0123456789";
 const PROJECT = "prj_f85d35b0-9d2";
+// The configured production host (wrangler var RELAY_EXPECTED_HOST).
+const PRODUCTION_HOST = "mathworksheetgenerator.org";
 
 function mockDb() {
   const db = {
@@ -101,13 +103,16 @@ function sign(raw, secret = SECRET, ts = Math.floor(Date.now() / 1000)) {
   return { header: `t=${ts},v1=${sig}`, ts };
 }
 
-async function relay(envIn, payload, { secret = SECRET, ts } = {}) {
-  const env = envIn?.prepare ? { OWNER_RELAY_SECRET: SECRET, SHIPSITE_PROJECT_ID: PROJECT, DB: envIn } : envIn;
+async function relay(envIn, payload, opts = {}) {
+  const { secret = SECRET, ts, url = "https://mathworksheetgenerator.org/api/pay/relay" } = opts;
+  const env = envIn?.prepare
+    ? { OWNER_RELAY_SECRET: SECRET, SHIPSITE_PROJECT_ID: PROJECT, RELAY_EXPECTED_HOST: PRODUCTION_HOST, DB: envIn }
+    : envIn;
   const raw = typeof payload === "string" ? payload : JSON.stringify(payload);
   const { header } = sign(raw, secret, ts ?? Math.floor(Date.now() / 1000));
   const headers = { "content-type": "application/json" };
   if (header) headers["stripe-signature"] = header;
-  return handleApi(new Request("https://mathworksheetgenerator.org/api/pay/relay", { method: "POST", headers, body: raw }), env);
+  return handleApi(new Request(url, { method: "POST", headers, body: raw }), env);
 }
 
 const completion = (over = {}) => ({
@@ -168,6 +173,7 @@ await test("signed probe for this project answers 204 with no DB writes", async 
   const res = await relay(db, { type: "shipsite.relay.probe", host: "mathworksheetgenerator.org", project: PROJECT });
   assert.equal(res.status, 204);
   assert.equal(await res.text(), "");
+  assert.equal(res.headers.get("X-Shipsite-Relay-Host"), "mathworksheetgenerator.org");
   assert.equal(db.events.size, 0);
   assert.equal(db.shipsiteEvents, 0);
 });
@@ -203,8 +209,19 @@ for (const host of [undefined, "www.mathworksheetgenerator.org"]) {
     const res = await relay(db, { type: "shipsite.relay.probe", project: PROJECT, host });
     assert.equal(res.status, 403);
     assert.equal((await res.json()).error, "wrong_host");
+    assert.equal(res.headers.get("X-Shipsite-Relay-Host"), null);
   });
 }
+
+await test("signed probe on a foreign origin whose body.host matches it is refused", async () => {
+  const db = mockDb();
+  db.prepare = () => assert.fail("probe accessed DB");
+  const res = await relay(db, { type: "shipsite.relay.probe", project: PROJECT, host: "evil.example.com" }, { url: "https://evil.example.com/api/pay/relay" });
+  assert.equal(res.status, 403);
+  assert.equal((await res.json()).error, "wrong_host");
+  assert.equal(res.headers.get("X-Shipsite-Relay-Host"), null);
+  assert.equal(db.events.size, 0);
+});
 
 // ---- relay: fulfillment ----------------------------------------------------
 

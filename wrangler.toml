@@ -19,6 +19,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [vars]
+RELAY_EXPECTED_HOST = "mathworksheetgenerator.org"
 NEXT_PUBLIC_SITE_URL = "https://prj-f85d35b0-9d2-math-worksheet.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_f85d35b0-9d2"
@@ -40,6 +41,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.preview.vars]
+RELAY_EXPECTED_HOST = "mathworksheetgenerator.org"
 NEXT_PUBLIC_SITE_URL = "https://prj-f85d35b0-9d2-math-worksheet.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_f85d35b0-9d2"
@@ -70,6 +72,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
+RELAY_EXPECTED_HOST = "mathworksheetgenerator.org"
 NEXT_PUBLIC_SITE_URL = "https://math-worksheet-generator.xjtumj.workers.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_f85d35b0-9d2"

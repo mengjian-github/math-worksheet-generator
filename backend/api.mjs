@@ -723,6 +723,11 @@ async function relayApplyEvent(env, eventType, object, now) {
   // Other owned, live events are acknowledged without effects.
 }
 
+// The signed relay probe is checked against this site's exact production host,
+// configured independently of any request (wrangler var RELAY_EXPECTED_HOST),
+// never against the host a request arrived on. Unset, no host can match, so
+// every probe is refused.
+
 async function handlePayRelay(env, request) {
   const secret = env.OWNER_RELAY_SECRET ?? "";
   const directSecret = env.STRIPE_WEBHOOK_SECRET ?? env.PAYMENT_WEBHOOK_SECRET ?? "";
@@ -749,11 +754,18 @@ async function handlePayRelay(env, request) {
     if (!projectId || event?.project !== projectId) {
       return json({ received: false, error: "wrong_project" }, 403);
     }
-    const expectedHost = new URL(request.url).hostname;
-    if (!expectedHost || event.host !== expectedHost) {
+    // Both the transport host and the signed host are checked independently
+    // against the configured production origin. Two matching values on a foreign
+    // hostname never pass: each must equal this site's host.
+    const expectedHost = typeof env.RELAY_EXPECTED_HOST === "string" ? env.RELAY_EXPECTED_HOST.trim() : "";
+    const expectedOrigin = expectedHost ? `https://${expectedHost}` : "";
+    let origin = "";
+    try { origin = new URL(request.url).origin; } catch { origin = ""; }
+    const signedHost = typeof event?.host === "string" ? event.host : null;
+    if (origin !== expectedOrigin || signedHost !== expectedHost) {
       return json({ received: false, error: "wrong_host" }, 403);
     }
-    return new Response(null, { status: 204 });
+    return new Response(null, { status: 204, headers: { "X-Shipsite-Relay-Host": expectedHost } });
   }
 
   const object = event?.data?.object ?? {};
