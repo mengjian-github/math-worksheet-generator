@@ -85,8 +85,8 @@ function PlanCards({ plans, billing, setBilling }: { plans?: Plans; billing: "ye
           </p>
           <p className="plan-note" data-view="year"><s>$35.88</s> billed $29 yearly — save 19%</p>
           <ul className="plan-list">
-            <li>Class sets in one go: up to {plans?.teacher.limits.batch_variants_per_generation ?? "…"} different-numbered versions per generation</li>
-            <li>Teacher templates: header, class name, byline and layout presets you save and reuse (up to {plans?.teacher.limits.saved_templates ?? "…"})</li>
+            <li>Class sets in one go: up to {plans?.teacher.limits.batch_variants_per_generation ?? 12} different-numbered versions per generation</li>
+            <li>Teacher templates: header, class name, byline and layout presets you save and reuse (up to {plans?.teacher.limits.saved_templates ?? 40})</li>
             <li>Commercial print licence for everything you generate</li>
             <li>Everything in Free, unchanged</li>
           </ul>
@@ -99,7 +99,7 @@ function PlanCards({ plans, billing, setBilling }: { plans?: Plans; billing: "ye
           <p className="plan-price"><span className="plan-amount">$12.90</span><span className="plan-period">once</span></p>
           <p className="plan-note">yours for good, no renewal</p>
           <ul className="plan-list">
-            <li>Up to {plans?.["template-pack"].limits.batch_variants_per_generation ?? "…"} versions per batch and {plans?.["template-pack"].limits.template_bundles ?? "…"} teacher templates, no subscription</li>
+            <li>Up to {plans?.["template-pack"].limits.batch_variants_per_generation ?? 12} versions per batch and {plans?.["template-pack"].limits.template_bundles ?? 40} teacher templates, no subscription</li>
             <li>Print and sell your sheets at tutoring centres, copy shops and marketplaces</li>
           </ul>
           <CheckoutCta plan="template-pack" label="Buy the Template Pack — $12.90 once" />
