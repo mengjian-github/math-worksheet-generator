@@ -83,7 +83,9 @@ function getCookie(request, name) {
   return null;
 }
 
-const SESSION_COOKIE = "__Host-mwg_session";
+const SESSION_COOKIE = "shipsite_session";
+const SESSION_HINT_COOKIE = "shipsite_session_hint";
+const SESSION_HINT_COOKIE = "shipsite_session_hint";
 const BUYER_COOKIE = "__Host-mwg_buyer";
 const SESSION_LIFETIME = 30 * 24 * 3600;
 
@@ -179,12 +181,24 @@ async function sessionUser(env, request) {
   const token = getCookie(request, SESSION_COOKIE);
   if (!token || !env.DB) return null;
   const tokenHash = await sha256Hex(token);
-  const now = Math.floor(Date.now() / 1000);
+  // Standard session row written by lib/shipsite-auth.mjs: shipsite_sessions
+  // (id, token_hash = SHA-256 hex of the cookie token, user_sub, user_email,
+  // expires_at as an ISO time). Existing rows stay valid unchanged.
   try {
     const row = await env.DB.prepare(
-      "SELECT users.id, users.email, users.display_name FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?"
-    ).bind(tokenHash, now).first();
-    return row ?? null;
+      "SELECT id, user_sub, user_email, name, picture, expires_at FROM shipsite_sessions WHERE token_hash = ?"
+    ).bind(tokenHash).first();
+    if (!row) return null;
+    if (!row.expires_at || Number.isNaN(Date.parse(row.expires_at)) || Date.parse(row.expires_at) <= Date.now()) return null;
+    const identity = await env.DB.prepare(
+      "SELECT name, picture FROM shipsite_auth_identities WHERE user_sub = ?"
+    ).bind(row.user_sub).first().catch(() => null);
+    return {
+      id: row.user_sub,
+      email: row.user_email || "",
+      display_name: (identity && identity.name) || row.name || row.user_email || "",
+      picture: (identity && identity.picture) || row.picture || null,
+    };
   } catch { return null; }
 }
 
@@ -320,7 +334,24 @@ async function handleAuthCallback(env, request) {
 async function handleAuthMe(env, request) {
   if (!(await rateLimit(env, "auth_me", request, [[60, 300]]))) return errorJson("rate_limited", 429);
   const user = await sessionUser(env, request);
-  return json({ user: user ? { id: user.id, email: user.email, display_name: user.display_name } : null });
+  if (!user) return json({ signedIn: false }, 401);
+  // Tier from this buyer's own plan row, free when none; subscription is true
+  // only while that plan is an active paid subscription (owner-accounts.md:
+  // /api/auth/me answers the plan the entitlement check reads).
+  let tier = "free";
+  let subscription = false;
+  if (env.DB) {
+    try {
+      const plan = await env.DB.prepare(
+        "SELECT tier, status, billing_period FROM plans WHERE user_id = ? ORDER BY updated_at DESC LIMIT 1"
+      ).bind(user.id).first();
+      if (plan && plan.status === "active" && plan.billing_period !== "none") {
+        tier = plan.tier === "teacher_pack" ? "template-pack" : plan.tier;
+        subscription = plan.billing_period === "monthly" || plan.billing_period === "yearly";
+      }
+    } catch { /* no plan row: free */ }
+  }
+  return json({ signedIn: true, user: { email: user.email, name: user.display_name, picture: user.picture || null }, plan: tier, subscription });
 }
 
 async function handleAuthLogout(env, request) {
@@ -328,9 +359,18 @@ async function handleAuthLogout(env, request) {
   if (!(await rateLimit(env, "auth_logout", request, [[60, 300]]))) return errorJson("rate_limited", 429);
   const token = getCookie(request, SESSION_COOKIE);
   if (token && env.DB) {
-    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+    await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run().catch(() => {});
   }
-  return new Response(null, { status: 204, headers: { "Set-Cookie": clearCookie(SESSION_COOKIE) } });
+  // Clears the HttpOnly session and its readable hint; a browser navigation
+  // follows the 303 to /, a fetch call reads the JSON answer.
+  const cookies = `${clearCookie(SESSION_COOKIE)}, ${clearCookie(SESSION_HINT_COOKIE)}`;
+  const wantsNavigate = (request.headers.get("sec-fetch-mode") || "").toLowerCase() === "navigate"
+    || ((request.headers.get("accept") || "").toLowerCase().includes("text/html")
+        && !((request.headers.get("accept") || "").toLowerCase().includes("application/json")));
+  if (wantsNavigate) {
+    return new Response(null, { status: 303, headers: { Location: "/", "Set-Cookie": cookies, "Cache-Control": "no-store" } });
+  }
+  return json({ ok: true }, 200, { "Set-Cookie": cookies });
 }
 
 // ---- payments ------------------------------------------------------------
@@ -691,7 +731,7 @@ async function handlePayWebhook(env, request) {
         await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
         await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
         // One refund row per verified refund; the purchase stays as history.
-        await insertEvent(env, "refund", "/api/pay/webhook", { provider: "stripe", order_id: orderId, amount_usd: refundAmountUsd(object) }, null);
+        await insertEvent(env, "refund", source, { provider: "stripe", order_id: orderId, amount_usd: refundAmountUsd(object) }, null);
       }
     }
     return json({ received: true, error: null });
@@ -774,34 +814,81 @@ async function relayApplyEvent(env, eventType, object, now) {
   // Other owned, live events are acknowledged without effects.
 }
 
+// ---- shared Stripe fulfillment --------------------------------------------
+// One function for both delivery paths: /api/pay/webhook verifies the direct
+// Stripe-Signature against STRIPE_WEBHOOK_SECRET, the relay mount
+// (lib/shipsite-relay.mjs) verifies OWNER_RELAY_SECRET, and both call this
+// with an ALREADY VERIFIED event. Never verify a signature or read headers
+// here. Dedupe is by Stripe event id (webhook_events) and by order/business
+// effect (grantCheckout, paid/refunded rows), so an event arriving on both
+// paths grants once. Returns {received:true} only after the DB writes commit;
+// a failure throws (callers answer 422/500 and nothing is recorded, so the
+// event stays retryable).
+
+export async function fulfillStripeEvent(event, env) {
+  const eventId = typeof event?.id === "string" ? event.id : "";
+  const eventType = typeof event?.type === "string" ? event.type : "";
+  if (!eventId || !eventType) return json({ received: false, error: "invalid_event" }, 400);
+  if (!env.DB) return json({ received: false, error: "storage_unavailable" }, 503);
+  const now = Math.floor(Date.now() / 1000);
+
+  // Cross-path dedupe by Stripe event id. A committed event replays as
+  // verified; nothing is recorded before its effects succeed, so a failed
+  // fulfillment retries the same id later.
+  const seen = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventId).first();
+  if (seen) return json({ received: true, error: null });
+
+  await relayApplyEvent(env, eventType, event?.data?.object ?? {}, now, "/api/pay/fulfill");
+
+  await env.DB.prepare("INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)")
+    .bind(eventId, eventType, now).run();
+  return json({ received: true, error: null });
+}
+
 // The signed relay probe is checked against this site's exact production host,
 // configured independently of any request (wrangler var RELAY_EXPECTED_HOST),
 // never against the host a request arrived on. Unset, no host can match, so
 // every probe is refused.
 
+// Reached only after handleShipsiteRelay (lib/shipsite-relay.mjs, mounted in
+// worker.mjs) has verified Stripe-Signature against OWNER_RELAY_SECRET, the
+// expected host, the project id and the body's project; the probe is answered
+// there (204 with the X-Shipsite-Relay-Host receipt). This handler therefore
+// never verifies anything itself: it applies the already-verified event
+// through the same fulfillStripeEvent the direct webhook uses.
+
 async function handlePayRelay(env, request) {
-  const secret = env.OWNER_RELAY_SECRET ?? "";
   const directSecret = env.STRIPE_WEBHOOK_SECRET ?? env.PAYMENT_WEBHOOK_SECRET ?? "";
   // Dedicated relay secret: at least 32 chars and never the direct webhook's,
   // so a leaked direct secret can never forge relay events. Fail closed.
+  const secret = env.OWNER_RELAY_SECRET ?? "";
   if (!secret || secret.length < 32 || secret === directSecret) return json({ received: false, error: "relay_not_configured" }, 503);
-  const raw = await request.text();
-  const header = request.headers.get("Stripe-Signature") ?? "";
-  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2).map((s) => s.trim())).filter((p) => p.length === 2));
-  const timestamp = parts.t;
-  const signatures = (header.match(/v1=[a-f0-9]+/gi) ?? []).map((s) => s.slice(3));
-  if (!timestamp || signatures.length === 0) return json({ received: false, error: "invalid_signature" }, 400);
-  if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > 300) return json({ received: false, error: "invalid_signature" }, 400);
-  const expected = await hmacHex(secret, `${timestamp}.${raw}`);
-  if (!signatures.some((sig) => constantTimeEqual(sig, expected))) return json({ received: false, error: "invalid_signature" }, 400);
 
   let event;
-  try { event = JSON.parse(raw); } catch { return json({ received: false, error: "invalid_signature" }, 400); }
+  try { event = JSON.parse(await request.text()); } catch { return json({ received: false, error: "invalid_event" }, 400); }
   const projectId = env.SHIPSITE_PROJECT_ID ?? "";
   const eventType = typeof event?.type === "string" ? event.type : "";
-  if (!eventType) return json({ received: false, error: "invalid_signature" }, 400);
+  if (!eventType) return json({ received: false, error: "invalid_event" }, 400);
+  const object = event?.data?.object ?? {};
+  if (event?.livemode !== true) return json({ received: false, error: "wrong_mode" }, 403);
+  if (!projectId || object?.metadata?.shipsite_project_id !== projectId) return json({ received: false, error: "wrong_project" }, 403);
 
-  if (eventType === "shipsite.relay.probe") {
+  // Already verified by the mount; apply through the shared fulfillment so a
+  // second delivery of this event (webhook or relay) cannot double-grant.
+  try {
+    return await fulfillStripeEvent(event, env);
+  } catch (error) {
+    if (error instanceof RelayRejection) return relayRejection(error.message);
+    return json({ received: false, error: "processing_failed" }, 500);
+  }
+}
+
+// Legacy probe branch (the mount answers probes before this handler runs;
+// kept reachable only if the mount is bypassed).
+async function handlePayRelayProbeDisabled(env, request, eventType, event) {
+  if (eventType !== "shipsite.relay.probe") return null;
+  {
+    const projectId = env.SHIPSITE_PROJECT_ID ?? "";
     if (!projectId || event?.project !== projectId) {
       return json({ received: false, error: "wrong_project" }, 403);
     }
