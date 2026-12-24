@@ -1,5 +1,5 @@
 import WorksheetTool from "./WorksheetTool";
-import { Closing, Faq, HeroTool, Section } from "../Layout";
+import { Cards, Closing, Faq, HeroTool, Section } from "../Layout";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { CopyText } from "./CopyText";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -33,14 +33,14 @@ export default function MultiplicationPage({ route, content, config }: {
           className={`section-${section.id}`}
         >
           {(section.body ?? "").split("\n\n").map((paragraph: string, i: number) => <CopyText key={i} text={paragraph} />)}
-          {section.items?.length ? <div className="grid gap-4 sm:grid-cols-2">
-            {section.items.map((item: any, itemIndex: number) => <article className="rounded border border-line bg-surface p-5" key={item.title ?? itemIndex}>
-              {item.title ? <h3 className="font-semibold">{item.title}</h3> : null}
+          {section.items?.length ? <Cards>
+            {section.items.map((item: any, itemIndex: number) => <article key={item.title ?? itemIndex}>
+              {item.title ? <h3>{item.title}</h3> : null}
               <CopyText text={item.body ?? ""} />
             </article>)}
-          </div> : null}
+          </Cards> : null}
         </Section>)}
-        <Faq items={content.faq || []} />
+        {content.faq?.length ? <Faq items={content.faq} /> : null}
         <Closing
           id="closing"
           title={ctaLabel}
