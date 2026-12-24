@@ -273,6 +273,10 @@ async function handleAuthCallback(env, request) {
   if (!row || row.expires_at < now) return errorJson("invalid_oauth_state", 400);
   await env.DB.prepare("DELETE FROM oauth_states WHERE state_hash = ?").bind(stateHash).run();
   if (!code) return errorJson("invalid_oauth_state", 400);
+  // A plan was carried in the same state row: rebuild the checkout from that
+  // stored id, never from the URL. A sign-in that stored no plan goes to
+  // pricing, one press away from the checkout again.
+  const storedPlan = typeof row.plan_id === "string" && Object.hasOwn(PLANS, row.plan_id) ? row.plan_id : null;
 
   const body = new URLSearchParams({
     code, client_id: googleClientId(env), client_secret: googleClientSecret(env),
@@ -306,14 +310,11 @@ async function handleAuthCallback(env, request) {
     // A plan was carried in the same state row: rebuild the checkout from
     // that stored id, never from the URL. A sign-in that stored no plan goes
     // to pricing, one press away from the checkout again.
-    if (storedPlan) target = `/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
+    if (storedPlan) target = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
     else target = "/pricing/?signed_in=1";
   } else if (target.startsWith("/api/")) target = "/pricing/?signed_in=1";
-  // The one login-gated route a sign-in may return to: the checkout of the plan
-  // this OAuth state stored, rebuilt from that validated id, never from a URL
-  // the visitor supplied. Every other /api/ return stays blocked above.
-  const storedPlan = typeof row.plan_id === "string" && Object.hasOwn(PLANS, row.plan_id) ? row.plan_id : null;
-  if (storedPlan) target = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
+  // A sign-in that stored no plan never rebuilds a checkout link: the return
+  // above already put the visitor one press away from it on /pricing/.
   return new Response(null, { status: 302, headers: { Location: target, "Set-Cookie": sessionCookie(token), "cache-control": "no-store" } });
 }
 
