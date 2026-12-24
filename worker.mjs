@@ -20,6 +20,12 @@
 // script-src is sent for that response, with a console note so the gap is
 // observable.
 import { handleApi } from "./backend/api.mjs";
+// Platform-owned read-only kit (rewritten on build, never edited here): the
+// Google sign-in + shipsite_sessions session routes, and the owner's shared
+// Stripe Worker relay receiver. Both mount above the site's own routes below.
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/api.mjs";
 
 const cspManifestCache = new WeakMap();
 
@@ -204,6 +210,20 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
+
+    // Platform kit first, before the site's own /api handlers, the static
+    // fallback and any catch-all: handleShipsiteAuth owns the Google
+    // sign-in start/callback/config and the session routes it writes, and
+    // handleShipsiteRelay owns the owner Worker's signed POST /api/pay/relay.
+    // Everything else falls through to the site's own handlers below.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
 
     if (new URL(request.url).pathname.startsWith("/api/")) {
       return handleApi(request, env, ctx);

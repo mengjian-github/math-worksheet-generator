@@ -84,6 +84,10 @@ function getCookie(request, name) {
 }
 
 const SESSION_COOKIE = "__Host-mwg_session";
+// The sign-in session (lib/shipsite-auth.mjs): its row lives in shipsite_sessions
+// and its cookie is the only thing that proves who the buyer is.
+const SITESHIP_SESSION_COOKIE = "shipsite_session";
+const SITESHIP_SESSION_HINT_COOKIE = "shipsite_session_hint";
 const BUYER_COOKIE = "__Host-mwg_buyer";
 const SESSION_LIFETIME = 30 * 24 * 3600;
 
@@ -131,6 +135,12 @@ function sanitizeReturnTo(value) {
   return value;
 }
 
+// These three live in lib/shipsite-auth.mjs, mounted from worker.mjs before
+// this module's routes: Google sign-in (start/callback/config), the session row
+// in shipsite_sessions, and /api/auth/me + /api/auth/logout semantics. The
+// handlers below delegate to them so one session table serves every route.
+
+
 // AccountArea links sign-in with returnTo=; the start handler reads return_to.
 // One accepted name so a visitor's sign-in comes back to the page they were on.
 function returnToParam(url) {
@@ -176,6 +186,11 @@ function paidPlan(tier, billing_period, current_period_end, status = "active") {
 }
 
 async function sessionUser(env, request) {
+  // The platform session first: every order, plan row and entitlement lookup in
+  // this file keys off this identity, so it must be the same one /api/auth/me
+  // answers with. A legacy site row is read only when no platform row matched.
+  const platform = await siteSessionUser(env, request);
+  if (platform) return platform;
   const token = getCookie(request, SESSION_COOKIE);
   if (!token || !env.DB) return null;
   const tokenHash = await sha256Hex(token);
@@ -185,6 +200,26 @@ async function sessionUser(env, request) {
       "SELECT users.id, users.email, users.display_name FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?"
     ).bind(tokenHash, now).first();
     return row ?? null;
+  } catch { return null; }
+}
+
+// The row lib/shipsite-auth.mjs writes: token_hash is the SHA-256 hex of the
+// shipsite_session cookie's token and expires_at is an ISO string.
+async function siteSessionUser(env, request) {
+  const token = getCookie(request, SITESHIP_SESSION_COOKIE);
+  if (!token || !env.DB) return null;
+  try {
+    const row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, user_name, user_picture, expires_at FROM shipsite_sessions WHERE token_hash = ?"
+    ).bind(await sha256Hex(token)).first();
+    if (!row || !row.expires_at) return null;
+    if (Date.parse(row.expires_at) <= Date.now()) return null;
+    return {
+      id: row.user_sub ?? row.id,
+      email: row.user_email ?? null,
+      display_name: row.user_name ?? null,
+      picture: row.user_picture ?? null,
+    };
   } catch { return null; }
 }
 
@@ -207,6 +242,60 @@ async function upsertUser(env, { googleSub, email, displayName }) {
 }
 
 // ---- auth ----------------------------------------------------------------
+
+// The platform session in shipsite_sessions (lib/shipsite-auth.mjs writes the
+// row; token_hash is the SHA-256 hex of the shipsite_session cookie's token,
+// expires_at is an ISO string). An unexpired row is the signed-in visitor.
+async function sessionForMe(env, request) {
+  const token = getCookie(request, SITESHIP_SESSION_COOKIE);
+  if (!token || !env.DB) return null;
+  try {
+    const row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, user_name, user_picture, expires_at FROM shipsite_sessions WHERE token_hash = ?"
+    ).bind(await sha256Hex(token)).first();
+    if (!row || !row.expires_at || Date.parse(row.expires_at) <= Date.now()) return null;
+    return row;
+  } catch { return null; }
+}
+
+// GET /api/auth/me — the plan answer for this visitor. Signed out is 401 with
+// {"signedIn":false}; signed in names the account, the plan tier and whether a
+// subscription backs it, so every page can read one answer.
+async function handleAuthMe(env, request) {
+  const row = await sessionForMe(env, request);
+  if (!row) return json({ signedIn: false }, 401);
+  const paid = env.DB ? await paidPlanFor(env, { id: row.user_sub ?? row.id }) : null;
+  return json({
+    signedIn: true,
+    user: {
+      email: row.user_email ?? null,
+      name: row.user_name ?? null,
+      picture: row.user_picture ?? null,
+    },
+    plan: paid ? paid.tier : "free",
+    subscription: Boolean(paid?.subscription_id),
+  });
+}
+
+// DELETE /api/auth/logout — revoke this platform session, clear the cookies
+// and go back to the page. A browser navigation follows the 303; fetch reads
+// the same answer as JSON.
+async function handleAuthLogout(env, request) {
+  const token = getCookie(request, SITESHIP_SESSION_COOKIE);
+  if (token && env.DB) {
+    try {
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+    } catch { /* a database without the table still clears the browser */ }
+  }
+  const clear = [
+    `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`,
+    `${SITESHIP_SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`,
+    `${SITESHIP_SESSION_HINT_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`,
+  ];
+  const headers = { "set-cookie": clear, "cache-control": "no-store" };
+  if (wantsJson(request)) return json({ signedIn: false }, 200, headers);
+  return new Response(null, { status: 303, headers: { ...headers, Location: "/" } });
+}
 
 async function handleAuthConfig(env, request) {
   if (!(await rateLimit(env, "auth_config", request, [[60, 300]]))) return errorJson("rate_limited", 429);
@@ -315,22 +404,6 @@ async function handleAuthCallback(env, request) {
   const storedPlan = typeof row.plan_id === "string" && Object.hasOwn(PLANS, row.plan_id) ? row.plan_id : null;
   if (storedPlan) target = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
   return new Response(null, { status: 302, headers: { Location: target, "Set-Cookie": sessionCookie(token), "cache-control": "no-store" } });
-}
-
-async function handleAuthMe(env, request) {
-  if (!(await rateLimit(env, "auth_me", request, [[60, 300]]))) return errorJson("rate_limited", 429);
-  const user = await sessionUser(env, request);
-  return json({ user: user ? { id: user.id, email: user.email, display_name: user.display_name } : null });
-}
-
-async function handleAuthLogout(env, request) {
-  if (!sameOrigin(request)) return errorJson("invalid_origin", 403);
-  if (!(await rateLimit(env, "auth_logout", request, [[60, 300]]))) return errorJson("rate_limited", 429);
-  const token = getCookie(request, SESSION_COOKIE);
-  if (token && env.DB) {
-    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
-  }
-  return new Response(null, { status: 204, headers: { "Set-Cookie": clearCookie(SESSION_COOKIE) } });
 }
 
 // ---- payments ------------------------------------------------------------
@@ -714,6 +787,34 @@ class RelayRejection extends Error {}
 
 function relayRejection(message) {
   return json({ received: false, error: message }, 422);
+}
+
+// Shared Stripe fulfillment, called with an ALREADY VERIFIED event (no
+// signature or relay secret check in here): the direct /api/pay/webhook
+// handler verifies STRIPE_WEBHOOK_SECRET and the relay mount
+// (lib/shipsite-relay.mjs) verifies OWNER_RELAY_SECRET; both hand the event
+// here. Deduped by Stripe event id across both paths: the first caller to
+// record the id applies the business effect, the other gets a plain replay.
+export async function fulfillStripeEvent(event, env) {
+  const eventType = typeof event?.type === "string" ? event.type : "";
+  const eventId = typeof event?.id === "string" ? event.id : "";
+  const now = Math.floor(Date.now() / 1000);
+  if (!eventType || !eventId || !env?.DB) return false;
+  const inserted = await env.DB.prepare(
+    "INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)"
+  ).bind(eventId, eventType, now).run();
+  if (!inserted?.meta?.changes) return true; // already fulfilled by the other path
+  try {
+    await relayApplyEvent(env, eventType, event.data?.object ?? {}, now);
+    return true; // {received:true} only after the DB writes commit
+  } catch (error) {
+    if (error instanceof RelayRejection) {
+      // Unrecord the id so the provider's retry is not swallowed.
+      await env.DB.prepare("DELETE FROM webhook_events WHERE event_id = ?").bind(eventId).run();
+      return false;
+    }
+    throw error;
+  }
 }
 
 async function relayApplyEvent(env, eventType, object, now) {
