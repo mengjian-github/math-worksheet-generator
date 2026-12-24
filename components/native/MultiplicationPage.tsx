@@ -1,5 +1,5 @@
 import WorksheetTool from "./WorksheetTool";
-import { Closing, Faq, HeroTool, LinkButton, Section } from "../Layout";
+import { Closing, Faq, HeroTool, Section } from "../Layout";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { CopyText } from "./CopyText";
 import { uiStringsFor } from "../../lib/ui-strings";
@@ -13,13 +13,16 @@ export default function MultiplicationPage({ route, content, config }: {
   config: Record<string, any>;
 }) {
   const strings = uiStringsFor(route.lang || config.defaultLang || config.language || "en");
+  const cta = Array.isArray(content.ctas) ? content.ctas[0] : undefined;
+  const ctaHref = cta?.href || "#generator";
+  const ctaLabel = cta?.label || strings["tool.generate"];
   return <>
     <SiteHeader config={config} route={route} />
     <main id="main-content">
       <div className="site-shell">
-        <section id="generator" data-operation="generate" data-operation-fixed="multiplication" aria-label={content.title}>
+        <section id="generator" data-operation="generate" aria-label={content.title}>
           <HeroTool title={content.h1} intro={content.heroText}>
-            <WorksheetTool strings={strings} operationFixed="multiplication" />
+            <WorksheetTool strings={strings} />
           </HeroTool>
         </section>
         {content.sections?.filter((section: any) => section.id !== "generator").map((section: any, index: number) => <Section
@@ -40,9 +43,9 @@ export default function MultiplicationPage({ route, content, config }: {
         <Faq items={content.faq || []} />
         <Closing
           id="closing"
-          title={content.ctas?.[0]?.label}
+          title={ctaLabel}
           line={content.heroText}
-          action={<LinkButton href={content.ctas?.[0]?.href || "#generator"}>{content.ctas?.[0]?.label}</LinkButton>}
+          action={<a className="button button-primary ss-closing-button" href={ctaHref}>{ctaLabel}</a>}
         />
       </div>
     </main>
