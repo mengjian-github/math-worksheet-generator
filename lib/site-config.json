@@ -210,12 +210,27 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-16"
+    },
+    {
+      "path": "/multiplication-worksheet-generator/",
+      "contentKey": "multiplication-worksheet-generator",
+      "role": "tool_variant",
+      "title": "Multiplication Worksheet Generator – Printable + Answer Key",
+      "description": "Generate printable multiplication practice with a separate, numbered answer key. Pick the grade and question count, then print or save as PDF.",
+      "index": true,
+      "navLabel": "Multiplication",
+      "lastModified": "2026-12-24",
+      "canonical": "/multiplication-worksheet-generator/"
     }
   ],
   "nav": [
     {
       "label": "Generator",
       "href": "/"
+    },
+    {
+      "label": "Multiplication",
+      "href": "/multiplication-worksheet-generator/"
     },
     {
       "label": "Pricing",
@@ -1249,6 +1264,10 @@
         {
           "label": "Worksheet generator",
           "href": "/"
+        },
+        {
+          "label": "Multiplication",
+          "href": "/multiplication-worksheet-generator/"
         },
         {
           "label": "Pricing",
