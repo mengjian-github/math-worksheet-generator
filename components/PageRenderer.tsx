@@ -12,15 +12,13 @@ import { shareCard } from "../lib/share-card";
 // stays pinned and only reads the map.
 import { nativeRoutes } from "./native/registry";
 
-// One recovery reload while an untouched open tab holds a page whose deploy hashed chunk is gone: afterwards a chunk
-// error keeps the visitor's filled-in input, edits and results and offers an in-place retry instead. The reload keys
-// notice text and retry label are read from <meta name="chunk-failure"> set in <head>.
+// A hashed chunk of this page's deploy is gone: say so without reloading, keep the visitor's filled-in input, edits
+// and results, and offer an in-place retry instead. The notice text, retry label and refresh label are read from
+// <meta name="chunk-failure"> set in <head>. Nothing here re-navigates the page on its own.
 const CHUNK_RELOAD_SCRIPT = `(function(){try{
 var k="shipsite-chunk-reload:"+location.pathname;
 var RELOAD="shipsite-chunk-reload";
-var RELOADED="shipsite-chunk-reloaded";
-var banner=null, loading=null, reloadable=true, recovering=false, lastEvent=0;
-try{var n=sessionStorage.getItem(RELOADED);if(n&&Number(n)>=1)reloadable=false}catch(e){}
+var banner=null, loading=null, recovering=false, lastEvent=0;
 function interacted(){return Date.now()-lastEvent<=1000}
 function interact(){lastEvent=Date.now()}
 var track=["click","pointerdown","keydown","input","change","paste","drop","focus"];
@@ -30,74 +28,68 @@ function retryable(t){var s=String(t&&t.src||t.href||"");return s.indexOf("/_nex
 function notice(){try{var m=document.querySelector('meta[name="chunk-failure"]');if(!m)return null;return m}catch(e){return null}}
 function chunkMessage(){var n=notice();return n?String(n.getAttribute("data-message")||"").trim():"This page could not finish loading one of its parts. Your entries, edits and results are kept."}
 function retryLabel(){var n=notice();return n?String(n.getAttribute("data-retry")||"").trim():"Retry now"}
-function once(){
-\tif(!reloadable)return;
-\ttry{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");sessionStorage.setItem(RELOADED,"1")}catch(e){return}
-\tlocation.reload();
-}
-function removeBanner(){if(banner&&banner.parentNode){banner.parentNode.removeChild(banner)}banner=null}
+function refreshLabel(){var n=notice();return n?String(n.getAttribute("data-refresh")||"").trim():"Refresh page"}
 function fail(retryableFile){
-\tif(recovering)return;
-\tremoveBanner();
-\tvar host=toolHost(document.activeElement&&document.activeElement.nodeType===1?document.activeElement:document.body);
-\tif(!host||host.nodeType!==1){host=document.body||document.documentElement}
-\tif(host.nodeType!==1){return}
-\tbanner=document.createElement("div");
-\tbanner.setAttribute("role","alert");
-\tbanner.setAttribute("data-chunk-error","1");
-\tbanner.className="chunk-error-banner";
-\tvar text=document.createElement("p");
-\ttext.className="chunk-error-text";
-\ttext.textContent=chunkMessage();
-\tbanner.appendChild(text);
-\tif(retryableFile){
-\t\tvar button=document.createElement("button");
-\t\tbutton.type="button";
-\t\tbutton.className="chunk-retry-button";
-\t\tbutton.setAttribute("data-chunk-retry-button","");
-\t\tbutton.textContent=retryLabel()||"Retry";
-\t\tbutton.addEventListener("click",function(){retryInPlace(retryableFile)});
-\t\tbanner.appendChild(button);
-\t}
-\tvar parent=host.parentNode||document.documentElement;
-\tparent.insertBefore(banner,host);
+	if(recovering)return;
+	removeBanner();
+	var host=toolHost(document.activeElement&&document.activeElement.nodeType===1?document.activeElement:document.body);
+	if(!host||host.nodeType!==1){host=document.body||document.documentElement}
+	if(host.nodeType!==1){return}
+	banner=document.createElement("div");
+	banner.setAttribute("role","alert");
+	banner.setAttribute("data-chunk-error","1");
+	banner.className="chunk-error-banner";
+	var text=document.createElement("p");
+	text.className="chunk-error-text";
+	text.textContent=chunkMessage();
+	banner.appendChild(text);
+	var refresh=document.createElement("button");
+	refresh.type="button";
+	refresh.className="chunk-retry-button";
+	refresh.setAttribute("data-chunk-refresh-button","");
+	refresh.textContent=refreshLabel();
+	refresh.addEventListener("click",function(){location.reload()});
+	banner.appendChild(refresh);
+	if(retryableFile){
+		var button=document.createElement("button");
+		button.type="button";
+		button.className="chunk-retry-button";
+		button.setAttribute("data-chunk-retry-button","");
+		button.textContent=retryLabel()||"Retry";
+		button.addEventListener("click",function(){retryInPlace(retryableFile)});
+		banner.appendChild(button);
+	}
+	var parent=host.parentNode||document.documentElement;
+	parent.insertBefore(banner,host);
 }
 function retryInPlace(file){
-\tif(recovering||!file)return;
-\trecovering=true;
-\tvar url=file.src||file.href;
-\tif(!url){recovering=false;return}
-\tvar isCss=String(file.tagName).toLowerCase()==="link"&&/\\.css(\\?|$)/.test(url);
-\tvar el=isCss?document.createElement("link"):document.createElement("script");
-\tif(isCss){el.rel="stylesheet";el.href=url}else{el.src=url;el.async=true}
-\tfunction done(ok){recovering=false;if(ok)removeBanner()}
-\tel.onload=function(){done(true)};
-\tel.onerror=function(){done(false)};
-\t(document.head||document.documentElement).appendChild(el);
-\tif(isCss){setTimeout(function(){if(el&&el.sheet)done(true)},1200)}
+	if(recovering||!file)return;
+	recovering=true;
+	var url=file.src||file.href;
+	if(!url){recovering=false;return}
+	var isCss=String(file.tagName).toLowerCase()==="link"&&/\\.css(\\?|$)/.test(url);
+	var el=isCss?document.createElement("link"):document.createElement("script");
+	if(isCss){el.rel="stylesheet";el.href=url}else{el.src=url;el.async=true}
+	function done(ok){recovering=false;if(ok)removeBanner()}
+	el.onload=function(){done(true)};
+	el.onerror=function(){done(false)};
+	(document.head||document.documentElement).appendChild(el);
+	if(isCss){setTimeout(function(){if(el&&el.sheet)done(true)},1200)}
 }
 addEventListener("error",function(e){
-\tvar t=e.target;
-\tif(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;
-\tif(!retryable(t))return;
-\tif(interacted()){fail(t);return}
-\tonce();
+	var t=e.target;
+	if(!t||(t.tagName!=="SCRIPT"&&t.tagName!=="LINK"))return;
+	if(!retryable(t))return;
+	fail(t);
 },true);
 addEventListener("unhandledrejection",function(e){
-\tvar r=e.reason;
-\tvar m=String((r&&r.message)||r||"");
-\tif(r&&r.name!=="ChunkLoadError"&&m.indexOf("ChunkLoadError")<0&&m.indexOf("Loading chunk")<0&&m.indexOf("dynamically imported module")<0&&m.indexOf("Importing a module script failed")<0)return;
-\tif(interacted()){fail(loading);return}
-\tonce();
+	var r=e.reason;
+	var m=String((r&&r.message)||r||"");
+	if(r&&r.name!=="ChunkLoadError"&&m.indexOf("ChunkLoadError")<0&&m.indexOf("Loading chunk")<0&&m.indexOf("dynamically imported module")<0&&m.indexOf("Importing a module script failed")<0)return;
+	fail(loading);
 });
-// Legacy path: a chunk file is gone and the app never boots, so no event fires. Reload only while untouched,
-// only once per session, and never after the visitor has filled anything in.
-setTimeout(function(){
-\tif(!interacted()&&!sessionStorage.getItem(RELOADED)){
-\t\ttry{sessionStorage.setItem(k,"1");sessionStorage.setItem(RELOADED,"1")}catch(e){}
-\t\tlocation.reload();
-\t}
-},2500);
+// Nothing here re-navigates the page on its own: a missing file is reported and offered a manual refresh.
+
 }catch(e){}})();`;
 
 function isPlaceholderHost(host: string): boolean {
@@ -464,7 +456,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   return (
     <html lang={pageLanguage} suppressHydrationWarning>
       <head>
-        <meta name="chunk-failure" data-message="This page could not finish loading one of its parts. Your entries, edits and results are kept." data-retry="Retry now" />
+        <meta name="chunk-failure" data-message="This page could not finish loading one of its parts. Your entries, edits and results are kept." data-retry="Retry now" data-refresh="Refresh page" />
         {/* Reads the notice meta above on failure: a chunk failure keeps the
             visitor's input, edits and results and offers an in-place retry. */}
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RELOAD_SCRIPT }} />
