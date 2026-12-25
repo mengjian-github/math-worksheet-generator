@@ -185,6 +185,24 @@ function paidPlan(tier, billing_period, current_period_end, status = "active") {
   return { tier, billing_period, status, ...allowances(tier === "teacher_pack" ? "template-pack" : "teacher"), current_period_end };
 }
 
+// /api/auth/me's plan answer: the grant this visitor's user id holds, if any.
+// A template pack wins over a live subscription; a subscription is only "live"
+// while its period has not lapsed. Returns null for a free visitor.
+async function paidPlanFor(env, { id }) {
+  if (!env.DB || !id) return null;
+  try {
+    const now = Math.floor(Date.now() / 1000);
+    const rows = (await env.DB.prepare(
+      "SELECT tier, provider_subscription_id, status, current_period_end FROM plans WHERE user_id = ? ORDER BY updated_at DESC"
+    ).bind(id).all()).results ?? [];
+    const pack = rows.find((r) => r.tier === "teacher_pack");
+    if (pack) return { tier: pack.tier, subscription_id: pack.provider_subscription_id ?? null };
+    const live = rows.find((r) => (r.status === "active" || r.status === "past_due") && (r.current_period_end == null || r.current_period_end > now));
+    if (live) return { tier: live.tier, subscription_id: live.provider_subscription_id ?? null };
+    return null;
+  } catch { return null; }
+}
+
 async function sessionUser(env, request) {
   // The platform session first: every order, plan row and entitlement lookup in
   // this file keys off this identity, so it must be the same one /api/auth/me
@@ -725,51 +743,12 @@ async function handlePayWebhook(env, request) {
   const eventId = typeof event?.id === "string" ? event.id : "";
   const eventType = typeof event?.type === "string" ? event.type : "";
   if (!eventId || !eventType) return json({ received: false, error: "invalid_signature" }, 400);
-  const now = Math.floor(Date.now() / 1000);
-  const inserted = await env.DB.prepare("INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)")
-    .bind(eventId, eventType, now).run();
-  if (!inserted.meta?.changes) return json({ received: true, error: null });
 
-  const object = event.data?.object ?? {};
-  const orderId = object?.metadata?.order_id ?? object?.client_reference_id ?? null;
-
-  if (eventType === "checkout.session.completed") {
-    if (!orderId) return json({ received: true, error: null });
-    const order = await env.DB.prepare("SELECT id, tier, billing_period, user_id, buyer_token_hash, provider_session_id FROM orders WHERE id = ?").bind(orderId).first();
-    if (!order) return json({ received: true, error: null });
-    await grantCheckout(env, order, object, null, "/api/pay/webhook");
-    return json({ received: true, error: null });
-  }
-
-  if (eventType === "customer.subscription.created" || eventType === "customer.subscription.updated" || eventType === "customer.subscription.deleted") {
-    const subscriptionId = object?.id ?? null;
-    if (subscriptionId) {
-      const cancelled = eventType === "customer.subscription.deleted" || object?.status === "canceled";
-      const status = cancelled ? "cancelled" : (object?.status === "past_due" ? "past_due" : "active");
-      const periodEnd = typeof object?.current_period_end === "number" ? object.current_period_end : null;
-      await env.DB.prepare(
-        "UPDATE plans SET status = ?, current_period_end = ?, updated_at = ? WHERE provider_subscription_id = ?"
-      ).bind(status, cancelled ? periodEnd : periodEnd, now, subscriptionId).run();
-      if (cancelled) {
-        await env.DB.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE provider_subscription_id = ?").bind(now, subscriptionId).run();
-      }
-    }
-    return json({ received: true, error: null });
-  }
-
-  if (eventType === "charge.refunded" || eventType === "refund.updated" || eventType === "refund.created") {
-    if (orderId) {
-      const order = await env.DB.prepare("SELECT status FROM orders WHERE id = ?").bind(orderId).first();
-      if (order && order.status !== "refunded") {
-        await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
-        await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
-        // One refund row per verified refund; the purchase stays as history.
-        await insertEvent(env, "refund", "/api/pay/webhook", { provider: "stripe", order_id: orderId, amount_usd: refundAmountUsd(object) }, null);
-      }
-    }
-    return json({ received: true, error: null });
-  }
-
+  // Shared fulfillment with the relay path: signature verified above, so the
+  // event is passed straight through. `false` only after a rejection that was
+  // unrecorded (retryable); `true` only after the writes commit.
+  const ok = await fulfillStripeEvent(event, env);
+  if (!ok) return json({ received: false, error: "processing_failed" }, 500);
   return json({ received: true, error: null });
 }
 

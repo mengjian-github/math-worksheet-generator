@@ -136,7 +136,7 @@ async function signIn(env, query = "") {
   nextNonce = row.nonce;
   const callback = await call(`/api/auth/google/callback?state=${encodeURIComponent(state)}&code=offline-code`, { env, navigate: true });
   nextNonce = null;
-  return { start, callback, row, auth };
+  return { start, callback, row, auth, startLocation: start.headers.get("Location") ?? "" };
 }
 
 function sessionCookieOf(response) {
@@ -159,19 +159,27 @@ async function approvedPlan({ planId, interval, amountUsd }, { prices = true } =
   const period = PERIOD[interval];
   assert.ok(period, `interval ${interval} must map to a billing period`);
 
-  // 1. The signed-out CTA (data-shipsite-checkout link) keeps the plan.
+  // 1. The signed-out CTA (data-shipsite-checkout link) keeps the plan, and
+  //    its return address names this checkout: a cancelled sign-in lands back
+  //    on it, one press from buying, never on a dead end.
   const cta = await call(`/api/pay/checkout?plan=${encodeURIComponent(planId)}`, { env, navigate: true });
   assert.equal(cta.status, 302);
-  assert.equal(cta.headers.get("Location"), `${ORIGIN}/api/auth/google/start?plan=${planId}`);
+  assert.equal(
+    cta.headers.get("Location"),
+    `${ORIGIN}/api/auth/google/start?plan=${planId}&return_to=${encodeURIComponent(`/api/pay/checkout?plan=${planId}`)}`
+  );
 
-  // 2. The plan is stored in server-side OAuth state, not in a URL.
-  const { callback, row } = await signIn(env, `?plan=${encodeURIComponent(planId)}`);
+  // 2. The plan and the return address are stored in server-side OAuth state,
+  //    not in a URL. signIn() posts the start handler's return_to verbatim, so
+  //    the stored row must carry it exactly (the real flow passes it through).
+  const { callback, row, startLocation } = await signIn(env, `?plan=${encodeURIComponent(planId)}`);
   assert.equal(row.plan_id, planId);
-  assert.equal(row.return_to, "/");
+  assert.equal(row.return_to, `/api/pay/checkout?plan=${planId}`);
+  assert.ok(startLocation.includes(`return_to=${encodeURIComponent(`/api/pay/checkout?plan=${planId}`)}`), `start location ${startLocation} must carry the checkout return_to`);
   assert.equal(env.__db.prepare("SELECT COUNT(*) AS n FROM oauth_states").get().n, 0, "the state is single use");
 
-  // 3. After a verified sign-in only that plan's checkout is rebuilt, and the
-  //    session cookie is set on the same response.
+  // 3. After a verified sign-in the visitor returns where the CTA sent them —
+  //    the checkout — and the session cookie is set on the same response.
   assert.equal(callback.status, 302, `callback answered ${callback.status}: ${await callback.clone().text()}`);
   assert.equal(callback.headers.get("Location"), `${ORIGIN}/api/pay/checkout?plan=${planId}`);
   const cookie = sessionCookieOf(callback);
