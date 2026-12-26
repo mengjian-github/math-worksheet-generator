@@ -47,6 +47,9 @@ export default function HomePage({ route, content, config }: any) {
           </Section>)}
         </div>
         <Faq items={content.faq || []} />
+        <p className="home-updated">
+          Need a shorter set for a quick check? The <a href="/math-quiz-generator/">math quiz generator</a> builds a ten-question quiz with its own answer key.
+        </p>
         {content.lastUpdated ? <p className="home-updated">Last updated: <time dateTime={content.lastUpdated}>{new Date(`${content.lastUpdated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></p> : null}
         <Closing
           id="closing"

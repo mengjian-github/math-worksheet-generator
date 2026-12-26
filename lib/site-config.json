@@ -210,12 +210,27 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-16"
+    },
+    {
+      "path": "/math-quiz-generator/",
+      "contentKey": "math-quiz-generator",
+      "role": "tool_variant",
+      "title": "Math Quiz Generator – Printable Quizzes with Answer Key",
+      "description": "Make a short printable math quiz with a matching answer key. Choose grade, operations and question count, then print or save as PDF for class.",
+      "index": true,
+      "navLabel": "Quiz Generator",
+      "lastModified": "2026-12-26",
+      "canonical": "/math-quiz-generator/"
     }
   ],
   "nav": [
     {
       "label": "Generator",
       "href": "/"
+    },
+    {
+      "label": "Quiz Generator",
+      "href": "/math-quiz-generator/"
     },
     {
       "label": "Pricing",
@@ -1249,6 +1264,10 @@
         {
           "label": "Worksheet generator",
           "href": "/"
+        },
+        {
+          "label": "Quiz generator",
+          "href": "/math-quiz-generator/"
         },
         {
           "label": "Pricing",

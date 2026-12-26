@@ -1,0 +1,68 @@
+{
+  "title": "Math Quiz Generator – Printable Quizzes with Answer Key",
+  "description": "Make a short printable math quiz with a matching answer key. Choose grade, operations and question count, then print or save as PDF for class.",
+  "h1": "Math Quiz Generator",
+  "heroText": "A quick check for today's lesson, printed in under a minute. Set a grade, pick the operations, choose a short question count, and the generator hands you a fresh quiz with a numbered answer key — free, no sign-up, ready to print or save as PDF.",
+  "ctas": [
+    {
+      "label": "See the full worksheet generator",
+      "href": "/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "quiz-maker",
+      "title": "A quiz maker, not a new tool",
+      "body": "The quiz you make here comes from the same generator that powers the home page — nothing new to learn and nothing added. You set the grade level, choose which operations to include, and pick a short question count instead of a full page's worth. Ten questions is a good quiz: enough to see who has the skill, short enough to finish as a warm-up or exit ticket.\n\nThe controls are the ones you already know. The preview shows the quiz as it will print. Shuffle swaps the whole set for a new one, so the quiz you hand the next class is never the paper the last class saw. Print gives you the physical copy, and Save as PDF keeps a clean file for your records or your sub folder. If you already made a full practice page on the [worksheet generator](/), this is the same workflow with a shorter count."
+    },
+    {
+      "id": "same-rules",
+      "title": "A quiz is just a short set — with the same correctness rules",
+      "body": "Nothing about a quiz changes how the problems are made. Every set, ten questions or thirty, passes the same checks the generator runs on every page:\n\n- **No duplicate problems.** Shuffle until the day of the test and no two questions on one quiz will ever match.\n- **Exact division.** Every division problem divides evenly, so students never have to wonder about remainders in a quiz meant to check a basic skill.\n- **No zero divisors.** No problem asks a child to divide by zero, because no child should be asked that.\n- **No negative subtraction answers.** Subtraction never dips below zero unless you have deliberately chosen a level that allows it, so a young student is never blindsided mid-quiz.\n- **An answer key that matches one to one.** Question 1 on the quiz is answer 1 on the key, all the way down. Grading is a straight line, not a hunt.\n\nThese are not marketing claims you have to take on faith. The worked example below the generator shows a real generated set, and you can verify the numbering correspondence yourself against the printed key. Because the generation runs in your browser with a deterministic algorithm, the checks pass the same way every time you press the button — offline included."
+    },
+    {
+      "id": "printable-not-online",
+      "title": "These are paper quizzes, on purpose",
+      "body": "To be plain about what this is: the generator produces printable quizzes to hand out in class. There is no screen for the student to look at, no online answering, no timer counting down, no automatic grading, no scores, no student accounts and nothing to log into.\n\nThat is the point. A paper quiz works when the Wi-Fi does not, fits into the routines you already run, and lets you decide how to score it — a tick per correct answer, a rubric, or just a glance over shoulders to see who is stuck. Once the page is loaded, everything happens on your computer: generating, shuffling, and printing all work without a connection. What you hand out is yours; no student data is collected because no student ever touches the site."
+    },
+    {
+      "id": "answer-key-workflow",
+      "title": "The answer key workflow",
+      "body": "Every quiz you generate carries its own matching key, and the existing controls handle it:\n\n1. **Generate your set** and read through the preview to check the level feels right.\n2. **Show answer key** reveals the numbered key right on the page. Answer 1 sits under question 1, answer 2 under question 2, down the whole list — so you can spot-check a student's paper in seconds while they are still working.\n3. **Print** produces the pages: the quiz on page 1, one per student, and the key as its own page that stays with you. The quiz and the key never share a page, so there is nothing to fold or crop before the handout goes out.\n4. **Save as PDF** keeps the key on file for the teacher — drop it in your planning folder, email it to a co-teacher, or hand it to a substitute with the quiz already matched.\n\nThe key regenerates with the quiz. Press Shuffle and the new set arrives with its own fresh key under the same numbers, so the version you print and the version you file are always a pair."
+    },
+    {
+      "id": "choosing-quiz-length",
+      "title": "Choosing the length and the operations",
+      "body": "A quiz should answer one question for you: who has this skill and who does not. The generator leaves the count to you because the right number depends on the job. A few rules of thumb:\n\n- **Ten questions for a standard check.** Long enough that a lucky guess on one problem does not decide the result, short enough to finish inside a lesson's opening minutes. This is the documented sample length and a sensible default.\n- **Shorter for an exit ticket.** A handful of questions at the door tells you who to pull aside tomorrow without eating into the period.\n- **Longer for assessment practice.** If you are rehearsing for a longer test, raise the count so stamina is part of the exercise.\n- **One operation per quiz, most days.** A quiz on the skill you just taught — say, two-digit multiplication — gives cleaner information than a mixed paper. Mix operations when you want the deeper question: can students tell which operation a problem calls for?\n- **Match the grade setting to the students in front of you**, not the calendar. Bump the grade up for a challenge set, down for a review or a support group; the generator rebuilds the numbers to fit.\n\nMath facts live and die by repetition, and a short quiz is the cheapest way to find out which facts still need it. If a student stumbles on three of the ten, that is your small-group list for the week."
+    },
+    {
+      "id": "fast-checking",
+      "title": "Checking answers fast",
+      "body": "The numbered key is designed for speed. Hold a student's quiz next to the key and read across: same number, same problem, answer there or not. For a ten-question quiz that is a few seconds per paper, and with the key revealed on screen you can grade at your desk without printing the key page at all.\n\nTwo habits make it faster still. First, generate the quiz before class and glance at the key once — you will carry most of the answers in your head by the time the papers land. Second, if two versions of a quiz are circulating (a classic anti-copying move), generate the second set with Shuffle rather than retyping anything, and keep its key beside the first. Each set is self-consistent: quiz and key always travel together."
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example you can check yourself",
+      "body": "The quiz below was generated with the page's own defaults and is fully editable — change the grade, operations or count and the preview, key and print output all update. Here is how to verify it does what this page says:\n\n1. **Count the questions.** With the ten-question default, the preview numbers them 1 through 10 in order, with no gaps and no repeats.\n2. **Open the key.** Press Show answer key: the answers appear under the same numbers, 1 to 10, one answer per question. No answer is missing and none is duplicated.\n3. **Look at the division.** Every division problem on the quiz divides exactly — work any of them by hand and you will land on a whole number, never a remainder.\n4. **Press Shuffle.** You get a different set of ten, and the key under the numbers changes with it. Generate twice and compare: no problem from the first set reappears in the second.\n5. **Print or save.** The output keeps the quiz on its own page and the key on a separate page, in both A4 and US Letter, with nothing cut off at the edges.\n\nIf something looks wrong on your own machine, the usual suspects are easy to rule out: if the key does not appear, it is simply hidden until you press Show answer key. If the printout looks cramped, check that your browser's print dialog is set to the paper size you actually loaded and that background graphics are off. And if a quiz feels too hard or too easy, the fix is the grade setting, not the question count — lower or raise the grade and reshuffle. Anything beyond that, the [contact page](/contact/) reaches a real person."
+    },
+    {
+      "id": "make-yours",
+      "title": "Build today's quiz",
+      "body": "The generator at the top of this page is live and free, with no account and no watermark. Set your grade, choose the operations, keep the count at ten or trim it for an exit ticket, and press Shuffle until the set suits your class. Then print a copy per student, keep the key, and get back to teaching. For full-length practice pages, the [worksheet generator](/) uses the same engine with the same guarantees."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can students take the quiz online or see their score automatically?",
+      "answer": "No. The generator makes printable quizzes only — there is no online answering, timing, auto-grading or scoring, and no student accounts. You decide how the quiz is marked once it is on paper."
+    },
+    {
+      "question": "Does the answer key print on the same page as the quiz?",
+      "answer": "No. Print or Save as PDF keeps the quiz on page 1 and the answer key on its own separate page, so the handout is safe to distribute as printed."
+    },
+    {
+      "question": "Does it work without internet?",
+      "answer": "Yes. Once the page has loaded, generating, shuffling, showing the key and printing all run locally in your browser, so a dropped connection in the classroom does not stop anything."
+    }
+  ]
+}
