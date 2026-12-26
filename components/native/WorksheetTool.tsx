@@ -233,6 +233,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         <button className="ss-secondary" type="button" data-tool-action="answers" aria-expanded={showAnswers} onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? s["tool.hideAnswers"] : s["tool.showAnswers"]}</button>
         <button className="ss-quiet" type="button" data-tool-action="print" data-shipsite-export="print" aria-describedby="worksheet-print-scope" onClick={() => window.print()}>{s["tool.print"]}</button>
         <button className="ss-quiet" type="button" data-tool-action="share" onClick={copyShare}>{s["tool.copyShare"]}</button>
+        {visibleWorksheet.generatedHere ? <span className="feedback-invite no-print" data-shipsite-review-prompt="result">{s["tool.feedbackInvite"]} <a href="/contact/">{s["tool.feedbackLink"]}</a></span> : null}
       </div>
       <p id="worksheet-print-scope" className="no-print" role="status" style={{ margin: 0, textAlign: "center", fontSize: "0.9375rem", lineHeight: 1.5 }}>
         {showAnswers
@@ -258,7 +259,6 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
         </div>
         <ol>{visibleWorksheet.problems.map((problem, index) => <li key={`${visibleWorksheet.seed}-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
       </section>
-      {visibleWorksheet.generatedHere && <p className="feedback-invite no-print" data-shipsite-review-prompt="result">{s["tool.feedbackInvite"]} <a href="/contact/">{s["tool.feedbackLink"]}</a></p>}
     </div> : null}
   </div>;
 }
