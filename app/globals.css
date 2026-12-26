@@ -580,14 +580,15 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 #worksheet .ss-hero h1 { margin:0 auto; max-width:100%; color:#162849; font-size:clamp(34px,4vw,50px); font-weight:750; letter-spacing:-.035em; line-height:1.13; text-align:center; text-wrap:balance; }
 #worksheet .ss-hero-tool { margin:0; }
 #worksheet-tool { text-align:left; max-width:940px; margin-inline:auto; border:0; padding:0; background:transparent; gap:0; container-type:normal; }
-#worksheet-tool .sheet-intro { font-size:clamp(16px,1.5vw,20px); color:#50617b; margin:16px auto 34px; line-height:1.5; text-wrap:balance; }
+#worksheet-tool .sheet-intro { font-size:clamp(16px,1.5vw,20px); color:#50617b; margin:8px auto 18px; line-height:1.5; text-wrap:balance; }
 #worksheet-tool .ss-controls {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start;
-  gap:28px 18px; padding:32px 36px 30px; background:#fff; border:1px solid #dce4ef; border-radius:22px;
+  gap:14px 18px; padding:16px 32px 14px; background:#fff; border:1px solid #dce4ef; border-radius:22px;
   box-shadow:0 12px 32px #2346770c,0 2px 5px #1d2a4407;
 }
 #worksheet-tool .control-grid { grid-column:1/-1; grid-template-columns:1fr 1.35fr 1fr; gap:18px; }
-#worksheet-tool :is(.bus-field,.more-grid label) { padding:0; margin:0; gap:9px; min-width:0; }
+#worksheet-tool :is(.bus-field,.more-grid label) { padding:0; margin:0; gap:6px; min-width:0; }
+#worksheet-tool select { min-height:50px; }
 #worksheet-tool .field-label { color:#233752; font-size:15px; font-weight:650; }
 #worksheet-tool .ss-select-wrap { position:relative; display:block; width:100%; }
 #worksheet-tool .ss-select-wrap::after, #worksheet-tool .ss-tool-more summary::after { content:""; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
@@ -609,18 +610,20 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 #worksheet-tool .bench-status:empty { display:none; }
 #worksheet-tool .worksheet-sample { margin:42px auto 0; max-width:100%; width:768px; }
 #worksheet-tool .sample-label { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; color:#4e607a; margin-bottom:13px; }
-#worksheet-tool .sheet-preview, #worksheet-tool .answer-key-strip { color:#172945; padding:30px 38px; background:white; border:1px solid #d9e1ed; border-radius:5px; box-shadow:0 12px 26px #19356609; }
-#worksheet-tool .sheet-head { align-items:center; gap:12px; padding-bottom:17px; }
+#worksheet-tool .sheet-preview, #worksheet-tool .answer-key-strip { color:#172945; padding:10px 24px 14px; background:white; border:1px solid #d9e1ed; border-radius:5px; box-shadow:0 12px 26px #19356609; }
+#worksheet-tool .sheet-head { align-items:center; gap:12px; padding-bottom:8px; }
 #worksheet-tool .sheet-head h2 { font-size:22px; letter-spacing:-.02em; }
 #worksheet-tool .student-fields { flex-wrap:wrap; font-size:14px; row-gap:8px; }
 #worksheet-tool .student-fields span { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
-#worksheet-tool .problem-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px 18px; margin-top:24px; }
+#worksheet-tool .problem-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px 18px; margin-top:8px; }
 #worksheet-tool .problem-grid li { counter-increment:problem; display:flex; align-items:baseline; min-width:0; gap:9px; line-height:1.4; }
 #worksheet-tool .problem-grid li::before { content:counter(problem) "."; font-size:14px; color:#546682; }
-#worksheet-tool .problem-expression { font:21px/1.4 Georgia,serif; font-variant-numeric:tabular-nums; }
+#worksheet-tool .problem-expression { font:18px/1.3 Georgia,serif; font-variant-numeric:tabular-nums; }
 #worksheet-tool .answer-blank { flex:0 1 56px; min-width:28px; border-bottom:1px solid #65738a; margin:0; }
-#worksheet-tool .worksheet-result { padding:0; margin-top:26px; gap:18px; scroll-margin-top:92px; min-width:0; }
-#worksheet-tool .result-actions { justify-content:center; gap:10px; }
+#worksheet-tool .worksheet-result { padding:0; margin-top:10px; gap:8px; scroll-margin-top:92px; min-width:0; }
+#worksheet-tool .result-actions { justify-content:center; gap:10px; align-items:center; flex-wrap:nowrap; }
+#worksheet-tool .result-actions button { padding-inline:12px; font-size:15px; }
+#worksheet-tool .sheet-head .feedback-invite { margin:0 0 0 auto; font-size:14px; color:#516175; }
 #worksheet-tool :is(.result-actions,.sample-verify) button { display:inline-flex; align-items:center; justify-content:center; text-align:center; background:white; border:1px solid #9fb5d5; padding:10px 18px; font:inherit; font-size:16px; font-weight:600; text-decoration:none; color:#214889; border-radius:10px; cursor:pointer; min-height:48px; }
 #worksheet-tool :is(.result-actions,.sample-verify) button:hover { border-color:#224fa5; background:#e8effc; }
 #worksheet-tool .result-actions [data-tool-action=print] { background:#224fa5; border-color:#224fa5; color:white; }
@@ -630,7 +633,7 @@ body:has(#worksheet-tool) { background:#f3f6fc; color:#162849; }
 #worksheet-tool .key-heading h3 { margin:0; }
 #worksheet-tool .sample-verify { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:12px; }
 #worksheet-tool .sample-verify p { margin:0; font-size:14px; color:#516175; }
-#worksheet-tool .feedback-invite { margin:14px 0 0; font-size:14px; color:#516175; }
+
 .home-updated { margin:0 0 24px; font-size:14px; color:#516175; }
 #worksheet-tool .key-heading button { min-height:44px; padding:0; color:#214889; text-decoration:underline; text-underline-offset:4px; background:none; border:0; font:inherit; font-size:15px; font-weight:600; cursor:pointer; }
 #worksheet-tool .answer-key-strip[hidden] { display:none; }
@@ -820,4 +823,17 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
   #worksheet-tool .answer-blank { flex-basis:52pt; }
   #worksheet-tool .answer-key-strip { break-before:page; }
   #worksheet-tool .answer-key-strip ol { columns:3; }
+}
+
+/* Post-launch (1440x900): the whole worksheet loop — inputs, generate,
+   result, its adjust controls, download/share and the feedback line — shares
+   one screen. The tool's own lead, the gaps between results and the sheet
+   frame's padding come down to a tighter rhythm; copy is untouched. */
+@media (min-width: 901px) {
+  #worksheet-tool .sheet-intro { margin:16px auto 16px; }
+  #worksheet-tool .worksheet-result { margin-top:22px; gap:12px; }
+  #worksheet-tool .result-actions { gap:8px; }
+  #worksheet-tool .sheet-preview { padding:20px 30px; }
+  #worksheet-tool .problem-grid { margin-top:18px; gap:20px 18px; }
+  #worksheet-tool .feedback-invite { margin:10px 0 0; line-height:1.45; }
 }
