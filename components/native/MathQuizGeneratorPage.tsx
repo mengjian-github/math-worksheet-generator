@@ -7,7 +7,12 @@ import { Faq } from "@/components/Layout";
 import { uiStringsFor } from "@/lib/ui-strings";
 import WorksheetTool from "./WorksheetTool";
 
-type SectionT = { id: string; title: string; body: string };
+type SectionT = { id: string; title: string; body: string; visual?: Visual };
+type Visual =
+  | { type: "flow"; caption?: string; steps: { label: string; note?: string }[] }
+  | { type: "table"; caption?: string; head?: string[]; rows: string[][] }
+  | { type: "pair"; caption?: string; left: { heading: string; rows: string[] }; right: { heading: string; rows: string[] } }
+  | { type: "pages"; caption?: string; quiz: { heading: string; lines: string[] }; key: { heading: string; lines: string[] } };
 type Content = {
   h1: string;
   heroText?: string;
@@ -53,6 +58,74 @@ function BodyBlocks({ body }: { body: string }) {
   );
 }
 
+function Visual({ visual }: { visual: Visual }) {
+  if (visual.type === "flow") {
+    return (
+      <figure className="quiz-visual" aria-label={visual.caption}>
+        {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        <ol className="quiz-flow">
+          {visual.steps.map((step, i) => (
+            <li key={i}>
+              <span className="quiz-flow-step">
+                <span className="quiz-flow-num">{i + 1}</span>
+                <strong>{step.label}</strong>
+                {step.note ? <span className="quiz-flow-note">{step.note}</span> : null}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    );
+  }
+  if (visual.type === "table") {
+    return (
+      <figure className="quiz-visual" aria-label={visual.caption}>
+        <div className="ss-scroll">
+          <table className="quiz-table">
+            {visual.head?.length ? <thead><tr>{visual.head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead> : null}
+            <tbody>
+              {visual.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (j === 0 ? <th key={j} scope="row">{cell}</th> : <td key={j}>{cell}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+      </figure>
+    );
+  }
+  if (visual.type === "pair") {
+    return (
+      <figure className="quiz-visual" aria-label={visual.caption}>
+        {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+        <div className="quiz-pair">
+          {[visual.left, visual.right].map((side, i) => (
+            <div key={i} className="quiz-paper">
+              <strong className="quiz-paper-head">{side.heading}</strong>
+              <ul>{side.rows.map((row, j) => <li key={j}>{row}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </figure>
+    );
+  }
+  return (
+    <figure className="quiz-visual" aria-label={visual.caption}>
+      {visual.caption ? <figcaption>{visual.caption}</figcaption> : null}
+      <div className="quiz-pages">
+        {[visual.quiz, visual.key].map((page, i) => (
+          <div key={i} className="quiz-paper">
+            <strong className="quiz-paper-head">{page.heading}</strong>
+            <ul>{page.lines.map((line, j) => <li key={j}>{line}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 export default function MathQuizGeneratorPage({ route, content, config }: { route: any; content: Content; config: any }) {
   const strings = uiStringsFor(route.lang || config.defaultLang || config.language || "en");
   return (
@@ -77,6 +150,7 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
           {content.sections.map(section => (
             <section key={section.id} id={section.id} className="legal-section">
               <h2>{section.title}</h2>
+              {section.visual ? <Visual visual={section.visual} /> : null}
               <BodyBlocks body={section.body} />
             </section>
           ))}
