@@ -16,28 +16,84 @@
       "body": "The quiz you make here comes from the same generator that powers the home page — nothing new to learn and nothing added. You set the grade level, choose which operations to include, and pick a short question count instead of a full page's worth. Ten questions is a good quiz: enough to see who has the skill, short enough to finish as a warm-up or exit ticket.\n\nThe controls are the ones you already know. The preview shows the quiz as it will print. Shuffle swaps the whole set for a new one, so the quiz you hand the next class is never the paper the last class saw. Print gives you the physical copy, and Save as PDF keeps a clean file for your records or your sub folder. If you already made a full practice page on the [worksheet generator](/), this is the same workflow with a shorter count."
     },
     {
+      "id": "quiz-maker-visual",
+      "visual": {
+        "type": "flow",
+        "caption": "The quiz workflow — the same four controls every time",
+        "steps": [
+          { "label": "Set the grade", "note": "Kindergarten → Grade 6" },
+          { "label": "Pick operations", "note": "+, −, ×, ÷ or a mix" },
+          { "label": "Choose the count", "note": "10 is a good quiz" },
+          { "label": "Generate & shuffle", "note": "a fresh set every press" },
+          { "label": "Print or Save as PDF", "note": "quiz on page 1, key on its own page" }
+        ]
+      }
+    },
+    {
       "id": "same-rules",
       "title": "A quiz is just a short set — with the same correctness rules",
+      "visual": {
+        "type": "pair",
+        "caption": "Question n on the quiz is answer n on the key — a straight line, not a hunt",
+        "left": { "heading": "Quiz", "rows": ["Q1  7 + 8 = ?", "Q2  9 × 6 = ?", "Q3  42 ÷ 7 = ?", "…"] },
+        "right": { "heading": "Answer key", "rows": ["A1  15", "A2  54", "A3  6", "…"] }
+      },
       "body": "Nothing about a quiz changes how the problems are made. Every set, ten questions or thirty, passes the same checks the generator runs on every page:\n\n- **No duplicate problems.** Shuffle until the day of the test and no two questions on one quiz will ever match.\n- **Exact division.** Every division problem divides evenly, so students never have to wonder about remainders in a quiz meant to check a basic skill.\n- **No zero divisors.** No problem asks a child to divide by zero, because no child should be asked that.\n- **No negative subtraction answers.** Subtraction never dips below zero unless you have deliberately chosen a level that allows it, so a young student is never blindsided mid-quiz.\n- **An answer key that matches one to one.** Question 1 on the quiz is answer 1 on the key, all the way down. Grading is a straight line, not a hunt.\n\nThese are not marketing claims you have to take on faith. The worked example below the generator shows a real generated set, and you can verify the numbering correspondence yourself against the printed key. Because the generation runs in your browser with a deterministic algorithm, the checks pass the same way every time you press the button — offline included."
     },
     {
       "id": "printable-not-online",
       "title": "These are paper quizzes, on purpose",
+      "visual": {
+        "type": "table",
+        "caption": "What a paper quiz from this generator does and does not do",
+        "head": ["", "This generator's paper quiz", "A typical online quiz tool"],
+        "rows": [
+          ["What the student sees", "A printed page", "A screen and a login"],
+          ["Timer", "None — you set the pace", "Counts down"],
+          ["Grading", "You mark it, your way", "Automatic score"],
+          ["Student data", "None collected", "Accounts and results stored"],
+          ["When the Wi-Fi drops", "Still works, offline", "Lesson stops"]
+        ]
+      },
       "body": "To be plain about what this is: the generator produces printable quizzes to hand out in class. There is no screen for the student to look at, no online answering, no timer counting down, no automatic grading, no scores, no student accounts and nothing to log into.\n\nThat is the point. A paper quiz works when the Wi-Fi does not, fits into the routines you already run, and lets you decide how to score it — a tick per correct answer, a rubric, or just a glance over shoulders to see who is stuck. Once the page is loaded, everything happens on your computer: generating, shuffling, and printing all work without a connection. What you hand out is yours; no student data is collected because no student ever touches the site."
     },
     {
       "id": "answer-key-workflow",
       "title": "The answer key workflow",
+      "visual": {
+        "type": "pages",
+        "caption": "What comes out of the printer",
+        "quiz": { "heading": "Page 1 — the quiz", "lines": ["one copy per student", "numbered 1–10, nothing else on the page"] },
+        "key": { "heading": "Its own page — the key", "lines": ["stays with you", "same numbers, answers only"] }
+      },
       "body": "Every quiz you generate carries its own matching key, and the existing controls handle it:\n\n1. **Generate your set** and read through the preview to check the level feels right.\n2. **Show answer key** reveals the numbered key right on the page. Answer 1 sits under question 1, answer 2 under question 2, down the whole list — so you can spot-check a student's paper in seconds while they are still working.\n3. **Print** produces the pages: the quiz on page 1, one per student, and the key as its own page that stays with you. The quiz and the key never share a page, so there is nothing to fold or crop before the handout goes out.\n4. **Save as PDF** keeps the key on file for the teacher — drop it in your planning folder, email it to a co-teacher, or hand it to a substitute with the quiz already matched.\n\nThe key regenerates with the quiz. Press Shuffle and the new set arrives with its own fresh key under the same numbers, so the version you print and the version you file are always a pair."
     },
     {
       "id": "choosing-quiz-length",
       "title": "Choosing the length and the operations",
+      "visual": {
+        "type": "table",
+        "caption": "Question count by job",
+        "head": ["Count", "Good for"],
+        "rows": [
+          ["About 5", "An exit ticket at the door"],
+          ["10 (the default)", "The standard skill check"],
+          ["More than 10", "Assessment practice and stamina"],
+          ["One operation", "The skill you just taught"],
+          ["Mixed operations", "Can they tell which operation a problem calls for?"]
+        ]
+      },
       "body": "A quiz should answer one question for you: who has this skill and who does not. The generator leaves the count to you because the right number depends on the job. A few rules of thumb:\n\n- **Ten questions for a standard check.** Long enough that a lucky guess on one problem does not decide the result, short enough to finish inside a lesson's opening minutes. This is the documented sample length and a sensible default.\n- **Shorter for an exit ticket.** A handful of questions at the door tells you who to pull aside tomorrow without eating into the period.\n- **Longer for assessment practice.** If you are rehearsing for a longer test, raise the count so stamina is part of the exercise.\n- **One operation per quiz, most days.** A quiz on the skill you just taught — say, two-digit multiplication — gives cleaner information than a mixed paper. Mix operations when you want the deeper question: can students tell which operation a problem calls for?\n- **Match the grade setting to the students in front of you**, not the calendar. Bump the grade up for a challenge set, down for a review or a support group; the generator rebuilds the numbers to fit.\n\nMath facts live and die by repetition, and a short quiz is the cheapest way to find out which facts still need it. If a student stumbles on three of the ten, that is your small-group list for the week."
     },
     {
       "id": "fast-checking",
       "title": "Checking answers fast",
+      "visual": {
+        "type": "pair",
+        "caption": "Read across: same number, same problem, answer there or not",
+        "left": { "heading": "Student's paper", "rows": ["1.  7 + 8 = 15 ✓", "2.  9 × 6 = 55 ✗", "3.  42 ÷ 7 = 6 ✓"] },
+        "right": { "heading": "Key", "rows": ["A1  15", "A2  54", "A3  6"] }
+      },
       "body": "The numbered key is designed for speed. Hold a student's quiz next to the key and read across: same number, same problem, answer there or not. For a ten-question quiz that is a few seconds per paper, and with the key revealed on screen you can grade at your desk without printing the key page at all.\n\nTwo habits make it faster still. First, generate the quiz before class and glance at the key once — you will carry most of the answers in your head by the time the papers land. Second, if two versions of a quiz are circulating (a classic anti-copying move), generate the second set with Shuffle rather than retyping anything, and keep its key beside the first. Each set is self-consistent: quiz and key always travel together."
     },
     {
