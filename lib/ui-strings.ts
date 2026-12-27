@@ -42,7 +42,7 @@ export const UI_STRINGS = {
     "tool.gradeKindergarten": "Kindergarten",
     "tool.gradeNumber": "Grade {n}",
     "tool.paperA4": "A4",
-    "tool.paperLetter": "US Letter",
+    "tool.paperLetter": "Letter",
     "tool.difficultyEasy": "Easy",
     "tool.difficultyMedium": "Medium",
     "tool.difficultyHard": "Hard",
