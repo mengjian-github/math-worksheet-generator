@@ -27,7 +27,7 @@ function validConfig(config: WorksheetConfig): WorksheetConfig {
   return { ...config, count: Math.max(6, Math.min(60, Number.isFinite(config.count) ? Math.round(config.count) : DEFAULTS.count)) };
 }
 
-export default function WorksheetTool({ strings: s, initialConfig, lockOperation }: { strings: UiStrings; initialConfig?: Partial<WorksheetConfig>; lockOperation?: boolean }) {
+export default function WorksheetTool({ strings: s, initialConfig }: { strings: UiStrings; initialConfig?: Partial<WorksheetConfig> }) {
   const initial = initialConfig ? validConfig({ ...DEFAULTS, ...initialConfig }) : DEFAULTS;
   const [config, setConfig] = useState<WorksheetConfig>(initial);
   const [state, setState] = useState<State>("idle");
@@ -165,14 +165,14 @@ export default function WorksheetTool({ strings: s, initialConfig, lockOperation
             </select>
           </span>
         </label>
-        {!lockOperation ? <label className="bus-field">
+        <label className="bus-field">
           <span className="field-label">{s["tool.operation"]}</span>
           <span className="ss-select-wrap">
             <select aria-label={s["tool.operation"]} data-tool-input="operations" value={config.operation} onChange={(event) => update("operation", event.target.value as Operation)}>
               {operations.map((operation) => <option key={operation} value={operation}>{operationLabel(operation, s)}</option>)}
             </select>
           </span>
-        </label> : null}
+        </label>
         <label className="bus-field">
           <span className="field-label">{s["tool.count"]}</span>
           <span className="ss-select-wrap">

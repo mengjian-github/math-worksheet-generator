@@ -174,7 +174,7 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
             ) : null}
           </header>
           <section className="legal-section" aria-label={content.h1}>
-            <WorksheetTool strings={strings} initialConfig={{ grade: "3", operation: "multiplication", count: 12 }} lockOperation />
+            <WorksheetTool strings={strings} initialConfig={{ grade: "3", operation: "multiplication", count: 12 }} />
           </section>
           {content.sections.map(section => (
             <section key={section.id} id={section.id} className="legal-section">
