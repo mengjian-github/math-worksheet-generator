@@ -212,6 +212,17 @@
       "lastModified": "2026-12-16"
     },
     {
+      "path": "/free-math-worksheet-generator/",
+      "contentKey": "free-math-worksheet-generator",
+      "role": "tool_variant",
+      "title": "Free Math Worksheet Generator – Printable Practice with Answer Keys",
+      "description": "Generate free printable math practice worksheets with a separate answer key. Pick a grade and operations, print on A4 or US Letter — no sign-up needed.",
+      "index": true,
+      "navLabel": "Free Worksheets",
+      "lastModified": "2026-12-27",
+      "canonical": "/free-math-worksheet-generator/"
+    },
+    {
       "path": "/math-quiz-generator/",
       "contentKey": "math-quiz-generator",
       "role": "tool_variant",
@@ -246,6 +257,10 @@
     {
       "label": "Multiplication",
       "href": "/multiplication-worksheet-generator/"
+    },
+    {
+      "label": "Free Worksheets",
+      "href": "/free-math-worksheet-generator/"
     },
     {
       "label": "Pricing",

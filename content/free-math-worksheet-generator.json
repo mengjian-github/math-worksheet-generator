@@ -1,0 +1,79 @@
+{
+  "title": "Free Math Worksheet Generator – Printable Practice with Answer Keys",
+  "description": "Generate free printable math practice worksheets with a separate answer key. Pick a grade and operations, print on A4 or US Letter — no sign-up needed.",
+  "h1": "Free Math Worksheet Generator",
+  "heroText": "Free printable math practice pages with a separate answer key — no sign-up, no watermark, and nothing to pay. Everything runs in your browser, so once the page has loaded it works offline, and printouts come out clean on A4 and US Letter.",
+  "ctas": [
+    {
+      "label": "See the full worksheet generator",
+      "href": "/"
+    }
+  ],
+  "closing": {
+    "title": "Print your first set",
+    "body": "Set a grade, choose the operations, pick a question count, and press Generate. Print the worksheet for your students and keep the answer key for yourself.",
+    "cta": "Generate worksheet"
+  },
+  "sections": [
+    {
+      "id": "what-you-get",
+      "title": "What you get from every set",
+      "visual": {
+        "type": "flow",
+        "caption": "From settings to printed pages in four steps",
+        "steps": [
+          { "label": "Set the grade", "note": "Kindergarten → Grade 5" },
+          { "label": "Pick operations", "note": "+, −, ×, ÷ or a mix" },
+          { "label": "Choose Easy, Medium or Hard", "note": "the difficulty fits the grade" },
+          { "label": "Choose the count", "note": "10 to 40 questions" },
+          { "label": "Print", "note": "worksheet on one page, key on its own" }
+        ]
+      },
+      "body": "Each generated set gives you 10 to 40 numbered practice questions with a matching answer key, built for the grade and difficulty you chose — **Easy, Medium or Hard**, from **Kindergarten through Grade 5**. The numbers themselves are clean:\n\n- **No duplicate problems.** Every question on one page is different.\n- **Exact division.** Every division problem divides evenly, with no remainders to explain.\n- **No zero divisors.** Nothing ever asks a child to divide by zero.\n- **No negative results.** Subtraction never dips below zero at these levels.\n\nThe answer key is numbered to match: question 1 on the worksheet is answer 1 on the key, all the way down, so marking is a straight line instead of a hunt."
+    },
+    {
+      "id": "printing-the-key",
+      "title": "Printing questions and answer key separately",
+      "visual": {
+        "type": "pages",
+        "caption": "What comes out of the printer",
+        "quiz": { "heading": "The worksheet", "lines": ["one copy per student", "numbered questions only"] },
+        "key": { "heading": "Its own page — the key", "lines": ["stays with you", "same numbers, answers only"] }
+      },
+      "body": "The worksheet and its key never share a page. Print puts the questions on page 1, one copy per student, and the answer key on a separate page that stays with you — nothing to fold or crop before the handout goes out.\n\n1. **Generate your set** and check the preview to see the level feels right.\n2. **Show answer key** if you want to spot-check answers on screen while students work.\n3. **Print or Save as PDF** — the questions and the key come out as separate pages, in both A4 and US Letter, with nothing cut off at the edges.\n\nIf a printout looks cramped, check that your browser's print dialog is set to the paper size you actually loaded. Once the page has loaded, generating and printing all run locally, so a dropped connection does not stop anything."
+    },
+    {
+      "id": "who-it-is-for",
+      "title": "Who this is for",
+      "visual": {
+        "type": "table",
+        "caption": "How each kind of visitor uses a set",
+        "head": ["You are", "A set works well for"],
+        "rows": [
+          ["A teacher", "Morning work, homework sheets and revision sets matched to the grade you teach"],
+          ["A homeschool parent", "Daily practice at your child's own pace, with the key for checking together"],
+          ["A tutor", "A fresh page for every session, so a student never repeats last week's sheet"]
+        ]
+      },
+      "body": "Anyone who needs a page of math practice on short notice. There is no account to create, nothing to install and no watermark on the printout: set the grade, generate, and print. If a set feels too easy or too hard, change the difficulty or the grade setting and generate again — the questions rebuild to fit in seconds, offline included."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is it really free?",
+      "answer": "Yes. Generating and printing worksheets here is free, with no watermark and no limit to how many sets you make. The paid Teacher plan exists only for whole-class batch versions — several variants of a set at once for a full class."
+    },
+    {
+      "question": "Do I need an account?",
+      "answer": "No. There is no sign-up and nothing to log into. Open the page, set your options and print."
+    },
+    {
+      "question": "Can I print on A4 and US Letter?",
+      "answer": "Yes. Print and Save as PDF work cleanly on both A4 and US Letter; just set your browser's print dialog to the paper size you loaded."
+    },
+    {
+      "question": "How is this different from the homepage generator?",
+      "answer": "It is the same generator — this page is a guide. It walks through what each set contains and how to print the questions and the answer key separately, with grade presets and print tips; the homepage is the generator itself."
+    }
+  ]
+}
