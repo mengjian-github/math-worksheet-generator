@@ -152,7 +152,7 @@ export default function WorksheetTool({ strings: s, initialConfig }: { strings: 
   const visibleWorksheet = worksheet && state === "success" ? worksheet : null;
 
   return <div className="ss-tool" id="worksheet-tool" data-capability="mwg-generator" data-operation="generate" data-state={state} data-error={state === "error" ? s["tool.errorReason"] : undefined} data-task-reason={state === "error" ? s["tool.errorReason"] : undefined}>
-    <p className="sheet-intro">Print the questions alone or include an answer key on a separate page.</p>
+    <p className="sheet-intro">Print the questions alone or with a separate answer key.</p>
     <div className="ss-controls">
       <div className="control-grid">
         <label className="bus-field">

@@ -1006,7 +1006,7 @@
             },
             {
               "value": "us-letter",
-              "label": "US Letter"
+              "label": "Letter"
             }
           ]
         }
@@ -1068,7 +1068,7 @@
             },
             {
               "kind": "contains",
-              "value": "US Letter"
+              "value": "Letter"
             },
             {
               "kind": "not-contains",
