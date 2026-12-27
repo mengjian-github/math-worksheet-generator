@@ -27,8 +27,9 @@ function validConfig(config: WorksheetConfig): WorksheetConfig {
   return { ...config, count: Math.max(6, Math.min(60, Number.isFinite(config.count) ? Math.round(config.count) : DEFAULTS.count)) };
 }
 
-export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
-  const [config, setConfig] = useState<WorksheetConfig>(DEFAULTS);
+export default function WorksheetTool({ strings: s, initialConfig }: { strings: UiStrings; initialConfig?: Partial<WorksheetConfig> }) {
+  const initial = initialConfig ? validConfig({ ...DEFAULTS, ...initialConfig }) : DEFAULTS;
+  const [config, setConfig] = useState<WorksheetConfig>(initial);
   const [state, setState] = useState<State>("idle");
   const [worksheet, setWorksheet] = useState<Worksheet | null>(null);
   const [showAnswers, setShowAnswers] = useState(false);
@@ -83,7 +84,7 @@ export default function WorksheetTool({ strings: s }: { strings: UiStrings }) {
     } catch { /* A malformed shared link leaves the normal generator usable. */ }
   }, []);
 
-  const lastConfig = useRef<string>(JSON.stringify(DEFAULTS));
+  const lastConfig = useRef<string>(JSON.stringify(initial));
   const configRef = useRef(config);
   configRef.current = config;
   useEffect(() => {

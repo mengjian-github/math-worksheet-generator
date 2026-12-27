@@ -156,7 +156,7 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
           ))}
           {content.faq?.length ? <Faq items={content.faq} /> : null}
           <p className="legal-updated">
-            Related pages: the <a href="/">full worksheet generator</a> and <a href="/pricing/">pricing and plans</a>.
+            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/multiplication-worksheet-generator/">multiplication worksheet generator</a> and <a href="/pricing/">pricing and plans</a>.
           </p>
         </div>
       </main>

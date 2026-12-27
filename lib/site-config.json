@@ -221,6 +221,17 @@
       "navLabel": "Quiz Generator",
       "lastModified": "2026-12-26",
       "canonical": "/math-quiz-generator/"
+    },
+    {
+      "path": "/multiplication-worksheet-generator/",
+      "contentKey": "multiplication-worksheet-generator",
+      "role": "tool_variant",
+      "title": "Multiplication Worksheet Generator – Free Printable Sheets",
+      "description": "Free multiplication worksheet generator for printable math facts practice. Pick grade and question count, print it with matching answer key on A4 or US Letter.",
+      "index": true,
+      "navLabel": "Multiplication",
+      "lastModified": "2026-12-27",
+      "canonical": "/multiplication-worksheet-generator/"
     }
   ],
   "nav": [
@@ -231,6 +242,10 @@
     {
       "label": "Quiz Generator",
       "href": "/math-quiz-generator/"
+    },
+    {
+      "label": "Multiplication",
+      "href": "/multiplication-worksheet-generator/"
     },
     {
       "label": "Pricing",
@@ -1268,6 +1283,10 @@
         {
           "label": "Quiz generator",
           "href": "/math-quiz-generator/"
+        },
+        {
+          "label": "Multiplication generator",
+          "href": "/multiplication-worksheet-generator/"
         },
         {
           "label": "Pricing",

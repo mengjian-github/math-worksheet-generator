@@ -1,0 +1,59 @@
+{
+  "title": "Multiplication Worksheet Generator – Free Printable Sheets",
+  "description": "Free multiplication worksheet generator for printable math facts practice. Pick grade and question count, print it with matching answer key on A4 or US Letter.",
+  "h1": "Multiplication Worksheet Generator",
+  "heroText": "Multiplication only, ready on the first screen. The worksheet generator above is preset to multiplication, grade 3 and 12 questions: choose a grade level, question count and difficulty number range, then generate a fresh printable worksheet. Print or save the student's sheet and its separate, matching answer key.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "worksheet-generator",
+      "title": "Your multiplication worksheet tool",
+      "body": "The generator at the top of this page is the site's worksheet generator with multiplication already selected, not a link to a different page. Its opening preset is grade 3 with 12 questions. Change any control you want, or leave the preset untouched and generate a fresh sheet. The preview shows the exact set you are about to print.\n\nOnly multiplication facts appear. There is no need to switch off addition, subtraction or division and no mixed-operation surprise on the page. If you need several operations together, use the full [worksheet generator](/), where the operation controls are open to mixed practice."
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example you can edit and check",
+      "body": "Use this small static sample as a hand-check before printing your own set. It is fixed text, so changing the generator above does not alter it. Your live worksheet remains the output to edit: change grade, question count or difficulty, generate, and read the new preview.\n\nIn this sample, question 7 is **11 × 12 =**, and key entry **7 is 132**. Multiply 12 by 10 to get 120, add one more 12, and you get 132. The question and key positions also line up: find 7 on the student page, then find 7 on the key. That checks both the arithmetic and the numbering correspondence.\n\nYou can make your own mini-test in the live tool by keeping grade 3, setting the count low enough to inspect comfortably, and previewing the result. Read several multiplication facts, recompute them by hand, then reveal the key and compare the same numbers. A different number range may produce larger or smaller factors; judge the difficulty by the preview rather than assuming the grade label describes every problem.\n\n**Limitations.** This is a paper practice generator, not an online answer sheet. It does not time students, accept typed answers, score a completed page, track progress or explain a wrong answer. The static sample is an example, not the preview you will print. Difficulty controls number range, not a curriculum sequence, so a teacher should still glance through a generated set for suitability.\n\n**Troubleshooting.** If a sheet feels too easy or too hard, adjust the difficulty number range and generate again rather than editing individual facts on paper. If there are too many or too few problems for your lesson, change the question count. If answers are visible when you are checking the screen preview, that is the preview control at work; the printed student page and printed key remain separate. If the paper copy is missing margins, choose the same paper size in the print dialog as the one selected for the PDF and avoid print-dialog scaling modes that alter the page."
+    },
+    {
+      "id": "sample-output",
+      "title": "Sample checked output",
+      "body": "Here is a compact view of the kind of numbered correspondence to expect. It illustrates three positions rather than reproducing the whole twelve-question default:\n\n| Position | Student question | Answer-key entry | Hand check |\n|---|---|---|---|\n| 1 | 3 × 4 = | 1: 12 | 3 groups of 4 |\n| 7 | 11 × 12 = | 7: 132 | 120 + 12 |\n| 12 | 6 × 8 = | 12: 48 | 6 groups of 8 |\n\nOnly question 7 and answer 7 belong to the named home-page sample pair; the other rows show how ordinary facts can be checked in the same layout. When inspecting a real generated sheet, always read the two pages from the same preview session. Generating again replaces the current set and its key together."
+    },
+    {
+      "id": "presets",
+      "title": "How the presets shape a multiplication sheet",
+      "body": "The tool offers three preset decisions, and each changes a different part of the worksheet.\n\n**Grade level** sets the generator's starting level. The available grade choices run from Kindergarten through Grade 6. On this multiplication-only page, that choice filters the kind of multiplication set generated rather than adding other operations. For this page's opening preset, grade 3 produces the twelve-question sample setup described above. Treat the grade choice as a practical starting point and verify the preview against the student in front of you; this description does not claim a specific curriculum standard, teaching sequence or state alignment for each grade.\n\n**Question count** changes how many numbered problems appear. Raising it makes a longer practice sheet; lowering it makes a shorter set for a warm-up, intervention group or quick check. Because numbering and key numbering come from the same generated list, changing the count does not create an unmatched extra key. The preview is the reliable way to judge whether a chosen count leaves the page feeling comfortably spaced.\n\n**Difficulty, shown as number range** changes the size of the numbers used to build multiplication problems. A narrower, lower range is suited to focused times-table and basic math facts practice. A wider or higher range can produce larger factors and products for students who already handle the basics. Number range is therefore the direct control to use when you want more or less computational challenge without switching away from multiplication.\n\nThese controls work together. Grade level establishes the preset context, count establishes the workload on the page, and number range adjusts the factors. For example, keep grade and number range steady while changing count to compare two practice lengths, or keep count steady while changing number range to compare difficulty. That makes it easier to see which change caused the difference in the preview."
+    },
+    {
+      "id": "correctness",
+      "title": "The correctness rules behind every set",
+      "body": "Every multiplication set follows explicit generator rules. No two problems on the same worksheet duplicate each other, so students do not unknowingly spend part of a short practice page repeating an identical item. Each answer is calculated by the generator from its multiplication expression, rather than typed into a static worksheet. The answer key uses the same position numbers as the questions: question 1 corresponds to key entry 1, question 2 to key entry 2, and so on through the final item. Those three rules also travel together when you generate a replacement set.\n\nYou can verify the result instead of merely trusting the rules. Pick one position from the student preview, such as 7, multiply its two factors by hand, and compare your result with entry 7 under the revealed key. Then move to another position and repeat, making sure you are matching by number rather than by the order in which your eyes happen to scan. A hand check tests the arithmetic; matching numbers test the correspondence.\n\nFor multiplication, exactness means the product is an integer produced by whole-number factors. This page does not need the division rules of an all-operations worksheet, and it does not rely on remainders or decimal rounding to present a neat answer. If your own spot-check appears wrong, check that you have not changed the generator after noting the question: a fresh generation supplies a new question list and a new key at the same time."
+    },
+    {
+      "id": "shuffle-and-key",
+      "title": "Shuffle for a new batch; keep the key on its own page",
+      "body": "Shuffle creates a genuinely new batch from the current settings. It is useful when one class has finished a sheet and another group needs a different paper, or when a student needs more practice without seeing the same paper again. The duplicate rule applies within the worksheet you are looking at.\n\nThe printed pages have separate jobs. Page 1 is the student's questions. Page 2 is the answer key, so handing out the student paper does not hand out the answers. Every key number matches its question number one to one, making marking a matter of moving down corresponding positions.\n\nBefore printing, use the existing **Show answer key** control to reveal the key in the preview. This lets you inspect the questions and their matching answers without producing paper. Hide it again if you want an unobstructed view of the student layout, or leave it visible while checking; printing still keeps the student page and key page separate."
+    },
+    {
+      "id": "printing",
+      "title": "Print or save PDF on A4 or US Letter",
+      "body": "Print / Save PDF runs in your browser. Choose A4 or US Letter to match the paper in your printer, then use Print for a physical copy or Save PDF for a file stored locally. The layout is made for those paper sizes without cropping, including the separate key page.\n\nIn the browser print dialog, confirm that the selected paper matches the size you chose for the worksheet. Printer drivers and operating systems place scaling controls in different places, so the dialog is worth a quick look before a class set goes through. Saving as PDF first is also a useful way to keep a copy with its matching key for later printing."
+    },
+    {
+      "id": "free-private-local",
+      "title": "Free, unregistered and handled locally",
+      "body": "The generator is free and needs no registration. Nothing is uploaded: questions are generated in the browser and PDF files are saved on your own device. There are no student accounts to create and no answer pages sent to a server for processing.\n\nOnce the page is loaded, everything happens on your computer: generating, shuffling, and printing all work without a connection."
+    },
+    {
+      "id": "when-to-use-other-pages",
+      "title": "Multiplication-only, mixed practice, or a quiz",
+      "body": "Stay here when the job is a printable page made only of multiplication problems. The preset saves you from clearing other operations and the opening twelve-question grade 3 setup gives you a defined starting point.\n\nUse the home [worksheet generator](/) when students need mixed operations in one practice set. Use it also when the task calls for addition, subtraction or division rather than multiplication facts alone.\n\nChoose the [math quiz generator](/math-quiz-generator/) when you want the shorter quiz framing and a check of who has a skill. It still produces paper for teacher-led marking, not a student screen or automatic scoring. For everyday drill, keep this page open and generate as many fresh multiplication sheets as you need."
+    },
+    {
+      "id": "ready-to-generate",
+      "title": "Ready for a fresh multiplication sheet",
+      "body": "Set grade level, question count and difficulty number range above, glance over the preview, and check one numbered question against its key if you want a hand-verified start.\n\n[Generate worksheet](#worksheet-generator)"
+    }
+  ]
+}
