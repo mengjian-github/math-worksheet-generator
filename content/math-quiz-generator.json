@@ -9,6 +9,11 @@
       "href": "/"
     }
   ],
+  "closing": {
+    "title": "Ready for a fresh quiz?",
+    "body": "Pick a grade, choose the operations and a short question count, then print the quiz and its numbered answer key in under a minute.",
+    "cta": "Generate quiz"
+  },
   "sections": [
     {
       "id": "quiz-maker",

@@ -8,7 +8,6 @@ type Worksheet = { generatedHere?: boolean; config: WorksheetConfig; seed: numbe
 
 type State = "idle" | "working" | "success" | "error";
 const DEFAULTS: WorksheetConfig = { grade: "3", operation: "multiplication", difficulty: "easy", count: 10, paper: "a4" };
-const sampleProblems = generateWorksheet(DEFAULTS, 178);
 const grades: Grade[] = ["K", "1", "2", "3", "4", "5"];
 const operations: Operation[] = ["mixed", "addition", "subtraction", "multiplication", "division"];
 const difficulties: Difficulty[] = ["easy", "medium", "hard"];
@@ -33,7 +32,6 @@ export default function WorksheetTool({ strings: s, initialConfig }: { strings: 
   const [state, setState] = useState<State>("idle");
   const [worksheet, setWorksheet] = useState<Worksheet | null>(null);
   const [showAnswers, setShowAnswers] = useState(false);
-  const [sampleAnswers, setSampleAnswers] = useState(false);
   const [progress, setProgress] = useState(0);
   const [notice, setNotice] = useState("");
   const runRef = useRef(0);
@@ -213,22 +211,6 @@ export default function WorksheetTool({ strings: s, initialConfig }: { strings: 
       </div>
     </div>
 
-    {state === "idle" && <section className="worksheet-sample" data-shipsite-proof="sample" aria-label="Sample worksheet">
-      <div className="sample-label"><strong>Sample worksheet</strong><span>{fill(s["tool.problemCount"], { count: sampleProblems.length })} · {s["tool.paperA4"]}</span></div>
-      <article className="sheet-preview">
-        <header className="sheet-head"><h2>{operationLabel(DEFAULTS.operation, s)} practice</h2><div className="student-fields"><span>{s["tool.studentName"]} ______________</span></div></header>
-        <ol className="problem-grid">{sampleProblems.map((problem) => <li key={problem.expression}><span className="problem-expression">{problem.expression}</span><span className="answer-blank" /></li>)}</ol>
-      </article>
-      <p className="sample-check">Check the same number on both pages: question 7 is {sampleProblems[6].expression} {sampleProblems[6].answer}, so answer 7 must be {sampleProblems[6].answer}. Teachers: after you shuffle, save or print the matching new answer key with the new question sheet.</p>
-      <div className="sample-verify">
-        <button type="button" className="ss-secondary" aria-expanded={sampleAnswers} onClick={() => setSampleAnswers((value) => !value)}>{sampleAnswers ? s["tool.sampleAnswersHide"] : s["tool.sampleAnswersShow"]}</button>
-        <p>{s["tool.sampleVerifyHint"]}</p>
-      </div>
-      <section className="answer-key-strip sample-answer-key" aria-label={s["tool.sampleAnswerKey"]} hidden={!sampleAnswers}>
-        <div className="key-heading"><h3>{s["tool.sampleAnswerKey"]}</h3></div>
-        <ol>{sampleProblems.map((problem, index) => <li key={`sample-answer-${index}`} data-answer={problem.answer} aria-label={fill(s["tool.answerNumber"], { n: index + 1 })}><span>{index + 1}.</span> <strong>{problem.answer}</strong></li>)}</ol>
-      </section>
-    </section>}
     {visibleWorksheet ? <div ref={resultRef} className={`worksheet-result${showAnswers ? " show-answers" : ""}`} data-state="success" data-tool-output="">
       <div className="result-actions no-print">
         <button className="ss-secondary" type="button" data-tool-action="answers" aria-expanded={showAnswers} onClick={() => setShowAnswers((value) => !value)}>{showAnswers ? s["tool.hideAnswers"] : s["tool.showAnswers"]}</button>
