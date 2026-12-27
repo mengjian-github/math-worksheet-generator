@@ -19,6 +19,7 @@ type Content = {
   ctas?: { label: string; href: string }[];
   sections: SectionT[];
   faq?: { question: string; answer: string }[];
+  closing?: { title: string; body: string; cta: string };
 };
 
 function inline(text: string, keyBase: string): ReactNode[] {
@@ -135,7 +136,6 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
         <div className="ss-container legal-wrap">
           <header className="legal-head ss-head">
             <h1 className="text-display">{content.h1}</h1>
-            {content.heroText ? <p className="legal-lead">{inline(content.heroText, "hero")}</p> : null}
             {content.ctas?.length ? (
               <p>
                 {content.ctas.map(cta => (
@@ -147,6 +147,7 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
           <section id="quiz-tool" className="legal-section" aria-label={content.h1}>
             <WorksheetTool strings={strings} />
           </section>
+          {content.heroText ? <p className="legal-lead">{inline(content.heroText, "hero")}</p> : null}
           {content.sections.map(section => (
             <section key={section.id} id={section.id} className="legal-section">
               <h2>{section.title}</h2>
@@ -155,6 +156,13 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
             </section>
           ))}
           {content.faq?.length ? <Faq items={content.faq} /> : null}
+          {content.closing ? (
+            <section id="closing" className="legal-section ss-closing" aria-label={content.closing.title}>
+              <h2>{content.closing.title}</h2>
+              <p>{inline(content.closing.body, "closing")}</p>
+              <p><a className="button button-primary" href="#worksheet-tool">{content.closing.cta}</a></p>
+            </section>
+          ) : null}
           <p className="legal-updated">
             Related pages: the <a href="/">full worksheet generator</a>, the <a href="/multiplication-worksheet-generator/">multiplication worksheet generator</a> and <a href="/pricing/">pricing and plans</a>.
           </p>

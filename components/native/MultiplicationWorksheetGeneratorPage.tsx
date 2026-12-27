@@ -164,7 +164,6 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
         <div className="ss-container legal-wrap">
           <header className="legal-head ss-head">
             <h1 className="text-display">{content.h1}</h1>
-            {content.heroText ? <p className="legal-lead">{inline(content.heroText, "hero")}</p> : null}
             {content.ctas?.length ? (
               <p>
                 {content.ctas.map(cta => (
@@ -176,6 +175,7 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
           <section className="legal-section" aria-label={content.h1}>
             <WorksheetTool strings={strings} initialConfig={{ grade: "3", operation: "multiplication", count: 12 }} />
           </section>
+          {content.heroText ? <p className="legal-lead">{inline(content.heroText, "hero")}</p> : null}
           {content.sections.map(section => (
             <section key={section.id} id={section.id} className="legal-section">
               <h2>{section.title}</h2>
