@@ -141,16 +141,24 @@
       "body": "The generator is on this page, ready now.",
       "items": [
         {
+          "title": "Grade level",
+          "body": "Grade 1 through grade 5, so the arithmetic matches the year group you teach."
+        },
+        {
+          "title": "Operations",
+          "body": "Addition, subtraction, multiplication and division — pick any combination for one sheet."
+        },
+        {
+          "title": "Difficulty and count",
+          "body": "Set the difficulty and the question count per sheet, from a short warm-up to a full page."
+        },
+        {
+          "title": "Print and key",
+          "body": "Prints on A4 and US Letter, and every set keeps its matching answer key separate."
+        },
+        {
           "title": "Free for the whole core",
-          "body": "Every setting above is free, with no sign-up and no watermark on what you print. If you later want a whole class pack in one click or reusable setups, the Teacher plan adds them without changing how the free tool works.",
-          "cta": [
-            {
-              "label": "Generate a worksheet",
-              "href": "/",
-              "primary": true,
-              "action": "link"
-            }
-          ]
+          "body": "The core generator is free; the Teacher plan adds classroom features."
         }
       ]
     }

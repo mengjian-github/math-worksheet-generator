@@ -139,6 +139,12 @@ main { display: block; }
 .site-shell > section { scroll-margin-top: 84px; }
 /* One section rhythm site-wide: every page's content sections get the same
    room above them that the home wrapper gives its own. */
+/* The tool reads as the page's subject on the first screen: it holds about a
+   third of the viewport directly under the one-line headline, with the lead,
+   figures and badges below it (P2/P30). frame.css centres the tool's own
+   content, so it stretches cleanly. */
+main .ss-hero-tool .ss-tool { min-block-size: clamp(19.5rem, 35svh, 26rem); }
+
 .legal-section {
   margin-top: var(--section-gap);
   /* The same room above a section's content that the kit's own sections give,
