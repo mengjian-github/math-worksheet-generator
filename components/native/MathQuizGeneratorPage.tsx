@@ -20,6 +20,7 @@ type Content = {
   sections: SectionT[];
   faq?: { question: string; answer: string }[];
   closing?: { title: string; body: string; cta: string };
+  lastUpdated?: string;
 };
 
 function inline(text: string, keyBase: string): ReactNode[] {
@@ -142,6 +143,9 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
                   <a key={cta.href} className="button button-secondary" href={cta.href}>{cta.label}</a>
                 ))}
               </p>
+            ) : null}
+            {content.lastUpdated ? (
+              <p className="legal-updated">Last updated: <time itemProp="dateModified" dateTime={content.lastUpdated}>{new Date(`${content.lastUpdated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></p>
             ) : null}
           </header>
           <section id="quiz-tool" className="legal-section" aria-label={content.h1}>

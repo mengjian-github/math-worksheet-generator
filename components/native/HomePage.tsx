@@ -26,7 +26,7 @@ export default function HomePage({ route, content, config }: any) {
             aside={section.image ? <figure className="section-figure"><img src={section.image} alt={section.imageAlt || section.title} /><figcaption>{section.imageCaption || section.title}</figcaption></figure> : undefined}
           >
             {section.body.split("\n\n").map((paragraph: string, i: number) => <CopyText key={i} text={paragraph} />)}
-            {section.steps || ["correctness", "operations", "printing-and-offline", "teachers"].includes(section.id) ? (
+            {section.steps || ["correctness", "operations", "printing-and-offline", "teachers", "get-started"].includes(section.id) ? (
               <div className="ss-scroll">
                 <table className="data-table" aria-label={section.title}>
                   <tbody>{(section.steps || section.items).map((row: any, i: number) => (
@@ -48,7 +48,7 @@ export default function HomePage({ route, content, config }: any) {
         </div>
         <Faq items={content.faq || []} />
         <p className="home-updated">
-          Need a shorter set for a quick check? The <a href="/math-quiz-generator/">math quiz generator</a> builds a ten-question quiz with its own answer key.
+          For a quick class check, the <a href="/math-quiz-generator/">math quiz generator</a> runs the same engine at quiz length.
         </p>
         {content.lastUpdated ? <p className="home-updated">Last updated: <time dateTime={content.lastUpdated}>{new Date(`${content.lastUpdated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></p> : null}
         <Closing
