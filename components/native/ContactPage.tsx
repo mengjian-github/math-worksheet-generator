@@ -32,7 +32,11 @@ export default function ContactPage({ route, content, config }: any) {
               {items.map((item: any) => (
                 <li key={item.title}>
                   <h3>{item.title}</h3>
-                  <CopyText text={item.body} />
+                  <ul className="contact-topic-points">
+                    {String(item.body).split(/(?<=\.)\s+(?=[A-Z\[])/).map((sentence: string, i: number) => (
+                      <li key={i}>{renderCopy(sentence)}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
