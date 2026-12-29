@@ -27,6 +27,15 @@ export const TRIAL_TASK_EVENT = "trial_task";
 
 const ENCODER = new TextEncoder();
 
+// The entitlements this site's server actually reserves, in the shape its own
+// plan answers have (backend/api.mjs: freePlan, paidPlan, liveRow):
+//   free  { tier: "free", status: "free" }
+//   paid  { tier: "teacher" | "teacher_pack", status: "active" | "past_due" }
+// A pack is paid. A reservation of any other shape is not classified, because
+// paid is never guessed and free is never assumed.
+const PAID_TIERS = new Set(["teacher", "teacher_pack"]);
+const PAID_STATUSES = new Set(["active", "past_due"]);
+
 async function sha256Hex(text) {
   const digest = await crypto.subtle.digest("SHA-256", ENCODER.encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -52,6 +61,8 @@ function isoOrNull(value, now) {
 // job = {
 //   jobId: string,                 the server's stable id of the logical job
 //   entitlement: { tier, status, free_allowance? } | null,   the reservation
+//                 (free_allowance: the free limit per 30 days it names; this
+//                 site's plans name none, so it stays null)
 //   usable: boolean,               server evidence of a usable delivery
 //   costMicros: number | null,     actual total incl. retries
 //   reachedAllowance: boolean,     this job used up the free allowance
@@ -70,8 +81,10 @@ export async function settleTrialTask(env, job) {
 
   const now = Date.now();
   const reservation = job.entitlement ?? null;
-  const access = reservation?.status === "active" && typeof reservation.tier === "string" && reservation.tier
-    ? (reservation.tier === "free" ? "free" : "paid")
+  const tier = typeof reservation?.tier === "string" ? reservation.tier : "";
+  const status = typeof reservation?.status === "string" ? reservation.status : "";
+  const access = tier === "free" && status === "free" ? "free"
+    : PAID_TIERS.has(tier) && PAID_STATUSES.has(status) ? "paid"
     : null;
   const outcome = job.usable === true ? "ok" : "error";
   const costMicros = wholeNumber(job.costMicros);
