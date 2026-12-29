@@ -12,8 +12,31 @@ function makeDb() {
   return db;
 }
 
+// The Worker receives a D1 database: prepare(sql).bind(...values).first() /
+// all() / run(). node:sqlite has no bind(), so the fixture wraps its own
+// statement API in D1's shape instead of handing the raw database to a route.
+function d1(db) {
+  return {
+    prepare(sql) {
+      const stmt = db.prepare(sql);
+      return {
+        bind(...values) {
+          return {
+            first: async () => stmt.get(...values) ?? null,
+            all: async () => ({ results: stmt.all(...values) }),
+            run: async () => {
+              stmt.run(...values);
+              return { meta: { changes: Number(db.prepare("SELECT changes() AS n").get().n) } };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
 const db = makeDb();
-const env = { DB: db, SHIPSITE_PROJECT_ID: "prj_f85d35b0-9d2" };
+const env = { DB: d1(db), SHIPSITE_PROJECT_ID: "prj_f85d35b0-9d2" };
 
 const token = "test-session-token-abc";
 const hash = createHash("sha256").update(token).digest("hex");

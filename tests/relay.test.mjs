@@ -2,7 +2,7 @@
 // and the direct /api/pay/webhook's separation. No network: the DB is mocked,
 // requests are passed directly to handleApi. Run with: node tests/relay.test.mjs
 import { strict as assert } from "node:assert";
-import { createHmac } from "node:crypto";
+import { createHmac, createHash } from "node:crypto";
 import { handleApi } from "../backend/api.mjs";
 
 const SECRET = "offline-only-relay-signing-fixture-0123456789";
@@ -90,8 +90,9 @@ function mockDb() {
 function makeOrder(db, over = {}) {
   const order = {
     id: "ord_test1", tier: "teacher", billing_period: "monthly", user_id: "u1",
-    buyer_token_hash: "h1", amount_cents: 299, currency: "usd", status: "pending",
+    buyer_token_hash: createHash("sha256").update("user:u1").digest("hex"), amount_cents: 299, currency: "usd", status: "pending",
     provider_session_id: "cs_live_123", provider_customer_id: null, provider_subscription_id: null,
+    charged_amount_cents: over.amount_cents ?? 299,
     ...over,
   };
   db.orders.set(order.id, order);
@@ -119,7 +120,7 @@ const completion = (over = {}) => ({
   id: "evt_1", type: "checkout.session.completed", livemode: true,
   data: { object: {
     id: "cs_live_123", customer: "cus_live_1", subscription: "sub_live_1",
-    amount_total: 299, currency: "usd",
+    amount_total: 299, currency: "usd", payment_status: "paid",
     metadata: { shipsite_project_id: PROJECT, order_id: "ord_test1" },
   } },
   ...over,
@@ -301,7 +302,8 @@ await test("unknown order refused", async () => {
 
 await test("lifetime order without subscription still grants", async () => {
   const db = mockDb();
-  makeOrder(db, { id: "ord_lt", billing_period: "lifetime", amount_cents: 1290, provider_session_id: "cs_live_lt" });
+  // A lifetime order is the template pack: tier teacher_pack, as handlePayCheckout writes it.
+  makeOrder(db, { id: "ord_lt", tier: "teacher_pack", billing_period: "lifetime", amount_cents: 1290, provider_session_id: "cs_live_lt" });
   const evt = completion();
   evt.data.object.metadata.order_id = "ord_lt";
   evt.data.object.id = "cs_live_lt";

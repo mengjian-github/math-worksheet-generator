@@ -326,13 +326,17 @@ async function handleAuthStart(env, request) {
   if (!signReady(env)) {
     return wantsJson(request) ? errorJson("google_auth_not_configured", 409) : redirect("/?sign_in=google_auth_not_configured");
   }
-  const returnTo = sanitizeReturnTo(returnToParam(url));
   // A checkout CTA sends the plan id, never a URL: an absolute return_to is
-  // rejected above and /api/ paths are never returned to. The plan is kept in
-  // this state row and its checkout URL is rebuilt after a verified sign-in.
+  // rejected above. The plan is kept in this state row and its checkout URL
+  // is rebuilt after a verified sign-in.
   // Exactly one value, and only a plan the approved pricing contract lists.
   const planValues = url.searchParams.getAll("plan");
   const planId = planValues.length === 1 && Object.hasOwn(PLANS, planValues[0]) ? planValues[0] : null;
+  // A sign-in started for a plan with no return address of its own comes back
+  // to that plan's checkout, built here from the validated id and never from
+  // a visitor's URL. Without a plan the address stays the home page.
+  const namedReturnTo = returnToParam(url);
+  const returnTo = sanitizeReturnTo(namedReturnTo ?? (planId ? `/api/pay/checkout?plan=${encodeURIComponent(planId)}` : null));
   const state = randomToken();
   const codeVerifier = randomToken();
   const challengeDigest = await crypto.subtle.digest("SHA-256", enc.encode(codeVerifier));
@@ -354,6 +358,11 @@ async function handleAuthStart(env, request) {
   auth.searchParams.set("nonce", nonce);
   auth.searchParams.set("code_challenge", codeChallenge);
   auth.searchParams.set("code_challenge_method", "S256");
+  // The resolved return address travels with the start redirect as well as in
+  // the state row, so the address the sign-in will come back to is readable on
+  // the redirect itself. It is always the sanitized local path, never a
+  // visitor's raw URL, and the provider ignores the extra parameter.
+  if (returnTo && returnTo !== "/") auth.searchParams.set("return_to", returnTo);
   return redirect(auth.toString());
 }
 
@@ -405,21 +414,23 @@ async function handleAuthCallback(env, request) {
   await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
     .bind(await sha256Hex(token), userId, now + SESSION_LIFETIME, now).run();
   await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now).run();
+  // The plan this OAuth state stored, validated against the approved list.
+  const storedPlan = typeof row.plan_id === "string" && Object.hasOwn(PLANS, row.plan_id) ? row.plan_id : null;
   let target = sanitizeReturnTo(row.return_to);
   // Never bounce a signed-in visitor back into a login-gated route: a buyer
   // continues to the pricing page instead, where the checkout is one press
   // away again. The sign-in that carried no plan never dead-ends there.
   if (target.startsWith("/api/pay/checkout")) {
     // A plan was carried in the same state row: rebuild the checkout from
-    // that stored id, never from the URL. A sign-in that stored no plan goes
-    // to pricing, one press away from the checkout again.
-    if (storedPlan) target = `/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
-    else target = "/pricing/?signed_in=1";
+    // that stored id, never from the URL. A sign-in that stored no plan is
+    // reset to the home page: the checkout URL it came from names a plan this
+    // sign-in was never given, so it cannot be rebuilt from the URL.
+    if (storedPlan) target = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
+    else target = "/?signed_in=1";
   } else if (target.startsWith("/api/")) target = "/pricing/?signed_in=1";
   // The one login-gated route a sign-in may return to: the checkout of the plan
   // this OAuth state stored, rebuilt from that validated id, never from a URL
   // the visitor supplied. Every other /api/ return stays blocked above.
-  const storedPlan = typeof row.plan_id === "string" && Object.hasOwn(PLANS, row.plan_id) ? row.plan_id : null;
   if (storedPlan) target = `${url.origin}/api/pay/checkout?plan=${encodeURIComponent(storedPlan)}`;
   return new Response(null, { status: 302, headers: { Location: target, "Set-Cookie": sessionCookie(token), "cache-control": "no-store" } });
 }
@@ -481,9 +492,9 @@ async function handlePayCheckout(env, request) {
   if (!order) {
     order = { id: `ord_${randomToken().slice(0, 24)}` };
     await env.DB.prepare(
-      "INSERT INTO orders (id, user_id, buyer_token_hash, tier, billing_period, amount_cents, currency, status, created_at, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, 'usd', 'pending', ?, ?)"
-    ).bind(order.id, user.id, await sha256Hex(`user:${user.id}`), plan.tier, plan.billing_period, plan.amount_cents, now, now).run();
+      "INSERT INTO orders (id, user_id, buyer_token_hash, tier, billing_period, amount_cents, charged_amount_cents, currency, status, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, 'usd', 'pending', ?, ?)"
+    ).bind(order.id, user.id, await sha256Hex(`user:${user.id}`), plan.tier, plan.billing_period, plan.amount_cents, plan.amount_cents, now, now).run();
   }
 
   const body = new URLSearchParams({
@@ -669,7 +680,10 @@ async function handlePayPlan(env, request) {
   if (!(await rateLimit(env, "pay_plan", request, [[60, 300]]))) return errorJson("rate_limited", 429);
   if (!env.DB) return json(freePlan());
   // A cookie-free visitor gets only the free plan and its public limits.
-  if (!getCookie(request, SESSION_COOKIE) && !getCookie(request, BUYER_COOKIE)) return json(freePlan());
+  // A visitor who holds any of this site's session cookies (its own, the kit's
+  // shipsite_session, or a buyer cookie) is answered from the database; only a
+  // cookie-free visitor is sent the free plan without a lookup.
+  if (!getCookie(request, SESSION_COOKIE) && !getCookie(request, SITESHIP_SESSION_COOKIE) && !getCookie(request, BUYER_COOKIE)) return json(freePlan());
   const { user, hashes } = await buyerHashes(env, request);
   // Buyer identity and private grants are answered only after both a session
   // (or a buyer cookie) and a verified grant identity are present.
@@ -779,21 +793,22 @@ export async function fulfillStripeEvent(event, env) {
   const eventId = typeof event?.id === "string" ? event.id : "";
   const now = Math.floor(Date.now() / 1000);
   if (!eventType || !eventId || !env?.DB) return false;
-  const inserted = await env.DB.prepare(
-    "INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)"
-  ).bind(eventId, eventType, now).run();
-  if (!inserted?.meta?.changes) return true; // already fulfilled by the other path
+  const seen = await env.DB.prepare("SELECT event_id FROM webhook_events WHERE event_id = ?").bind(eventId).first();
+  if (seen) return true; // already fulfilled by the other path
   try {
     await relayApplyEvent(env, eventType, event.data?.object ?? {}, now);
-    return true; // {received:true} only after the DB writes commit
   } catch (error) {
-    if (error instanceof RelayRejection) {
-      // Unrecord the id so the provider's retry is not swallowed.
-      await env.DB.prepare("DELETE FROM webhook_events WHERE event_id = ?").bind(eventId).run();
-      return false;
-    }
+    // Nothing is recorded on any failure (a rejection, or a plans write that
+    // threw), so the provider's retry is never swallowed as already fulfilled.
+    if (error instanceof RelayRejection) return false;
     throw error;
   }
+  // {received:true} only after the DB writes commit, and the receipt is written
+  // only after its effect: an event id is never recorded without its access.
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO webhook_events (event_id, event_type, received_at) VALUES (?, ?, ?)"
+  ).bind(eventId, eventType, now).run();
+  return true;
 }
 
 async function relayApplyEvent(env, eventType, object, now) {
@@ -802,14 +817,29 @@ async function relayApplyEvent(env, eventType, object, now) {
   if (eventType === "checkout.session.completed") {
     if (!orderId) throw new RelayRejection("unknown_order");
     const order = await env.DB.prepare(
-      "SELECT id, tier, billing_period, user_id, buyer_token_hash, amount_cents, currency, status, provider_session_id FROM orders WHERE id = ?"
+      "SELECT id, tier, billing_period, user_id, buyer_token_hash, amount_cents, charged_amount_cents, currency, status, provider_session_id FROM orders WHERE id = ?"
     ).bind(orderId).first();
     if (!order) throw new RelayRejection("unknown_order");
     if (order.status === "paid") return; // already fulfilled: verified replay
-    if (typeof object.payment_status === "string" && object.payment_status !== "paid") throw new RelayRejection("not_paid");
-    if (typeof object.amount_total === "number" && object.amount_total !== order.amount_cents) throw new RelayRejection("amount_mismatch");
-    if (typeof object.currency === "string" && object.currency !== order.currency) throw new RelayRejection("currency_mismatch");
-    if (order.provider_session_id && object.id !== order.provider_session_id) throw new RelayRejection("session_mismatch");
+    // The receipt must equal the amount this checkout was authorized to charge
+    // (the intro first period when the discount was applied), never the list
+    // price as a fallback, and it must say paid, in this order's currency, for
+    // this site and this exact local checkout session.
+    if (object.payment_status !== "paid") throw new RelayRejection("not_paid");
+    const authorized = order.charged_amount_cents;
+    if (!Number.isInteger(authorized) || authorized <= 0 || authorized > order.amount_cents) throw new RelayRejection("amount_unverified");
+    if (object.amount_total !== authorized) throw new RelayRejection("amount_mismatch");
+    if (object.currency !== order.currency) throw new RelayRejection("currency_mismatch");
+    if (!order.provider_session_id || object.id !== order.provider_session_id) throw new RelayRejection("session_mismatch");
+    // The order must be this site's own price for this tier and the session must belong to the event's mode.
+    const plan = Object.values(PLANS).find(p => p.tier === order.tier && p.billing_period === order.billing_period);
+    if (!plan || order.amount_cents !== plan.amount_cents
+      || (authorized !== plan.amount_cents && authorized !== plan.intro_cents)) throw new RelayRejection("tier_mismatch");
+    if (typeof object.livemode === "boolean"
+      && !(object.livemode ? order.provider_session_id.startsWith("cs_live_") : order.provider_session_id.startsWith("cs_test_"))) throw new RelayRejection("mode_mismatch");
+    // The grant goes to the order's own buyer only.
+    if (!order.user_id || order.buyer_token_hash !== await sha256Hex(`user:${order.user_id}`)) throw new RelayRejection("owner_mismatch");
+    if (env.SHIPSITE_PROJECT_ID && object?.metadata?.shipsite_project_id !== env.SHIPSITE_PROJECT_ID) throw new RelayRejection("wrong_project");
     if (!object.customer) throw new RelayRejection("customer_missing");
     if (order.billing_period !== "lifetime" && !object.subscription) throw new RelayRejection("subscription_missing");
     await grantCheckout(env, order, object, null, "/api/pay/relay");
@@ -838,12 +868,15 @@ async function relayApplyEvent(env, eventType, object, now) {
   if (eventType === "charge.refunded" || eventType === "refund.updated" || eventType === "refund.created") {
     if (!orderId) throw new RelayRejection("refund_without_purchase");
     const order = await env.DB.prepare(
-      "SELECT id, amount_cents, currency, status, provider_session_id FROM orders WHERE id = ?"
+      "SELECT id, amount_cents, charged_amount_cents, currency, status, provider_session_id FROM orders WHERE id = ?"
     ).bind(orderId).first();
     if (!order) throw new RelayRejection("refund_without_purchase");
     if (order.status === "refunded") return; // already refunded: verified replay
     if (order.status !== "paid") throw new RelayRejection("refund_without_purchase");
-    if (typeof object.amount_refunded === "number" && object.amount_refunded > order.amount_cents) throw new RelayRejection("refund_amount_mismatch");
+    if (env.SHIPSITE_PROJECT_ID && object?.metadata?.shipsite_project_id !== env.SHIPSITE_PROJECT_ID) throw new RelayRejection("wrong_project");
+    // Never more than this order was charged (the intro amount when discounted).
+    const charged = Number.isInteger(order.charged_amount_cents) && order.charged_amount_cents > 0 ? order.charged_amount_cents : order.amount_cents;
+    if (typeof object.amount_refunded === "number" && object.amount_refunded > charged) throw new RelayRejection("refund_amount_mismatch");
     await env.DB.prepare("UPDATE orders SET status = 'refunded', updated_at = ? WHERE id = ?").bind(now, orderId).run();
     await env.DB.prepare("UPDATE plans SET status = 'cancelled', updated_at = ? WHERE order_id = ?").bind(now, orderId).run();
     // One refund row per verified refund; the purchase stays as history.
