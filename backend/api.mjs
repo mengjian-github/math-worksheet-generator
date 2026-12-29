@@ -185,6 +185,13 @@ function paidPlan(tier, billing_period, current_period_end, status = "active") {
   return { tier, billing_period, status, ...allowances(tier === "teacher_pack" ? "template-pack" : "teacher"), current_period_end };
 }
 
+// A grant counts only while it is active and its period has not lapsed: a
+// refunded, cancelled or expired row never answers as a paid plan.
+function liveRow(row, now) {
+  return (row.status === "active" || row.status === "past_due") &&
+    (row.current_period_end == null || row.current_period_end > now);
+}
+
 // /api/auth/me's plan answer: the grant this visitor's user id holds, if any.
 // A template pack wins over a live subscription; a subscription is only "live"
 // while its period has not lapsed. Returns null for a free visitor.
@@ -195,9 +202,9 @@ async function paidPlanFor(env, { id }) {
     const rows = (await env.DB.prepare(
       "SELECT tier, provider_subscription_id, status, current_period_end FROM plans WHERE user_id = ? ORDER BY updated_at DESC"
     ).bind(id).all()).results ?? [];
-    const pack = rows.find((r) => r.tier === "teacher_pack");
+    const pack = rows.find((r) => r.tier === "teacher_pack" && liveRow(r, now));
     if (pack) return { tier: pack.tier, subscription_id: pack.provider_subscription_id ?? null };
-    const live = rows.find((r) => (r.status === "active" || r.status === "past_due") && (r.current_period_end == null || r.current_period_end > now));
+    const live = rows.find((r) => liveRow(r, now));
     if (live) return { tier: live.tier, subscription_id: live.provider_subscription_id ?? null };
     return null;
   } catch { return null; }
@@ -577,6 +584,10 @@ async function handlePayReturn(env, request) {
     if (!order) return json(unknown);
   }
   const state = order.status === "paid" ? "paid" : order.status === "pending" ? "pending" : "failed";
+  if (state === "paid") {
+    // Event writes never fail the return; a repeated poll adds no second row.
+    await recordOrderEvents(env, order, { amount_total: order.charged_amount_cents }, "/api/pay/return");
+  }
   return json({ state, tier: state === "paid" ? order.tier : null, billing_period: state === "paid" ? order.billing_period : null });
 }
 
@@ -590,6 +601,19 @@ async function stripeRead(key, path, expand, signal) {
   });
   if (!response.ok) throw new Error('checkout_unverified');
   return response.json();
+}
+
+// A session's discount names its coupon as an id string or, when the API
+// expands it, as the coupon object itself. Compare the id in both shapes so a
+// legitimate intro checkout is never rejected for the shape alone.
+function couponId(coupon) {
+  return typeof coupon === 'string' ? coupon : typeof coupon?.id === 'string' ? coupon.id : null;
+}
+
+// A discount entry names its coupon as an object, as an id string inside it,
+// or (older shapes) is the coupon id itself. All three compare by id.
+function discountCouponId(entry) {
+  return typeof entry === 'string' ? entry : couponId(entry?.coupon);
 }
 
 function settledIntent(intent, amount, live) {
@@ -630,9 +654,12 @@ async function reconcileCheckout(env, order, userId) {
         session.amount_subtotal !== plan.amount_cents || session.amount_total !== amount ||
         session.total_details?.amount_discount !== discount || items?.has_more !== false || items.data.length !== 1 ||
         line.quantity !== 1 || line.price?.id !== env[plan.price_var] || line.price.currency !== 'usd' ||
-        line.price.unit_amount !== plan.amount_cents || line.amount_total !== amount ||
+        // Stripe may report the line before (catalog) or after (charged) a
+        // session-level coupon; the charged amount itself is verified below on
+        // the session, the invoice and the settled charge.
+        line.price.unit_amount !== plan.amount_cents || (line.amount_total !== amount && line.amount_total !== plan.amount_cents) ||
         (discount && (!env[plan.intro_coupon_var] || session.discounts?.length !== 1 ||
-          session.discounts[0].coupon !== env[plan.intro_coupon_var]))) return;
+          discountCouponId(session.discounts[0]) !== env[plan.intro_coupon_var]))) return;
     if (session.status === 'open' && session.payment_status === 'unpaid' && session.url && new URL(session.url).protocol === 'https:' && new URL(session.url).hostname === 'checkout.stripe.com') return session.url;
     if (session.status !== 'complete' || session.payment_status !== 'paid') return;
     const sub = session.subscription;
@@ -652,6 +679,22 @@ async function reconcileCheckout(env, order, userId) {
   }
 }
 
+// The purchase and checkout_completed events of one order. Their ids are
+// derived from the order, so a retry after a failure that committed the grant
+// but lost its event rows completes them and never records a second purchase.
+async function recordOrderEvents(env, order, object, path) {
+  // The grant is already committed when this runs, so an event failure must
+  // never turn a paid return into an error. The next poll or callback finds
+  // the order paid and completes the missing rows without a second purchase.
+  try {
+    const amount_usd = typeof object.amount_total === 'number' ? object.amount_total / 100 : null;
+    await insertEvent(env, "purchase", path, { plan: order.tier, billing_period: order.billing_period, amount_usd }, null, false, `order:${order.id}:purchase`);
+    await insertEvent(env, "checkout_completed", path, { plan: order.tier, amount_usd, provider: 'stripe', order_id: order.id }, null, false, `order:${order.id}:checkout_completed`);
+  } catch (caught) {
+    console.error(`order-events-failed ${order.id}: ${caught?.message ?? caught}`);
+  }
+}
+
 // D1 serializes the batch. Both statements see the same pending order or
 // neither writes, including when a signed callback races the return.
 async function grantCheckout(env, order, object, end, path = '/api/pay/return') {
@@ -664,16 +707,27 @@ async function grantCheckout(env, order, object, end, path = '/api/pay/return') 
   const [, paid] = await env.DB.batch([
     env.DB.prepare(
       "INSERT INTO plans (id, order_id, user_id, buyer_token_hash, provider_customer_id, provider_subscription_id, tier, billing_period, status, current_period_end, updated_at) " +
-      "SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ? FROM orders" + where
+      "SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ? FROM orders" + where +
+      // A plan row left by an earlier attempt must not fail the retry; it is
+      // brought back to active with the period this verification just read.
+      " ON CONFLICT(id) DO UPDATE SET status = 'active', current_period_end = excluded.current_period_end," +
+      " provider_customer_id = COALESCE(excluded.provider_customer_id, plans.provider_customer_id)," +
+      " provider_subscription_id = COALESCE(excluded.provider_subscription_id, plans.provider_subscription_id)," +
+      " updated_at = excluded.updated_at"
     ).bind(order.id, order.id, order.user_id, order.buyer_token_hash, customer, subscription, order.tier, order.billing_period, periodEnd, now, order.id, object.id),
     env.DB.prepare(
       "UPDATE orders SET status = 'paid', provider_customer_id = COALESCE(?, provider_customer_id), provider_subscription_id = COALESCE(?, provider_subscription_id), updated_at = ?" + where
     ).bind(customer, subscription, now, order.id, object.id),
   ]);
-  if (!paid.meta.changes) return;
-  const amount_usd = typeof object.amount_total === 'number' ? object.amount_total / 100 : null;
-  await insertEvent(env, "purchase", path, { plan: order.tier, billing_period: order.billing_period, amount_usd }, null);
-  await insertEvent(env, "checkout_completed", path, { plan: order.tier, amount_usd, provider: 'stripe', order_id: order.id }, null);
+  if (!paid.meta.changes) {
+    // Someone else (the signed callback) granted it first, or an earlier
+    // attempt committed before its events were written. Complete the events
+    // only for this order and this session; a refunded or cancelled order is
+    // never touched.
+    const row = await env.DB.prepare("SELECT status, provider_session_id FROM orders WHERE id = ?").bind(order.id).first();
+    if (row?.status !== 'paid' || row.provider_session_id !== object.id) return;
+  }
+  await recordOrderEvents(env, order, object, path);
 }
 
 async function handlePayPlan(env, request) {
@@ -693,13 +747,16 @@ async function handlePayPlan(env, request) {
   ).bind(user.id, Math.floor(Date.now() / 1000) - 86400 * 7).first();
   if (pending) await reconcileCheckout(env, pending, user.id);
   const now = Math.floor(Date.now() / 1000);
+  // One placeholder per hash this visitor holds. A signed-in buyer without a
+  // buyer cookie has exactly one, so a fixed pair left the query unbound and
+  // the paid plan never answered.
   const params = [...hashes, user.id];
   const rows = (await env.DB.prepare(
-    "SELECT tier, billing_period, status, current_period_end FROM plans WHERE buyer_token_hash IN (?, ?) OR user_id = ? ORDER BY updated_at DESC"
+    `SELECT tier, billing_period, status, current_period_end FROM plans WHERE buyer_token_hash IN (${hashes.map(() => "?").join(", ")}) OR user_id = ? ORDER BY updated_at DESC`
   ).bind(...params).all()).results ?? [];
-  const pack = rows.find((r) => r.tier === "teacher_pack");
+  const pack = rows.find((r) => r.tier === "teacher_pack" && liveRow(r, now));
   if (pack) return json(paidPlan(pack.tier, pack.billing_period, pack.current_period_end ?? null, pack.status || "active"));
-  const live = rows.find((r) => (r.status === "active" || r.status === "past_due") && (r.current_period_end == null || r.current_period_end > now));
+  const live = rows.find((r) => liveRow(r, now));
   if (live) return json(paidPlan(live.tier, live.billing_period, live.current_period_end ?? null, live.status));
   return json(freePlan());
 }
@@ -996,10 +1053,17 @@ function serverVersionId(env) {
 
 // Browser rows keep "evt_" + 16 hex ids (handleSiteEvents below).
 // Only verified payment paths may use the server event namespace.
-async function insertEvent(env, name, path, props, sid = null, browser = false) {
+async function insertEvent(env, name, path, props, sid = null, browser = false, key = null) {
   try {
-    const bytes = crypto.getRandomValues(new Uint8Array(8));
-    const id = (browser ? "evt_" : "evs_") + [...bytes].map(b => b.toString(16).padStart(2, "0")).join("");
+    // A keyed event (one per order) gets its id from the key and is written
+    // once: a retry that finds the row already there adds nothing.
+    const id = key
+      ? (browser ? "evt_" : "evs_") + (await sha256Hex(key)).slice(0, 16)
+      : (browser ? "evt_" : "evs_") + [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join("");
+    if (key) {
+      const seen = await env.DB.prepare("SELECT id FROM shipsite_events WHERE id = ?").bind(id).first();
+      if (seen) return;
+    }
     let stored = null;
     if (props) {
       // Server rows: drop any version the caller passed and mark the row with
