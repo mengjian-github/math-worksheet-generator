@@ -1088,7 +1088,7 @@ async function insertEvent(env, name, path, props, sid = null, browser = false, 
 const EVENT_NAME_OK = /^[a-z][a-z0-9_]{1,39}$/;
 // Server-only events: written by the Worker's own verified payment code with
 // "evs_" ids, never accepted from a browser (owner-accounts.md, Events).
-const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_expired", "payment_failed", "checkout_started", "checkout_completed"]);
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "trial_task", "checkout_expired", "payment_failed", "checkout_started", "checkout_completed"]);
 const RESERVED_EVENT_PREFIXES = ["shipsite_", "shipsite.", "shipsite-", "stripe.", "stripe_"];
 
 // Browser props are first-party and aggregate: only the short marks the
