@@ -3,7 +3,7 @@
 // mocked, requests are passed directly to handleApi.
 // Run with: node tests/events.test.mjs
 import { strict as assert } from "node:assert";
-import { createHmac } from "node:crypto";
+import { createHmac, createHash } from "node:crypto";
 import { handleApi } from "../backend/api.mjs";
 
 const SECRET = "offline-only-relay-signing-fixture-0123456789";
@@ -57,7 +57,7 @@ function completion(orderId) {
     id: "evt_1", type: "checkout.session.completed", livemode: true,
     data: { object: {
       id: "cs_live_123", customer: "cus_live_1", subscription: "sub_live_1",
-      amount_total: 299, currency: "usd",
+      amount_total: 299, currency: "usd", payment_status: "paid",
       metadata: { shipsite_project_id: PROJECT, order_id: orderId },
     } },
   };
@@ -151,7 +151,7 @@ await test("a cross-origin or oversized batch is refused without a write", async
 async function relayPurchase(db, env = {}) {
   const order = {
     id: "ord_test1", tier: "teacher", billing_period: "monthly", user_id: "u1",
-    buyer_token_hash: "h1", amount_cents: 299, currency: "usd", status: "pending",
+    buyer_token_hash: createHash("sha256").update("user:u1").digest("hex"), amount_cents: 299, charged_amount_cents: 299, currency: "usd", status: "pending",
     provider_session_id: "cs_live_123", provider_customer_id: null, provider_subscription_id: null,
   };
   db.orders.set(order.id, order);
