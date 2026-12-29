@@ -46,7 +46,7 @@ const base = { jobId: "job-1", usable: true, consent: true };
 // 1. The row id is evs_ + the first 16 hex of SHA-256 of ["trial_task", project, job].
 {
   const db = mockDb();
-  const result = await settleTrialTask(env(db), { ...base, entitlement: { tier: "free", status: "active" }, costMicros: 0 });
+  const result = await settleTrialTask(env(db), { ...base, entitlement: { tier: "free", status: "free" }, costMicros: 0 });
   const expected = "evs_" + createHash("sha256").update(JSON.stringify(["trial_task", PROJECT, "job-1"]), "utf8").digest("hex").slice(0, 16);
   assert.equal(result.written, true);
   assert.equal(result.id, expected);
@@ -73,14 +73,14 @@ for (const tier of ["teacher", "teacher_pack"]) {
 // 3. A delivery the server did not see as usable is an error, never ok.
 {
   const db = mockDb();
-  await settleTrialTask(env(db), { ...base, usable: false, entitlement: { tier: "free", status: "active" } });
+  await settleTrialTask(env(db), { ...base, usable: false, entitlement: { tier: "free", status: "free" } });
   assert.equal(db.rows[0].props.outcome, "error");
 }
 
 // 4. Replay: the same logical job settles to the same single row.
 {
   const db = mockDb();
-  const first = await settleTrialTask(env(db), { ...base, entitlement: { tier: "free", status: "active" } });
+  const first = await settleTrialTask(env(db), { ...base, entitlement: { tier: "free", status: "free" } });
   const second = await settleTrialTask(env(db), { ...base, usable: false, entitlement: { tier: "teacher", status: "active" } });
   assert.equal(first.written, true);
   assert.equal(second.written, false);
@@ -103,12 +103,34 @@ for (const tier of ["teacher", "teacher_pack"]) {
   const cancelled = mockDb();
   await settleTrialTask(env(cancelled), { ...base, jobId: "job-refunded", entitlement: { tier: "teacher", status: "refunded" } });
   assert.equal(cancelled.rows[0].props.access, null);
+  // A tier this site does not sell is unknown, never guessed as paid.
+  const other = mockDb();
+  await settleTrialTask(env(other), { ...base, jobId: "job-other-tier", entitlement: { tier: "lifetime", status: "active" } });
+  assert.equal(other.rows[0].props.access, null);
+  const noReservation = mockDb();
+  await settleTrialTask(env(noReservation), { ...base, jobId: "job-none" });
+  assert.equal(noReservation.rows[0].props.access, null);
+}
+
+// 5b. Access follows the shape of the server's own plan answers exactly: a
+// past_due grant is still served by the site (liveRow), and a shape the server
+// does not reserve (a free tier marked active, a pack marked free) is unknown.
+{
+  const pastDue = mockDb();
+  await settleTrialTask(env(pastDue), { ...base, jobId: "job-past-due", entitlement: { tier: "teacher", status: "past_due" } });
+  assert.equal(pastDue.rows[0].props.access, "paid");
+  const freeActive = mockDb();
+  await settleTrialTask(env(freeActive), { ...base, jobId: "job-free-active", entitlement: { tier: "free", status: "active" } });
+  assert.equal(freeActive.rows[0].props.access, null);
+  const packFree = mockDb();
+  await settleTrialTask(env(packFree), { ...base, jobId: "job-pack-free", entitlement: { tier: "teacher_pack", status: "free" } });
+  assert.equal(packFree.rows[0].props.access, null);
 }
 
 // 6. hit is 1 once per account, on the job that reached the free limit.
 {
   const db = mockDb();
-  const reservation = { tier: "free", status: "active", free_allowance: 3 };
+  const reservation = { tier: "free", status: "free", free_allowance: 3 };
   await settleTrialTask(env(db), { ...base, jobId: "a-1", accountId: "acct-a", entitlement: reservation });
   await settleTrialTask(env(db), { ...base, jobId: "a-2", accountId: "acct-a", entitlement: reservation, reachedAllowance: true });
   await settleTrialTask(env(db), { ...base, jobId: "a-3", accountId: "acct-a", entitlement: reservation, reachedAllowance: true });
@@ -132,7 +154,7 @@ for (const tier of ["teacher", "teacher_pack"]) {
 // 8. Owner jobs, samples, probes, tests and opted-out visitors write nothing.
 for (const flag of ["owner", "sample", "probe", "test"]) {
   const db = mockDb();
-  const result = await settleTrialTask(env(db), { ...base, [flag]: true, entitlement: { tier: "free", status: "active" } });
+  const result = await settleTrialTask(env(db), { ...base, [flag]: true, entitlement: { tier: "free", status: "free" } });
   assert.equal(result.written, false);
   assert.equal(result.reason, "excluded");
   assert.equal(db.rows.length, 0);
