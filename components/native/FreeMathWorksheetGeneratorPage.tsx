@@ -128,7 +128,7 @@ export default function FreeMathWorksheetGeneratorPage({ route, content, config 
               </p>
             ) : null}
           </header>
-          <section id="worksheet-tool" className="legal-section" aria-label={content.h1}>
+          <section className="legal-section" aria-label={content.h1}>
             <WorksheetTool strings={strings} initialConfig={{ grade: "2", operation: "mixed", count: 20 }} />
           </section>
           {content.heroText ? <p className="legal-lead">{inline(content.heroText, "hero")}</p> : null}

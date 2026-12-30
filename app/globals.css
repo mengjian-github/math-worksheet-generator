@@ -836,15 +836,28 @@ body:has(.legal-main,.contact-main,.pricing-main) { background:#f3f6fc; color:#1
   @page worksheet-letter { size:letter; margin:14mm; }
   /* Keep the generated sheet's own header. Only hide the site's navigation and worksheet siblings. */
   body:has(#worksheet-tool .worksheet-result) :is(.site-header,.site-footer,.skip-link),
+  #main-content.legal-main:has(.worksheet-result) > .legal-wrap > :not(:has(.worksheet-result)),
   #main-content:has(.worksheet-result) > .site-shell > :not(#worksheet),
   #worksheet:has(.worksheet-result) .ss-hero > :not(.ss-hero-tool),
   #worksheet-tool:has(.worksheet-result) > :not(.worksheet-result),
   #worksheet-tool .worksheet-result :is(.no-print,.sheet-guarantees),
   #worksheet-tool .worksheet-sample :is(.sample-verify,.sample-answer-key) { display:none; }
-  body:has(#worksheet-tool .worksheet-result) { background:white; }
+  :root:has(#worksheet-tool .worksheet-result), body:has(#worksheet-tool .worksheet-result) { background:white; }
   #main-content:has(.worksheet-result) :is(.site-shell,#worksheet,.ss-hero,.ss-hero-tool,#worksheet-tool,.worksheet-result) {
     display:block; padding:0; margin:0; border:0; background:white;
     width:auto; max-width:none; container-type:normal; animation:none;
+  }
+  /* Tool pages use reading sections instead of the home page shell. */
+  #main-content.legal-main:has(.worksheet-result),
+  #main-content.legal-main > .legal-wrap:has(.worksheet-result),
+  #main-content.legal-main > .legal-wrap > .legal-section:has(.worksheet-result) {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    width: auto;
+    max-width: none;
+    container-type: normal;
   }
   [data-print-paper=a4] .worksheet-result { page:worksheet-a4; }
   [data-print-paper=letter] .worksheet-result { page:worksheet-letter; }

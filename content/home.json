@@ -10,7 +10,7 @@
     "credit": "cottonbro studio via Pexels",
     "sourceUrl": "https://www.pexels.com/photo/high-angle-shot-of-a-person-solving-mathematical-problem-on-wooden-surface-7015903/"
   },
-  "heroText": "Choose a grade level, pick your operations, set the difficulty and question count, and print a fresh printable math worksheet with its matching answer key. It is free, needs no sign-up, and works offline once the page has loaded: every problem is generated in your browser. If you teach a whole class, the [Teacher plan](/pricing/) adds one-click versions of the same page for every student.",
+  "heroText": "Make a printable practice sheet with the free math worksheet generator. Choose a grade from kindergarten through fifth grade, an operation and a question count. Preview the problems, then print the questions alone or include a separate answer key. For class features, see the [Teacher plan](/pricing/).",
   "ctas": [
     {
       "label": "Generate a worksheet",
@@ -29,102 +29,122 @@
     {
       "id": "how-it-works",
       "title": "Print the questions and keep the key",
-      "body": "The ten-question sample shows how this math worksheet generator keeps the answer key separate for teachers. On your generated worksheet, select Show answer key, then Print / Save PDF. If your browser’s print preview shows the questions on page 1 and the key on page 2, use these page ranges:",
+      "body": "For a first run, leave the math worksheet generator on Grade 3, Multiplication and 10 questions. Choose Generate worksheet. Read the first few problems, then select Show answer key to see the answers in the same order. Choose Print / Save PDF and check the preview. With these ten questions, you should see the worksheet followed by its key. If you only need a student copy, hide the key before opening the print dialog.",
       "steps": [
         {
-          "title": "Class",
-          "body": "Select only page 1 and print a copy for each student."
+          "title": "Copy for students",
+          "body": "Check where the answers start in the print preview. With a ten-question sheet and a separate key, print the first page for the class. For a longer set, use the preview to find the full range of question pages or hide the key and print the questions by themselves."
         },
         {
-          "title": "Key",
-          "body": "Without shuffling, select Print / Save PDF again to reopen the same preview. Choose Save as PDF and save only page 2 for yourself."
+          "title": "Copy for marking",
+          "body": "On the same set, show the answer key and open Print / Save PDF again. Select the answer page or pages for your copy. Save the worksheet and key with the same date and group name so you can find the right pair after class."
         }
       ]
     },
     {
       "id": "correctness",
-      "title": "Every page checks out",
-      "body": "A worksheet is only useful if you never have to double-check it by hand. The generator enforces rules on every set it makes.",
+      "title": "What counts as a different question?",
+      "body": "The math worksheet generator checks the expression on each line. A question can have the same answer as another question, and the same numbers can appear in a different order. For example, six times four and four times six are distinct expressions with the same product. If you are teaching how switching factors affects an array, those two lines make a useful pair. Ask students to draw the first array and turn the page sideways to explain the second.",
       "items": [
         {
-          "title": "No duplicate problems",
-          "body": "Within one set, each question appears once. Shuffling produces a genuinely different paper, not the same twenty sums in a new order."
+          "title": "An expression appears once per set",
+          "body": "Two sets can share some of the same facts. Look at both pages if you want a second sheet that avoids a particular problem from the first. A small range may expand to supply enough different expressions for a longer set."
         },
         {
-          "title": "Exact division only",
-          "body": "Division problems always divide evenly. Students never meet a remainder they have not been taught, and the answer key never rounds."
+          "title": "Division with a whole-number answer",
+          "body": "In a division set, 72 divided by 8 gives 9 exactly. Ask a student to check the result with 8 times 9. Choose another activity if you need practice with remainders, decimals or long division written in columns."
         },
         {
-          "title": "No zero divisors, no negative answers",
-          "body": "Nothing is divided by zero, and subtraction never dips below zero — early learners get clean, solvable questions on every line."
+          "title": "Subtraction can reach zero",
+          "body": "The second number in a subtraction problem never exceeds the first. A problem such as 12 minus 12 is a chance to talk about what remains when the whole group is taken away. Division uses a positive divisor."
         },
         {
-          "title": "Answer key matches one to one",
-          "body": "The answer key numbers correspond exactly to the printed questions. Spot-check one answer and trust the rest."
+          "title": "Each answer has a position",
+          "body": "Use the question number to locate the answer, even when neighboring problems share a result. If a student skips a line, match the following answers by number to avoid carrying one blank through the rest of the page."
         }
       ]
     },
     {
       "id": "answer-key-after-shuffle",
       "title": "How to check the answer key after a shuffle",
-      "body": "Use this math worksheet generator with answer key to check a fresh set before it reaches the class. Every shuffle creates a new numbered worksheet, so the previous key belongs only to the previous set.",
+      "body": "Suppose the first copy from the math worksheet generator begins with nine times nine and the second copy begins with six times eight. The correct first answer changes from 81 to 48. Keep that first problem in the file name or write it on the back of the teacher copy. It gives you an immediate check when two sets have the same grade, operation and length. Compare one more problem near the bottom before marking a stack.",
       "steps": [
         {
-          "title": "Compare the same question and answer numbers",
-          "body": "Open the sample answer key and find question 7 and answer 7. Sample question 7 is 11 × 12 =, and 11 × 12 = 132, so answer 7 must be 132. Matching numbers make the check quick and unambiguous."
+          "title": "Start with a known answer",
+          "body": "Show the key and check the first problem yourself. For example, 80 divided by 10 should show 8 at the matching position. Compare the problem number as well as the answer."
         },
         {
-          "title": "Check the new set, not the old key",
-          "body": "After Shuffle, open Show answers on the newly generated worksheet. Compare a few question numbers with the same answer numbers, and do not reuse an answer key from an earlier set."
+          "title": "Generate a second set",
+          "body": "Choose Make a fresh set when you want another selection of questions. Review the new problems and show their key. A matching first line can occur by chance, so check the next few lines too."
         },
         {
-          "title": "Save the matching new key",
-          "body": "Select Print / Save PDF, turn on Include answer key, and choose Save as PDF to keep the current questions and their separate answer-key page together."
+          "title": "Keep a complete pair",
+          "body": "Save one PDF with both the questions and their answer key for your own records. Make a separate student version from the same set with the answers hidden. Open the student file once to check which pages it contains."
         }
       ]
+    },
+    {
+      "id": "missed-fact",
+      "title": "What should you do with a missed fact?",
+      "body": "Take a question such as seven times eight. A student who writes 54 may be recalling a different product. Ask them to build seven rows of eight, then cover two rows. Five rows make 40. The remaining two rows make 16. Put the groups together to get 56. Return to the question on the page and invite the student to explain the correction. Use a second set from the math worksheet generator to look for other facts where breaking a group into five and the rest helps."
+    },
+    {
+      "id": "check-place-value",
+      "title": "Find the reason behind a subtraction error",
+      "body": "Ask a student to solve 42 minus 18 and talk through the ones column. A result of 36 can come from taking the smaller digit away from the larger in each column. Show 42 with four tens and two ones. Trade a ten for ten ones. Twelve ones minus eight leaves four ones, and three tens minus one leaves two tens. Check the result by adding 18 back to 24. Use the subtraction option in the math worksheet generator and look for a second example where the ones require a trade."
     },
     {
       "id": "operations",
       "title": "Built around what each grade drills",
-      "body": "Pick the skill your class is on. Times tables, addition and subtraction, division and mixed operations all come from the same controls, so one page covers the whole year's arithmetic practice. For a quick progress check, use the math worksheet generator to make two ten-question sets at the same difficulty and compare scores a week apart.",
+      "body": "Pick the skill before you choose the length of a practice page. A student who knows the multiplication facts but is still learning the division symbol may benefit from ten short division problems with a drawing beside each one. A page of forty can leave very little time to explain the reasoning. The math worksheet generator lets you change the length without asking you to move to a different grade.",
       "items": [
         {
           "title": "Addition and subtraction",
-          "body": "From single-digit facts in grade 1 to multi-digit carrying and borrowing in the upper grades, with the number range set by the grade you choose."
+          "body": "Use a single operation when the lesson is about a strategy such as making ten. Check the actual numbers in the preview. A lower difficulty often gives smaller operands, but a sum can still be larger than either of the numbers you see."
         },
         {
-          "title": "Times tables and division",
-          "body": "Multiplication pages follow the facts for the chosen grade, and every division problem divides exactly — see the rules above."
+          "title": "Multiplication and division",
+          "body": "The factors in a multiplication problem can go up to twelve. A division question can start with a much larger number because it is built from a product. Check both the divisor and the quotient if your class has learned only a few fact families."
         },
         {
-          "title": "Mixed operations",
-          "body": "Combine operations on one page when you want retrieval practice across skills, or keep a single operation when a student needs focused drilling."
+          "title": "Mixed practice",
+          "body": "Mixed draws from addition, subtraction, multiplication and division. The mix can vary from set to set. To work on exactly two operations, make a short worksheet for each one. That also makes it easier to tell which skill needs another lesson."
         },
         {
-          "title": "Question count you control",
-          "body": "Short exit tickets of ten questions or full practice pages of thirty: set the question count to match the time you actually have."
+          "title": "Ten, twenty, thirty or forty questions",
+          "body": "Start with ten for a short check. Use twenty when students need another example after practicing a strategy. For thirty or forty questions, consider where you will pause and give students room to show their work on another sheet."
         }
       ]
     },
     {
+      "id": "division-groups",
+      "title": "Two ways to explain one division answer",
+      "body": "Take 24 divided by 6. Give a pair of students 24 counters. Ask one student to put the counters in six equal groups. Ask the other to make groups of six. Both get 4, but one has counted objects per group and the other has counted groups. Circle the matching line on the worksheet and write a short sentence beside each drawing. When you use the math worksheet generator again, ask students to choose one of the two models and explain what their answer counts."
+    },
+    {
+      "id": "family-copy",
+      "title": "What should go home with a practice sheet?",
+      "body": "Circle one problem you have already worked through in class. Give families a short prompt to use when a child gets stuck, such as “What could you draw to show the groups?” Leave enough room to work through that example again without erasing the first attempt. If you send a copy of the key for self-checking, keep it in a separate file. Ask the student to mark one answer they changed and write a few words explaining how they checked it. That gives you a useful starting point for the next lesson."
+    },
+    {
       "id": "printing-and-offline",
-      "title": "Prints right, works anywhere",
-      "body": "The layout is tested against A4 paper and US Letter, so nothing clips at the margins on either size. After the page loads, it works offline: no account, no ads, no server round-trip between you and a printed set — handy in a classroom with unreliable Wi-Fi.",
+      "title": "Print a worksheet on A4 or US Letter",
+      "body": "Open More options in the math worksheet generator and choose the paper you have. Check that your browser and printer agree on the size. In the preview, look at the final question number and the space below it. If a browser header takes up part of the writing space, turn headers and footers off in the print dialog and check again. Keep a PDF of the set if you will be away from the computer that made it.",
       "items": [
         {
-          "title": "Separate answer key",
-          "body": "Questions and answers print as separate pages, so you can photocopy the question sheet for the class while keeping the key at your desk."
+          "title": "Keep the answer key separate",
+          "body": "For a student pack, hide the key before printing. If you print both parts for a teacher, check the duplex setting. With a short set, two-sided printing can put the answers on the back of the questions."
         },
         {
-          "title": "Local PDF",
-          "body": "Save a PDF instead of printing when you want to file the set or share it with a colleague."
+          "title": "Take a saved copy with you",
+          "body": "Select Save as PDF in a browser that offers it. Open the saved file on the computer you plan to use. Check the multiplication and division signs and make sure the last line of the key is present before leaving for class."
         }
       ]
     },
     {
       "id": "teachers",
-      "title": "Built for the way teachers prepare a lesson",
-      "body": "If you teach, this math worksheet generator fits the way you already prepare.\n\nFor class practice, set the grade and operations to match today's topic and put a fresh page up. For homework sheets, print a set with its answer key and marking takes minutes.\n\nWhen one class spans several levels, generate an easier or harder version of the same sheet so every student works at their own pace — differentiation by grade is one shuffle, not one evening.\n\nThe number ranges and operations follow the grade expectations in the [Common Core State Standards for Mathematics](https://www.corestandards.org/Math/), and short, regular printed practice is the approach [NCTM](https://www.nctm.org/) classroom guidance recommends.",
+      "title": "Plan practice around the lesson",
+      "body": "Start with the skill in your lesson plan and use the math worksheet generator to make a short check. If you use the [Common Core State Standards for Mathematics](https://www.corestandards.org/Math/), compare the problems with the specific objective you teach. [NCTM](https://www.nctm.org/) is another place to look for teaching resources. A grade choice helps select numbers. It cannot tell you whether your students are ready for every operation, whether they need concrete examples first or how they arrived at an answer.",
       "items": [
         "Choose the grade, operations, difficulty and question count — the number range follows the grade automatically.",
         "Live preview: every problem shows on screen before it reaches paper, and one shuffle replaces them all.",
@@ -136,53 +156,63 @@
       "imageCaption": "Printed practice from the generator, ready for pencil work."
     },
     {
+      "id": "at-home-practice",
+      "title": "Set a small goal for mixed review",
+      "body": "Ask students to mark the operation sign on each line before calculating. If a student adds correctly on three subtraction problems, spend the next few minutes sorting examples by sign. If they pick the right operation but hesitate on a single fact, take that fact back to an array or a number line. Generate a short follow-up with the math worksheet generator and review the first three answers together. A different response to the same sort of difficulty tells you more than completing a longer page in the same way."
+    },
+    {
+      "id": "compare-practice",
+      "title": "How can you compare two practice sessions fairly?",
+      "body": "Keep grade, difficulty, operation and question count the same in the math worksheet generator. Check both previews before class. A set with several multiplication facts involving one can feel very different from a set with several factors of eight or nine. Compare the kinds of errors students make and the methods they use. If you need an identical check at the end of the week, keep the first PDF and print it again. A fresh set is useful for transfer to new problems."
+    },
+    {
       "id": "get-started",
-      "title": "Make your first set",
-      "body": "The generator is on this page, ready now.",
+      "title": "Pick a starting point for your next worksheet",
+      "body": "Before you hand out a page, solve one example the way you expect students to solve it. If the strategy needs a number line, an array or counters, have those ready. Try a shorter set in the math worksheet generator when the drawing or explanation takes more time than the arithmetic.",
       "items": [
         {
-          "title": "Grade level",
-          "body": "Grade 1 through grade 5, so the arithmetic matches the year group you teach."
+          "title": "Grade",
+          "body": "Choose Kindergarten or Grade 1 through Grade 5. Inspect the numbers before you print, especially if you have changed the difficulty or requested a larger set."
         },
         {
-          "title": "Operations",
-          "body": "Addition, subtraction, multiplication and division — pick any combination for one sheet."
+          "title": "Operation",
+          "body": "Choose Addition, Subtraction, Multiplication, Division or Mixed. A single operation keeps the directions simple for students meeting a symbol for the first time."
         },
         {
-          "title": "Difficulty and count",
-          "body": "Set the difficulty and the question count per sheet, from a short warm-up to a full page."
+          "title": "Difficulty and length",
+          "body": "Open More options to adjust difficulty. Choose ten questions for the first run, then add more when you know the level and pacing suit the group."
         },
         {
-          "title": "Print and key",
-          "body": "Prints on A4 and US Letter, and every set keeps its matching answer key separate."
+          "title": "Questions and key",
+          "body": "Generate the set, check the answers and use Print / Save PDF. Keep the same problems on screen until you have saved all the copies you need."
         },
         {
-          "title": "Free for the whole core",
-          "body": "The core generator is free; the Teacher plan adds classroom features."
+          "title": "Working without an account",
+          "body": "The core math worksheet generator can create a set, reveal its key and prepare it for printing in your browser without a sign-in."
         }
       ]
     }
   ],
   "faq": [
     {
-      "question": "Is the math worksheet generator really free?",
-      "answer": "Yes. The full generator — every grade, operation, difficulty level and question count, plus the answer key — is free with no sign-up. The paid Teacher plan only adds extras like class packs of different versions and reusable setups; it does not unlock anything you are missing today."
+      "question": "Can I use the math worksheet generator for free?",
+      "answer": "Yes. You can create a worksheet in your browser, view the answers and print the questions without a paid account. Check the plan page separately if you need classroom features beyond a single set."
     },
     {
-      "question": "Does it work without internet?",
-      "answer": "After the page loads once, all problem generation happens in your browser, so you can go offline and keep making and printing worksheets. This makes it dependable on classroom devices with weak Wi-Fi. Nothing you type is uploaded anywhere — the [privacy policy](/privacy/) explains exactly what the site holds."
+      "question": "Can I make a worksheet without an internet connection?",
+      "answer": "Once the page has finished loading, the arithmetic runs in your browser. Keep that tab open. Save a local PDF before going offline if you need a copy you can reopen after closing the browser."
     },
     {
       "question": "Can I use printed pages in my classroom?",
       "answer": "Yes. Teachers and homeschooling parents can print, photocopy and hand out the worksheets and answer keys for their own students. There is no watermark and no per-print limit on the free tool. Questions about a paid plan? [Write to us](/contact/)."
     },
     {
-      "question": "Will the answer key match the questions exactly?",
-      "answer": "Yes. The answer key is generated from the same problems on the same numbered lines, as a separate page. Division answers are whole numbers and subtraction answers are never negative, so there are no surprises when you mark."
+      "question": "Will a second print have the same questions?",
+      "answer": "Yes, if you print the same set again. Choosing Make a fresh set changes the selection. Save a copy first if you need identical pages for several groups."
     },
     {
-      "question": "What paper sizes does printing support?",
-      "answer": "A4 and US Letter. The layout is checked on both so questions and answer lines never run off the page. Choose your paper in the browser's print dialog, or save a PDF instead."
+      "question": "Which paper sizes can I select?",
+      "answer": "The math worksheet generator offers A4 and US Letter. Match the paper size in your print dialog and check the preview for page breaks before you print a class set."
     }
   ],
   "schema": {

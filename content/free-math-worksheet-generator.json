@@ -2,7 +2,7 @@
   "title": "Free Math Worksheet Generator – Printable Practice with Answer Keys",
   "description": "Generate free printable math practice worksheets with a separate answer key. Pick a grade and operations, print on A4 or US Letter — no sign-up needed.",
   "h1": "Free Math Worksheet Generator",
-  "heroText": "Free printable math practice pages with a separate answer key — no sign-up, no watermark, and nothing to pay. Everything runs in your browser, so once the page has loaded it works offline, and printouts come out clean on A4 and US Letter.",
+  "heroText": "Use this free math worksheet generator to make printable practice for Kindergarten through Grade 5. Start with a grade, an operation and a question count. Check one problem on screen, then print a student sheet with its answer key on a separate page. No sign-up or watermark.",
   "ctas": [
     {
       "label": "See the full worksheet generator",
@@ -17,19 +17,34 @@
   "sections": [
     {
       "id": "what-you-get",
-      "title": "What you get from every set",
+      "title": "What you can print with the free math worksheet generator",
       "visual": {
         "type": "flow",
         "caption": "From settings to printed pages in four steps",
         "steps": [
-          { "label": "Set the grade", "note": "Kindergarten → Grade 5" },
-          { "label": "Pick operations", "note": "+, −, ×, ÷ or a mix" },
-          { "label": "Choose Easy, Medium or Hard", "note": "the difficulty fits the grade" },
-          { "label": "Choose the count", "note": "10 to 40 questions" },
-          { "label": "Print", "note": "worksheet on one page, key on its own" }
+          {
+            "label": "Set the grade",
+            "note": "Kindergarten → Grade 5"
+          },
+          {
+            "label": "Pick operations",
+            "note": "+, −, ×, ÷ or a mix"
+          },
+          {
+            "label": "Choose Easy, Medium or Hard",
+            "note": "the difficulty fits the grade"
+          },
+          {
+            "label": "Choose the count",
+            "note": "10 to 40 questions"
+          },
+          {
+            "label": "Print",
+            "note": "worksheet on one page, key on its own"
+          }
         ]
       },
-      "body": "Each generated set gives you 10 to 40 numbered practice questions with a matching answer key, built for the grade and difficulty you chose — **Easy, Medium or Hard**, from **Kindergarten through Grade 5**. The numbers themselves are clean:\n\n- **No duplicate problems.** Every question on one page is different.\n- **Exact division.** Every division problem divides evenly, with no remainders to explain.\n- **No zero divisors.** Nothing ever asks a child to divide by zero.\n- **No negative results.** Subtraction never dips below zero at these levels.\n\nThe answer key is numbered to match: question 1 on the worksheet is answer 1 on the key, all the way down, so marking is a straight line instead of a hunt."
+      "body": "Each generated set gives you 10 to 40 numbered practice questions with a matching answer key, built for the grade and difficulty you chose — **Easy, Medium or Hard**, from **Kindergarten through Grade 5**. Here is what to check when you read the preview:\n\n- **No duplicate problems.** Every question on one page is different.\n- **Exact division.** Every division problem divides evenly, with no remainders to explain.\n- **No zero divisors.** Nothing ever asks a child to divide by zero.\n- **No negative results.** Subtraction never dips below zero at these levels.\n\nThe answer key is numbered to match: question 1 on the worksheet is answer 1 on the key, all the way down, so marking is a straight line instead of a hunt."
     },
     {
       "id": "printing-the-key",
@@ -37,98 +52,122 @@
       "visual": {
         "type": "pages",
         "caption": "What comes out of the printer",
-        "quiz": { "heading": "The worksheet", "lines": ["one copy per student", "numbered questions only"] },
-        "key": { "heading": "Its own page — the key", "lines": ["stays with you", "same numbers, answers only"] }
-      },
-      "body": "The worksheet and its key never share a page. Print puts the questions on page 1, one copy per student, and the answer key on a separate page that stays with you — nothing to fold or crop before the handout goes out.\n\n1. **Generate your set** and check the preview to see the level feels right.\n2. **Show answer key** if you want to spot-check answers on screen while students work.\n3. **Print or Save as PDF** — the questions and the key come out as separate pages, in both A4 and US Letter, with nothing cut off at the edges.\n\nIf a printout looks cramped, check that your browser's print dialog is set to the paper size you actually loaded. Once the page has loaded, generating and printing all run locally, so a dropped connection does not stop anything."
-    },
-      {
-        "id": "sample-set",
-        "title": "A fixed sample set: Grade 2 addition, Easy, 10 questions",
-        "body": "This is one finished set, written out in full so you can see what comes off the printer before you generate your own. The settings are **Grade 2**, **Addition**, **Easy**, **10 questions** — the same four choices you make in the [worksheet tool](#worksheet-tool). These ten questions are fixed: they stay exactly as written when you reload the page, while every set you generate yourself is drawn at random. If you are looking for free printable math worksheets with answer key pages, this is the shape they take: numbered questions on one page, numbered answers on the next.\n\nThe worksheet:\n\n1. 3 + 3 =\n2. 6 + 5 =\n3. 17 + 6 =\n4. 2 + 24 =\n5. 9 + 19 =\n6. 6 + 2 =\n7. 3 + 24 =\n8. 22 + 25 =\n9. 25 + 13 =\n10. 4 + 1 =\n\nIts answer key, in the same order:\n\n1. 6\n2. 11\n3. 23\n4. 26\n5. 28\n6. 8\n7. 27\n8. 47\n9. 38\n10. 5\n\nQuestion 3 on the sheet is answer 3 on the key, so marking runs straight down the page instead of round it. To make a set like this one with your own numbers, choose Grade 2, Addition, Easy and 10 in the [generator above](#worksheet-tool) and press Generate.\n\nEach printed sheet carries the same furniture as this sample: a heading, the direction line “Solve each problem. Show your working where it helps.”, name and date lines, and a line naming the count, grade, operation and paper. The questions above are the whole of the practice; the key stays on its own page."
-      },
-      {
-        "id": "check-answers-by-hand",
-        "title": "Check the answers by hand, question by question",
-        "body": "The key is built by the same code that builds the questions, so it is worth a two-minute pass before a class works the sheet. Read the question off the page, work it yourself, then compare with the numbered key.\n\n- **Counting on from the larger number.** Question 4 is 2 + 24. Start at 24 and count on two: 25, 26. The key says 26. Question 7, 3 + 24, works the same way: 24, then 25, 26, 27.\n- **A sum that crosses ten.** Question 2 is 6 + 5. Count on from 6: 7, 8, 9, 10, 11 — the key says 11. Question 3, 17 + 6, is easier if you make ten first: 17 + 3 = 20, and the 3 that is left makes 23.\n- **Checking the tens.** Question 9 is 25 + 13. Add the tens first: 25 + 10 = 35, then 3 more makes 38.\n- **A larger sum.** Question 8 is 22 + 25. Add the tens first: 22 + 20 = 42, then 5 more makes 47.\n\nIf your hand-check disagrees with the key, do not change the key first. Read the line again: the commonest cause is a question taken from the wrong row, or a number written on the sheet that is not the number printed. Watch the digit order too — 17 + 6 and 16 + 7 are different questions with different answers. Every answer is computed from the two numbers printed in its own question, so a real mismatch means the sheet was changed: if you typed a question of your own onto a printed page, or crossed one out, the printed key no longer describes it, and you write the new answer beside it. If a whole set ever looks wrong, press Generate for a fresh set and check that key instead.\n\nFor a class set, print the sheet you have just checked rather than making a new one: pressing Generate, or changing a setting, replaces the sheet on screen with a different random set."
-      },
-      {
-        "id": "what-it-cannot-do",
-        "title": "What this free generator cannot do",
-        "body": "Everything the tool can do sits on its own panel, and the list is short. Here is what it does not do, so you know before you plan a lesson around it. It is a math worksheet generator free of sign-up walls, watermarks and caps on how many sets you print, and it stops where the list below stops.\n\n- **Operations.** Addition, subtraction, multiplication, division, or a mix of those four. Nothing else.\n- **Grades.** Kindergarten through Grade 5. There is no Grade 6 setting and no algebra.\n- **Difficulty.** Easy, Medium and Hard, under More options.\n- **Question count.** The selector offers 10, 20, 30 or 40 questions per set; only a shared link can carry another number, between 6 and 60.\n- **No fractions, decimals or negative answers.** Every question uses whole numbers, and subtraction never asks for an answer below zero.\n- **No word problems, geometry, time or money.** The questions are plain number sentences.\n- **No multi-step questions.** Each line is one operation.\n- **No custom ranges and no custom title.** The numbers come from the grade and difficulty you pick, and the sheet keeps its own heading, directions and name and date lines.\n- **No saved sets.** Nothing is stored in an account or a library. A set lives on the page until you print it, save it as PDF, or leave. There is no list of past sets to reopen; the one way to bring a set back is **Copy share link**, which gives you an address that rebuilds that exact set.\n- **Not repeatable.** Each press of Generate draws a new random set, so the same settings will not bring back the same questions. Print or save the PDF if you need a second copy. Changing a setting and changing it back also draws a new set.\n- **The key is always its own page.** Answers never print under the questions or on the same sheet.\n\nWhat you do get is honest arithmetic: no repeated question on a page, division that always works out evenly, and no division by zero."
-      },
-      {
-        "id": "print-troubleshooting",
-        "title": "Print troubleshooting: cramped pages, key mixed in, margins cut off",
-        "body": "Three things go wrong most often, and each has a one-step cause.\n\n**The page looks cramped.** The sheet is laid out for the paper chosen under More options, in the Paper setting: A4 or Letter. If the print dialog is set to the other one, the browser rescales the grid and the questions crowd together. Set the dialog's paper to match the tool's Paper setting. If it still feels tight, choose a smaller count — 10 or 20 instead of 40 — and generate again.\n\n**The key is mixed in, or missing.** The answer key is a separate page by design. It prints only when **Show answer key** is on, and it always comes after the worksheet. If answers appear on a sheet you meant to hand out, the toggle was on when you pressed Print: hide the answers and print again. If the key is missing, look at the dialog's page range — a range limited to odd pages only drops the key whenever it falls on an even page. Print all pages, or print the key on its own.\n\n**The edges are cut off.** Set margins to Default or None and scale to 100%, rather than Fit to page or Shrink to fit, which squeeze the grid. Turn off headers and footers so the browser's address and date do not take the top and bottom lines. Both A4 and Letter print cleanly with those settings.\n\nPrint one copy first and look at it before you run the rest of the class set.\n\nPrint in the tool opens your browser’s own print dialog, so the same choices apply whether you send the sheet to a printer or save it as a PDF."
-      },
-      {
-        "id": "how-the-sample-changes",
-        "title": "How the sample changes with grade or operation",
-        "visual": {
-          "type": "table",
-          "caption": "Numbers addition and subtraction are built from, by grade and difficulty",
-          "head": [
-            "Grade",
-            "Easy",
-            "Medium",
-            "Hard"
-          ],
-          "rows": [
-            [
-              "Kindergarten",
-              "1–6",
-              "1–10",
-              "5–20"
-            ],
-            [
-              "Grade 1",
-              "1–10",
-              "1–20",
-              "10–40"
-            ],
-            [
-              "Grade 2",
-              "1–25",
-              "1–50",
-              "25–100"
-            ],
-            [
-              "Grade 3",
-              "1–50",
-              "1–100",
-              "50–200"
-            ],
-            [
-              "Grade 4",
-              "1–100",
-              "1–200",
-              "100–400"
-            ],
-            [
-              "Grade 5",
-              "1–250",
-              "1–500",
-              "250–1000"
-            ]
+        "quiz": {
+          "heading": "The worksheet",
+          "lines": [
+            "one copy per student",
+            "numbered questions only"
           ]
         },
-        "body": "Each setting changes the numbers the tool draws from, and the sample above sits at the small end of that. A free math worksheet maker is only worth using if the numbers match the class, so here is what each one does. Change any of them in the [worksheet tool](#worksheet-tool) and the sheet rebuilds at once.\n\n- **Grade 2, Easy, addition.** Both numbers come from 1 to 25, so the sums in the sample run from 2 to 50. That is why every line is a pair of small whole numbers. [Set it in the tool](#worksheet-tool)\n- **Subtraction never goes below zero.** The tool always takes the smaller number away from the larger one, so a child never meets a negative answer at any grade. [Set it in the tool](#worksheet-tool)\n- **Multiplication and division use small factor tables.** The factors stay between 1 and 12, or 2 to 12 on Hard, and every division question divides exactly, with no remainder to explain. [Set it in the tool](#worksheet-tool)\n- **Higher grades widen the range.** Grade 3 reaches 100, Grade 4 reaches 200 and Grade 5 reaches 500, and Hard starts at the middle of the range and runs to twice its top. [Set it in the tool](#worksheet-tool)\n- **Mixed** puts all four operations on one page, each drawn from the range for the grade you picked. [Set it in the tool](#worksheet-tool)\n\nWhatever you pick, no question repeats on a page: the tool draws each line from the pool for that grade without putting it back, which is why the ten lines of the sample are all different."
+        "key": {
+          "heading": "Its own page — the key",
+          "lines": [
+            "stays with you",
+            "same numbers, answers only"
+          ]
+        }
       },
+      "body": "In the free math worksheet generator, choose whether to include the key before opening print preview. If you need separate handouts, print single-sided. A second page in a PDF can end up on the back of the first sheet when a printer is set to duplex.\n\n1. **Generate your set** and check the preview to see the level feels right.\n2. **Show answer key** if you want to spot-check answers on screen while students work.\n3. **Print or Save as PDF** — the questions and the key come out as separate pages, in both A4 and US Letter, with nothing cut off at the edges.\n\nIf a printout looks cramped, check that your browser's print dialog is set to the paper size you actually loaded. Once the page has loaded, generating and printing all run locally, so a dropped connection does not stop anything."
+    },
+    {
+      "id": "sample-set",
+      "title": "A fixed sample set: Grade 2 addition, Easy, 10 questions",
+      "body": "For the closest match, open the [worksheet tool](#worksheet-tool) and choose Grade 2, Addition, 10 questions and Easy. This is a good first test of the free math worksheet generator. Your numbers will vary. In one A4 print check the eighth question was 17 + 23. On the next page we found 40 beside number 8, and no answers appeared beside the sums. Try the same check on this fixed example before printing your own set.\n\nThe worksheet:\n\n1. 3 + 3 =\n2. 6 + 5 =\n3. 17 + 6 =\n4. 2 + 24 =\n5. 9 + 19 =\n6. 6 + 2 =\n7. 3 + 24 =\n8. 22 + 25 =\n9. 25 + 13 =\n10. 4 + 1 =\n\nIts answer key, in the same order:\n\n1. 6\n2. 11\n3. 23\n4. 26\n5. 28\n6. 8\n7. 27\n8. 47\n9. 38\n10. 5\n\nQuestion 3 on the sheet is answer 3 on the key, so marking runs straight down the page instead of round it. To make a set like this one with your own numbers, choose Grade 2, Addition, Easy and 10 in the [generator above](#worksheet-tool) and press Generate.\n\nEach printed sheet carries the same furniture as this sample: a heading, the direction line “Solve each problem. Show your working where it helps.”, name and date lines, and a line naming the count, grade, operation and paper. The questions above are the whole of the practice; the key stays on its own page."
+    },
+    {
+      "id": "check-answers-by-hand",
+      "title": "Check the answers by hand, question by question",
+      "body": "The key is built by the same code that builds the questions, so it is worth a two-minute pass before a class works the sheet. Read the question off the page, work it yourself, then compare with the numbered key.\n\n- **Counting on from the larger number.** Question 4 is 2 + 24. Start at 24 and count on two: 25, 26. The key says 26. Question 7, 3 + 24, works the same way: 24, then 25, 26, 27.\n- **A sum that crosses ten.** Question 2 is 6 + 5. Count on from 6: 7, 8, 9, 10, 11 — the key says 11. Question 3, 17 + 6, is easier if you make ten first: 17 + 3 = 20, and the 3 that is left makes 23.\n- **Checking the tens.** Question 9 is 25 + 13. Add the tens first: 25 + 10 = 35, then 3 more makes 38.\n- **A larger sum.** Question 8 is 22 + 25. Add the tens first: 22 + 20 = 42, then 5 more makes 47.\n\nIf your hand-check disagrees with the key, do not change the key first. Read the line again: the commonest cause is a question taken from the wrong row, or a number written on the sheet that is not the number printed. Watch the digit order too — 17 + 6 and 16 + 7 are different questions with different answers. Every answer is computed from the two numbers printed in its own question, so a real mismatch means the sheet was changed: if you typed a question of your own onto a printed page, or crossed one out, the printed key no longer describes it, and you write the new answer beside it. If a whole set ever looks wrong, press Generate for a fresh set and check that key instead.\n\nFor a class set, print the sheet you have just checked rather than making a new one: pressing Generate, or changing a setting, replaces the sheet on screen with a different random set.\n\n**A quick diagnostic.** Suppose two children both write 30 for 17 + 23. Ask each to draw the tens and ones separately. One may have added 10 and 20 and stopped there. The other may have made ten ones without exchanging them for a ten. Give the first child a problem with no regrouping, such as 14 + 22. Ask the second to regroup 8 + 2 with counters. Go back to the free math worksheet generator for another sheet only after you know which step to revisit. A correct key tells you where to look, while the child's working tells you what to practise."
+    },
+    {
+      "id": "what-it-cannot-do",
+      "title": "What the free math worksheet generator leaves to you",
+      "body": "Everything the tool can do sits on its own panel, and the list is short. Here is what it does not do, so you know before you plan a lesson around it. It is a math worksheet generator free of sign-up walls, watermarks and caps on how many sets you print, and it stops where the list below stops.\n\n- **Operations.** Addition, subtraction, multiplication, division, or a mix of those four. Nothing else.\n- **Grades.** Kindergarten through Grade 5. There is no Grade 6 setting and no algebra.\n- **Difficulty.** Easy, Medium and Hard, under More options.\n- **Question count.** The selector offers 10, 20, 30 or 40 questions per set; only a shared link can carry another number, between 6 and 60.\n- **No fractions, decimals or negative answers.** Every question uses whole numbers, and subtraction never asks for an answer below zero.\n- **No word problems, geometry, time or money.** The questions are plain number sentences.\n- **No multi-step questions.** Each line is one operation.\n- **No custom ranges and no custom title.** The numbers come from the grade and difficulty you pick, and the sheet keeps its own heading, directions and name and date lines.\n- **No saved sets.** Nothing is stored in an account or a library. A set lives on the page until you print it, save it as PDF, or leave. There is no list of past sets to reopen; the one way to bring a set back is **Copy share link**, which gives you an address that rebuilds that exact set.\n- **Fresh numbers on each run.** Each press of Generate draws a new random set, so the same settings will not bring back the same questions. Print or save the PDF if you need a second copy. Changing a setting and changing it back also draws a new set.\n- **When included, the key starts on a separate page.** Answers never print under the questions in the student's answer blanks.\n\nWhat you do get is honest arithmetic: no repeated question on a page, division that always works out evenly, and no division by zero."
+    },
+    {
+      "id": "print-troubleshooting",
+      "title": "Print troubleshooting: cramped pages, key mixed in, margins cut off",
+      "body": "Three things go wrong most often, and each has a one-step cause.\n\n**The page looks cramped.** The sheet is laid out for the paper chosen under More options, in the Paper setting: A4 or Letter. If the print dialog is set to the other one, the browser rescales the grid and the questions crowd together. Set the dialog's paper to match the tool's Paper setting. If it still feels tight, choose a smaller count — 10 or 20 instead of 40 — and generate again.\n\n**The key is mixed in, or missing.** The answer key is a separate page by design. It prints only when **Show answer key** is on, and it always comes after the worksheet. If answers appear on a sheet you meant to hand out, the toggle was on when you pressed Print: hide the answers and print again. If the key is missing, look at the dialog's page range — a range limited to odd pages only drops the key whenever it falls on an even page. Print all pages, or print the key on its own.\n\n**The edges are cut off.** Set margins to Default or None and scale to 100%, rather than Fit to page or Shrink to fit, which squeeze the grid. Turn off headers and footers so the browser's address and date do not take the top and bottom lines. Both A4 and Letter print cleanly with those settings.\n\nPrint one copy first and look at it before you run the rest of the class set.\n\nPrint in the tool opens your browser’s own print dialog, so the same choices apply whether you send the sheet to a printer or save it as a PDF.\n\n**Your copy differs from the one a child brings back.** Compare problem 1 and one problem near the bottom. The same grade and operation can produce different problems. Keep the PDF from the free math worksheet generator together with its key, and name the file for the group and date. Printing twenty copies from one saved file gives you twenty papers you can mark with the same key."
+    },
+    {
+      "id": "how-the-sample-changes",
+      "title": "How the sample changes with grade or operation",
+      "visual": {
+        "type": "table",
+        "caption": "Numbers addition and subtraction are built from, by grade and difficulty",
+        "head": [
+          "Grade",
+          "Easy",
+          "Medium",
+          "Hard"
+        ],
+        "rows": [
+          [
+            "Kindergarten",
+            "1–6",
+            "1–10",
+            "5–20"
+          ],
+          [
+            "Grade 1",
+            "1–10",
+            "1–20",
+            "10–40"
+          ],
+          [
+            "Grade 2",
+            "1–25",
+            "1–50",
+            "25–100"
+          ],
+          [
+            "Grade 3",
+            "1–50",
+            "1–100",
+            "50–200"
+          ],
+          [
+            "Grade 4",
+            "1–100",
+            "1–200",
+            "100–400"
+          ],
+          [
+            "Grade 5",
+            "1–250",
+            "1–500",
+            "250–1000"
+          ]
+        ]
+      },
+      "body": "Each setting changes the numbers the tool draws from, and the sample above sits at the small end of that. These ranges explain why the same grade can produce very different tasks in the free math worksheet generator. Change any of them in the [worksheet tool](#worksheet-tool) and the sheet rebuilds at once.\n\n- **Grade 2, Easy, addition.** Both numbers come from 1 to 25, so the sums in the sample run from 2 to 50. That is why every line is a pair of small whole numbers. [Set it in the tool](#worksheet-tool)\n- **Subtraction never goes below zero.** The tool always takes the smaller number away from the larger one, so a child never meets a negative answer at any grade. [Set it in the tool](#worksheet-tool)\n- **Multiplication and division use small factor tables.** The factors stay between 1 and 12, or 2 to 12 on Hard, and every division question divides exactly, with no remainder to explain. [Set it in the tool](#worksheet-tool)\n- **Higher grades widen the range.** On Medium, addition and subtraction draw operands up to 100 for Grade 3, 200 for Grade 4 and 500 for Grade 5, and Hard starts at the middle of the range and runs to twice its top. [Set it in the tool](#worksheet-tool)\n- **Mixed** puts all four operations on one page, each drawn from the range for the grade you picked. [Set it in the tool](#worksheet-tool)\n\nWhatever you pick, no question repeats on a page: the tool draws each line from the pool for that grade without putting it back, which is why the ten lines of the sample are all different."
+    },
     {
       "id": "who-it-is-for",
       "title": "Who this is for",
       "visual": {
         "type": "table",
         "caption": "How each kind of visitor uses a set",
-        "head": ["You are", "A set works well for"],
+        "head": [
+          "You are",
+          "A set works well for"
+        ],
         "rows": [
-          ["A teacher", "Morning work, homework sheets and revision sets matched to the grade you teach"],
-          ["A homeschool parent", "Daily practice at your child's own pace, with the key for checking together"],
-          ["A tutor", "A fresh page for every session, so a student never repeats last week's sheet"]
+          [
+            "A teacher",
+            "Morning work, homework sheets and revision sets matched to the grade you teach"
+          ],
+          [
+            "A homeschool parent",
+            "Daily practice at your child's own pace, with the key for checking together"
+          ],
+          [
+            "A tutor",
+            "A fresh page for every session, so a student never repeats last week's sheet"
+          ]
         ]
       },
-      "body": "Anyone who needs a page of math practice on short notice. There is no account to create, nothing to install and no watermark on the printout: set the grade, generate, and print. If a set feels too easy or too hard, change the difficulty or the grade setting and generate again — the questions rebuild to fit in seconds, offline included."
+      "body": "A teacher and a parent can use the free math worksheet generator with different stopping rules. There is no account to create, nothing to install and no watermark on the printout: set the grade, generate, and print. If a set feels too easy or too hard, change the difficulty or the grade setting and generate again — the questions rebuild to fit in seconds, offline included.\n\n**For a short session at home**, fold the printed page below the third question. Ask the child to solve those three, explain one answer and decide whether to uncover the next row. Keep the remaining problems for the next day if they are getting tired. For a small group in class, use the same three questions and invite two children to show different ways to reach one sum. Both uses start with the same file from the free math worksheet generator."
     }
   ],
   "faq": [

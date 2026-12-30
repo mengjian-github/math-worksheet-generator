@@ -3,7 +3,7 @@
   "description": "Make a short printable math quiz with a matching answer key. Choose grade, operations and question count, then print or save as PDF for class.",
   "h1": "Math Quiz Generator",
   "lastUpdated": "2026-12-17",
-  "heroText": "A quick check for today's lesson, printed in under a minute. Set a grade, pick the operations, choose a short question count, and the generator hands you a fresh quiz with a numbered answer key — free, no sign-up, ready to print or save as PDF.",
+  "heroText": "Choose a grade, an operation and a question count. The math quiz generator makes a printable set with a matching answer key. Try ten subtraction problems for a quick check, then print just the student page or keep the complete set as a PDF.",
   "ctas": [
     {
       "label": "See the full worksheet generator",
@@ -18,8 +18,8 @@
   "sections": [
     {
       "id": "quiz-maker",
-      "title": "A quiz maker, not a new tool",
-      "body": "The quiz you make here comes from the same generator that powers the home page — nothing new to learn and nothing added. You set the grade level, choose which operations to include, and pick a short question count instead of a full page's worth. Ten questions is a good quiz: enough to see who has the skill, short enough to finish as a warm-up or exit ticket.\n\nThe controls are the ones you already know. The preview shows the quiz as it will print. Shuffle swaps the whole set for a new one, so the quiz you hand the next class is never the paper the last class saw. Print gives you the physical copy, and Save as PDF keeps a clean file for your records or your sub folder. If you already made a full practice page on the [worksheet generator](/), this is the same workflow with a shorter count."
+      "title": "Make a ten-question quiz for one lesson",
+      "body": "Suppose you want to know whether your class can subtract across a ten. Set Grade 2, choose Subtraction and use ten questions. Open the extra settings, choose Easy and select the paper size in your printer. Press Generate worksheet. Scan the preview for problems like 17 minus 8, where the calculation crosses ten, and 24 minus 22, where it does not. A mix of the two lets you see whether a mistake follows the method or appears throughout the page.\n\nThe math quiz generator draws a set from the selected operations. You choose which questions to use. It does not label a question as a regrouping problem or guarantee an exact number of each kind. If today's set contains only one example of the skill you want to observe, generate another and look again. You can also circle three suitable items on a printed copy and ask the class to explain those answers.\n\nFor a short assessment, use the same saved page for everyone who needs the same questions. For extra practice, change the numbers and keep the operation. The full [worksheet generator](/) uses familiar controls if you need a longer practice sheet. The printable quiz here suits a classroom where students write their calculations by hand."
     },
     {
       "id": "quiz-maker-visual",
@@ -27,104 +27,205 @@
         "type": "flow",
         "caption": "The quiz workflow — the same four controls every time",
         "steps": [
-          { "label": "Set the grade", "note": "Kindergarten → Grade 6" },
-          { "label": "Pick operations", "note": "+, −, ×, ÷ or a mix" },
-          { "label": "Choose the count", "note": "10 is a good quiz" },
-          { "label": "Generate & shuffle", "note": "a fresh set every press" },
-          { "label": "Print or Save as PDF", "note": "quiz on page 1, key on its own page" }
+          {
+            "label": "Set the grade",
+            "note": "Kindergarten → Grade 6"
+          },
+          {
+            "label": "Pick operations",
+            "note": "+, −, ×, ÷ or a mix"
+          },
+          {
+            "label": "Choose the count",
+            "note": "10 is a good quiz"
+          },
+          {
+            "label": "Generate & shuffle",
+            "note": "a fresh set every press"
+          },
+          {
+            "label": "Print or Save as PDF",
+            "note": "quiz on page 1, key on its own page"
+          }
         ]
-      }
+      },
+      "title": "A classroom plan through Grade 6 using settings up to Grade 5",
+      "body": "The grade range in this illustration describes possible classroom use. The grade selector in this math quiz generator runs from Kindergarten through Grade 5. For a Grade 6 class reviewing earlier arithmetic, choose the earlier skill level you want to revisit and inspect the questions before you print. There is no separate Grade 6 option in this version.\n\nUse the diagram as a sequence of decisions. First decide the level of the numbers. Next choose Addition, Subtraction, Multiplication, Division or Mixed. A ten-question set is the shortest option. Twenty, thirty and forty are available for longer sessions. Generating a fresh set is how you shuffle the questions. Look for the Generate worksheet button when you want to change them. Save your first version before generating the second so you still have its matching key."
     },
     {
       "id": "same-rules",
-      "title": "A quiz is just a short set — with the same correctness rules",
+      "title": "Check the operation, then check the answer number",
       "visual": {
         "type": "pair",
         "caption": "Question n on the quiz is answer n on the key — a straight line, not a hunt",
-        "left": { "heading": "Quiz", "rows": ["Q1  7 + 8 = ?", "Q2  9 × 6 = ?", "Q3  42 ÷ 7 = ?", "…"] },
-        "right": { "heading": "Answer key", "rows": ["A1  15", "A2  54", "A3  6", "…"] }
+        "left": {
+          "heading": "Quiz",
+          "rows": [
+            "Q1  7 + 8 = ?",
+            "Q2  9 × 6 = ?",
+            "Q3  42 ÷ 7 = ?",
+            "…"
+          ]
+        },
+        "right": {
+          "heading": "Answer key",
+          "rows": [
+            "A1  15",
+            "A2  54",
+            "A3  6",
+            "…"
+          ]
+        }
       },
-      "body": "Nothing about a quiz changes how the problems are made. Every set, ten questions or thirty, passes the same checks the generator runs on every page, with the difficulty ramp following the [Common Core State Standards for Mathematics](https://www.thecorestandards.org/Math/):\n\n- **No duplicate problems.** Shuffle until the day of the test and no two questions on one quiz will ever match.\n- **Exact division.** Every division problem divides evenly, so students never have to wonder about remainders in a quiz meant to check a basic skill.\n- **No zero divisors.** No problem asks a child to divide by zero, because no child should be asked that.\n- **No negative subtraction answers.** Subtraction never dips below zero unless you have deliberately chosen a level that allows it, so a young student is never blindsided mid-quiz.\n- **An answer key that matches one to one.** Question 1 on the quiz is answer 1 on the key, all the way down. Grading is a straight line, not a hunt.\n\nThese are not marketing claims you have to take on faith. The worked example below the generator shows a real generated set, and you can verify the numbering correspondence yourself against the printed key. Because the generation runs in your browser with a deterministic algorithm, the checks pass the same way every time you press the button — offline included."
+      "body": "In the small example above, the first question is 7 plus 8. The key shows 15 at number one. Number two asks for 9 times 6, and 54 sits under number two. For the third question, multiply the answer of six by the divisor seven to get back to 42. That reverse check is an easy routine to model before handing out a division quiz.\n\nChoose a specific lesson goal before selecting a grade. You can compare that goal with your school's sequence or consult the [Common Core State Standards for Mathematics](https://www.thecorestandards.org/Math/) where those standards apply. The grade setting helps choose numbers. You still decide whether the mix of questions matches what students have practiced.\n\nRead a new page twice. First ignore the key and look at the operands. On a subtraction review, a page full of differences of zero and one may tell you little about borrowing. On a multiplication review, a page dominated by facts involving one and two may be too easy for the class. Then reveal the key in the math quiz generator and check one easy problem, one difficult problem and the final number. Equal answers can be perfectly valid. For example, 8 minus 6 and 24 minus 22 both give two."
     },
     {
       "id": "printable-not-online",
-      "title": "These are paper quizzes, on purpose",
+      "title": "Use the quiz on paper or save a teacher copy",
       "visual": {
         "type": "table",
         "caption": "What a paper quiz from this generator does and does not do",
-        "head": ["", "This generator's paper quiz", "A typical online quiz tool"],
+        "head": [
+          "",
+          "This generator's paper quiz",
+          "A typical online quiz tool"
+        ],
         "rows": [
-          ["What the student sees", "A printed page", "A screen and a login"],
-          ["Timer", "None — you set the pace", "Counts down"],
-          ["Grading", "You mark it, your way", "Automatic score"],
-          ["Student data", "None collected", "Accounts and results stored"],
-          ["When the Wi-Fi drops", "Still works, offline", "Lesson stops"]
+          [
+            "What the student sees",
+            "A printed page",
+            "A screen and a login"
+          ],
+          [
+            "Timer",
+            "None — you set the pace",
+            "Counts down"
+          ],
+          [
+            "Grading",
+            "You mark it, your way",
+            "Automatic score"
+          ],
+          [
+            "Student data",
+            "None collected",
+            "Accounts and results stored"
+          ],
+          [
+            "When the Wi-Fi drops",
+            "Still works, offline",
+            "Lesson stops"
+          ]
         ]
       },
-      "body": "To be plain about what this is: the generator produces printable quizzes to hand out in class. There is no screen for the student to look at, no online answering, no timer counting down, no automatic grading, no scores, no student accounts and nothing to log into.\n\nThat is the point. A paper quiz works when the Wi-Fi does not, fits into the routines you already run, and lets you decide how to score it — a tick per correct answer, a rubric, or just a glance over shoulders to see who is stuck. Once the page is loaded, everything happens on your computer: generating, shuffling, and printing all work without a connection. What you hand out is yours; no student data is collected because no student ever touches the site."
+      "body": "The math quiz generator prepares a paper handout. Students solve it away from the website. You choose how long they work, how much working to show and which answers to discuss. The tool has no student submission screen, timer, scorebook or automatic grading. If you need all students to submit their answers online, decide how you will collect them before sending out a file.\n\nA useful paper routine is to leave the first two questions untimed. Ask students to write one line explaining how they solved the second. For the rest, ask for an answer and a small mark beside any fact they want to check. When a child gets a correct result but marks the problem as uncertain, you have a good prompt for the next discussion.\n\nIf you share a PDF, open the saved file yourself. Scroll to the last page to see whether the key is there. Use the print dialog's page range to save a student version containing only questions. Keep a separate complete copy for marking. The name and date lines can stay blank until students receive the sheet."
     },
     {
       "id": "answer-key-workflow",
-      "title": "The answer key workflow",
+      "title": "Keep each answer key with its own quiz",
       "visual": {
         "type": "pages",
         "caption": "What comes out of the printer",
-        "quiz": { "heading": "Page 1 — the quiz", "lines": ["one copy per student", "numbered 1–10, nothing else on the page"] },
-        "key": { "heading": "Its own page — the key", "lines": ["stays with you", "same numbers, answers only"] }
+        "quiz": {
+          "heading": "Page 1 — the quiz",
+          "lines": [
+            "one copy per student",
+            "numbered 1–10, nothing else on the page"
+          ]
+        },
+        "key": {
+          "heading": "Its own page — the key",
+          "lines": [
+            "stays with you",
+            "same numbers, answers only"
+          ]
+        }
       },
-      "body": "Every quiz you generate carries its own matching key, and the existing controls handle it:\n\n1. **Generate your set** and read through the preview to check the level feels right.\n2. **Show answer key** reveals the numbered key right on the page. Answer 1 sits under question 1, answer 2 under question 2, down the whole list — so you can spot-check a student's paper in seconds while they are still working.\n3. **Print** produces the pages: the quiz on page 1, one per student, and the key as its own page that stays with you. The quiz and the key never share a page, so there is nothing to fold or crop before the handout goes out.\n4. **Save as PDF** keeps the key on file for the teacher — drop it in your planning folder, email it to a co-teacher, or hand it to a substitute with the quiz already matched.\n\nThe key regenerates with the quiz. Press Shuffle and the new set arrives with its own fresh key under the same numbers, so the version you print and the version you file are always a pair."
+      "body": "1. Generate a page and read the first and last problems. Identify the set by the operation, date and a short version name such as Tuesday A. A label in your file name or a pencil note on both printed pages works well.\n\n2. Choose Show answer key in the math quiz generator. The answers appear in numbered order. Compare the first question with the first answer and the last question with the last answer. Hide the key if you want to put the preview on a classroom screen.\n\n3. Open Print / Save PDF and check the paper setting. With ten Grade 2 subtraction questions on A4, the example below produced one page of questions and a second page with the answers. Check the page count in your own print preview, especially for a longer set or a different paper size.\n\n4. Keep one complete teacher file before making student copies. If your printer defaults to double-sided printing, make sure the key will not appear on the back of a student handout. Print one test copy and turn it over before starting the class set.\n\n5. When making version B, use Generate worksheet again and repeat the checks. Two versions can contain some of the same facts. Compare the questions and their order if distinct forms matter for your class."
     },
     {
       "id": "choosing-quiz-length",
-      "title": "Choosing the length and the operations",
+      "title": "How many questions should students solve?",
       "visual": {
         "type": "table",
         "caption": "Question count by job",
-        "head": ["Count", "Good for"],
+        "head": [
+          "Count",
+          "Good for"
+        ],
         "rows": [
-          ["About 5", "An exit ticket at the door"],
-          ["10 (the default)", "The standard skill check"],
-          ["More than 10", "Assessment practice and stamina"],
-          ["One operation", "The skill you just taught"],
-          ["Mixed operations", "Can they tell which operation a problem calls for?"]
+          [
+            "About 5",
+            "An exit ticket at the door"
+          ],
+          [
+            "10 (the default)",
+            "The standard skill check"
+          ],
+          [
+            "More than 10",
+            "Assessment practice and stamina"
+          ],
+          [
+            "One operation",
+            "The skill you just taught"
+          ],
+          [
+            "Mixed operations",
+            "Can they tell which operation a problem calls for?"
+          ]
         ]
       },
-      "body": "A quiz should answer one question for you: who has this skill and who does not. The generator leaves the count to you because the right number depends on the job. A few rules of thumb:\n\n- **Ten questions for a standard check.** Long enough that a lucky guess on one problem does not decide the result, short enough to finish inside a lesson's opening minutes. This is the documented sample length and a sensible default.\n- **Shorter for an exit ticket.** A handful of questions at the door tells you who to pull aside tomorrow without eating into the period.\n- **Longer for assessment practice.** If you are rehearsing for a longer test, raise the count so stamina is part of the exercise.\n- **One operation per quiz, most days.** A quiz on the skill you just taught — say, two-digit multiplication — gives cleaner information than a mixed paper. Mix operations when you want the deeper question: can students tell which operation a problem calls for?\n- **Match the grade setting to the students in front of you**, not the calendar. Bump the grade up for a challenge set, down for a review or a support group; the generator rebuilds the numbers to fit.\n\nMath facts live and die by repetition, and a short quiz is the cheapest way to find out which facts still need it — the pattern the [What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/) practice guides recommend: regular, brief retrieval practice over long review sessions. If a student stumbles on three of the ten, that is your small-group list for the week."
+      "body": "The numbers in the table describe how many questions to assign. For a five-question exit ticket, generate ten and mark the five you want completed. Choose those questions deliberately. For example, pick two familiar facts, two that involve today's method and one problem where students can show an alternative strategy. This gives you a more useful sample than asking students to finish whichever five look easiest.\n\nFor a ten-question warm-up, use one operation and vary the numbers. A child who misses only questions involving a zero may need a different explanation from a child who misreads the operation symbol. The math quiz generator lets you make a second set at the same level for a quick follow-up. Save the original and write down the types of questions that caused difficulty.\n\nFor twenty or more problems, decide how to use the extra space and time. You might divide a page into two sessions, or ask students to compare the first ten answers with the key before trying the remaining problems. If you change both difficulty and question count at once, a lower score will be harder to interpret.\n\nMixed operations are useful once the class knows the individual procedures. Ask students to identify the symbol before calculating. If the lesson is about multiplying, keep the operation fixed so you can see multiplication errors clearly. For wider reading on classroom practice, the [What Works Clearinghouse](https://ies.ed.gov/ncee/wwc/) provides a collection of evidence reviews and practice guides."
     },
     {
       "id": "fast-checking",
-      "title": "Checking answers fast",
+      "title": "Use a wrong answer to choose tomorrow's example",
       "visual": {
         "type": "pair",
         "caption": "Read across: same number, same problem, answer there or not",
-        "left": { "heading": "Student's paper", "rows": ["1.  7 + 8 = 15 ✓", "2.  9 × 6 = 55 ✗", "3.  42 ÷ 7 = 6 ✓"] },
-        "right": { "heading": "Key", "rows": ["A1  15", "A2  54", "A3  6"] }
+        "left": {
+          "heading": "Student's paper",
+          "rows": [
+            "1.  7 + 8 = 15 ✓",
+            "2.  9 × 6 = 55 ✗",
+            "3.  42 ÷ 7 = 6 ✓"
+          ]
+        },
+        "right": {
+          "heading": "Key",
+          "rows": [
+            "A1  15",
+            "A2  54",
+            "A3  6"
+          ]
+        }
       },
-      "body": "The numbered key is designed for speed. Hold a student's quiz next to the key and read across: same number, same problem, answer there or not. For a ten-question quiz that is a few seconds per paper, and with the key revealed on screen you can grade at your desk without printing the key page at all.\n\nTwo habits make it faster still. First, generate the quiz before class and glance at the key once — you will carry most of the answers in your head by the time the papers land. Second, if two versions of a quiz are circulating (a classic anti-copying move), generate the second set with Shuffle rather than retyping anything, and keep its key beside the first. Each set is self-consistent: quiz and key always travel together."
+      "body": "Take the middle line in the illustration. The student has written 55 for 9 times 6. The correct answer is 54. Ask the student to calculate ten groups of six, then remove one group. If the student gets 60 and subtracts five, you have found a different difficulty from a student who recalls the wrong multiplication fact but can explain the groups.\n\nWhen using the math quiz generator with two groups, check the version name first. Match the number of the problem and then compare its expression. A run of apparent errors after one blank line can mean that answers have shifted by one place. A sudden run of errors on otherwise familiar facts can also mean you picked up the other group's key.\n\nOn your own copy draw a small mark beside each item that several students missed. Read those items together. A cluster involving crossing ten suggests a concrete example with counters. A cluster involving a particular symbol suggests a short discussion about what that symbol asks the student to do. Keep the next check focused on the pattern you found."
     },
     {
       "id": "worked-example",
-      "title": "A worked example you can check yourself",
-      "body": "The quiz below was generated with the page's own defaults and is fully editable — change the grade, operations or count and the preview, key and print output all update. Here is how to verify it does what this page says:\n\n1. **Count the questions.** With the ten-question default, the preview numbers them 1 through 10 in order, with no gaps and no repeats.\n2. **Open the key.** Press Show answer key: the answers appear under the same numbers, 1 to 10, one answer per question. No answer is missing and none is duplicated.\n3. **Look at the division.** Every division problem on the quiz divides exactly — work any of them by hand and you will land on a whole number, never a remainder.\n4. **Press Shuffle.** You get a different set of ten, and the key under the numbers changes with it. Generate twice and compare: no problem from the first set reappears in the second.\n5. **Print or save.** The output keeps the quiz on its own page and the key on a separate page, in both A4 and US Letter, with nothing cut off at the edges.\n\nIf something looks wrong on your own machine, the usual suspects are easy to rule out: if the key does not appear, it is simply hidden until you press Show answer key. If the printout looks cramped, check that your browser's print dialog is set to the paper size you actually loaded and that background graphics are off. And if a quiz feels too hard or too easy, the fix is the grade setting, not the question count — lower or raise the grade and reshuffle. Anything beyond that, the [contact page](/contact/) reaches a real person."
+      "title": "A real Grade 2 subtraction set with all ten answers",
+      "body": "Here is one printable set produced by the math quiz generator with Grade 2, Subtraction, ten questions, Easy and A4 selected. Generating another page can give you different numbers. Use these examples to check how the numbering works and to plan which answers you want students to explain.\n\n1. 17 minus 8 equals 9. Take seven away to reach ten, then subtract one more.\n2. 24 minus 22 equals 2. Removing two tens and two ones leaves two ones.\n3. 20 minus 5 equals 15. Count five steps back from a full ten.\n4. 5 minus 1 equals 4. This gives a simple check on counting back.\n5. 22 minus 8 equals 14. Subtract two to reach twenty and six more to reach fourteen.\n6. 3 minus 2 equals 1. Ask which number added to two makes three.\n7. 1 minus 1 equals 0. A written zero is an answer. A blank response needs a separate check.\n8. 24 minus 21 equals 3. Compare with question two. One less was taken away, so one more remains.\n9. 8 minus 6 equals 2. This shares an answer with question two even though the numbers differ.\n10. 21 minus 14 equals 7. Adding seven to fourteen gives twenty-one, a quick check in the other direction.\n\nFor a short follow-up, ask why questions two and eight have answers one apart. Then compare questions one and five. Both subtract eight, but the distance to the nearest ten changes. A child who can explain both pairs gives you more information than the total score alone.\n\nIf the printed numbers do not match the key, reopen the saved teacher copy and compare the first expression. Check whether a second set was generated after the student page was saved. If the mismatch persists, use the [contact page](/contact/) and include the settings and problem numbers without any student names."
     },
     {
       "id": "make-yours",
-      "title": "Build today's quiz",
-      "body": "The generator at the top of this page is live and free, with no account and no watermark. Set your grade, choose the operations, keep the count at ten or trim it for an exit ticket, and press Shuffle until the set suits your class. Then print a copy per student, keep the key, and get back to teaching. For full-length practice pages, the [worksheet generator](/) uses the same engine with the same guarantees."
+      "title": "Make the next check easy to compare",
+      "body": "Return to the math quiz generator and keep the same grade and operation for the next set. Change one setting only if the first page was clearly too easy or too difficult. Save today's page, its answer key and a note about one problem worth revisiting. At the next lesson, try that problem with new numbers and ask for the reasoning again. For a longer practice session, open the [worksheet generator](/) and choose the length that fits your class."
     }
   ],
   "faq": [
     {
       "question": "Can students take the quiz online or see their score automatically?",
-      "answer": "No. The generator makes printable quizzes only — there is no online answering, timing, auto-grading or scoring, and no student accounts. You decide how the quiz is marked once it is on paper."
+      "answer": "Students solve a printed page or a saved copy. You mark the responses using the numbered key."
     },
     {
       "question": "Does the answer key print on the same page as the quiz?",
-      "answer": "No. Print or Save as PDF keeps the quiz on page 1 and the answer key on its own separate page, so the handout is safe to distribute as printed."
+      "answer": "In the ten-question A4 example the key is on the second page. Check your print preview and select only the question pages for students."
     },
     {
       "question": "Does it work without internet?",
-      "answer": "Yes. Once the page has loaded, generating, shuffling, showing the key and printing all run locally in your browser, so a dropped connection in the classroom does not stop anything."
+      "answer": "Save the quiz as a PDF before the lesson if you expect to be offline. You can then print the saved file without reopening the generator."
     }
   ]
 }
