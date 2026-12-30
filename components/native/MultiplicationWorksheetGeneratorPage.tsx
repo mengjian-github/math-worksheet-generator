@@ -185,7 +185,7 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
           ))}
           {content.faq?.length ? <Faq items={content.faq} /> : null}
           <p className="legal-updated">
-            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/math-quiz-generator/">math quiz generator</a> and <a href="/pricing/">pricing and plans</a>.
+            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/kindergarten-math-worksheet-generator/">kindergarten math worksheet generator</a>, the <a href="/math-quiz-generator/">math quiz generator</a> and <a href="/pricing/">pricing and plans</a>.
           </p>
         </div>
       </main>

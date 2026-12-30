@@ -1,3 +1,4 @@
+import KindergartenMathWorksheetGeneratorPage from "./KindergartenMathWorksheetGeneratorPage";
 import type { ComponentType } from "react";
 
 import type { Route, SiteConfig } from "../../lib/site-config";
@@ -30,6 +31,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/free-math-worksheet-generator/": FreeMathWorksheetGeneratorPage,
   "/math-quiz-generator/": MathQuizGeneratorPage,
   "/multiplication-worksheet-generator/": MultiplicationWorksheetGeneratorPage,
+  "/kindergarten-math-worksheet-generator/": KindergartenMathWorksheetGeneratorPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/pricing/": PricingPage,

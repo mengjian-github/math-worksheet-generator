@@ -148,7 +148,7 @@ export default function FreeMathWorksheetGeneratorPage({ route, content, config 
             </section>
           ) : null}
           <p className="legal-updated">
-            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/multiplication-worksheet-generator/">multiplication worksheet generator</a>, the <a href="/math-quiz-generator/">math quiz generator</a> and <a href="/pricing/">pricing and plans</a>.
+            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/kindergarten-math-worksheet-generator/">kindergarten math worksheet generator</a>, the <a href="/multiplication-worksheet-generator/">multiplication worksheet generator</a>, the <a href="/math-quiz-generator/">math quiz generator</a> and <a href="/pricing/">pricing and plans</a>.
           </p>
         </div>
       </main>
