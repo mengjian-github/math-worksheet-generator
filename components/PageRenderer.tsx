@@ -3,6 +3,7 @@ import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, lo
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { FunnelEvents } from "./FunnelEvents";
+import FontStylesheetActivator from "./FontStylesheetActivator";
 import { staticAssetHref } from "../lib/static-assets";
 import { mergeJsonLdGraph } from "../lib/json-ld-graph";
 import { shareCard } from "../lib/share-card";
@@ -478,7 +479,13 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
             HTML parse order — the single cheapest FOUT/CLS cut available
             without self-hosting. display=swap already rides in each URL. */}
         {fontLinks.map((href) => <link key={`preload-${href}`} rel="preload" as="style" href={href} />)}
-        {fontLinks.map((href) => <link key={href} rel="stylesheet" href={href} />)}
+        {/* The font stylesheets must not hold up the first paint: each one is
+            linked as media="print" (fetched at low priority, never
+            render-blocking) and switched to media="all" by the activator
+            right below once it has loaded. display=swap still rides in each
+            URL, so text shows at once in the fallback face. */}
+        {fontLinks.map((href) => <link key={href} rel="stylesheet" href={href} media="print" data-ss-font={href} />)}
+        {fontLinks.length ? <FontStylesheetActivator /> : null}
         <meta property="og:site_name" content={config.brandName} />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
