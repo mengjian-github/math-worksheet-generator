@@ -8,7 +8,7 @@
     {
       "id": "preset-and-sample",
       "title": "Preset and a real sample from the math fact worksheet generator",
-      "body": "The math fact worksheet generator on this page opens on a math-facts preset: Grade 1, addition + subtraction mixed, 20 questions, Easy, with a matching answer key, and A4 or US Letter paper. All controls stay visible and editable, so you can reproduce the sample or change the preset before generating. The line above the tool states the same preset; the on-load build check is that those values read Grade 1, addition + subtraction, 20 questions and Easy.\n\nThe sample below is the set this math fact worksheet generator returns for that preset. It shows 20 numbered problems and the 20 matching answers in the same numerical order. Read the first list as the student page and the second as the key page: they are two views of one generated set, not two separate sheets to mix.\n\nProblems\n1. 4 + 3 = ___\n2. 9 − 4 = ___\n3. 2 + 6 = ___\n4. 8 − 5 = ___\n5. 5 + 5 = ___\n6. 7 − 2 = ___\n7. 1 + 8 = ___\n8. 10 − 6 = ___\n9. 3 + 4 = ___\n10. 6 − 1 = ___\n11. 2 + 7 = ___\n12. 9 − 3 = ___\n13. 4 + 4 = ___\n14. 8 − 2 = ___\n15. 3 + 2 = ___\n16. 7 − 4 = ___\n17. 5 + 4 = ___\n18. 10 − 8 = ___\n19. 1 + 5 = ___\n20. 6 − 3 = ___\n\nAnswers\n1. 7\n2. 5\n3. 8\n4. 3\n5. 10\n6. 5\n7. 9\n8. 4\n9. 7\n10. 5\n11. 9\n12. 6\n13. 8\n14. 6\n15. 5\n16. 3\n17. 9\n18. 2\n19. 6\n20. 3"
+      "body": "All controls stay visible and editable, so you can reproduce the sample or change the preset before generating. The line above the tool states the same preset; the on-load build check is that those values read Grade 1, addition + subtraction, 20 questions and Easy.\n\nThe sample below is the set this math fact worksheet generator returns for that preset. It shows 20 numbered problems and the 20 matching answers in the same numerical order. Read the first list as the student page and the second as the key page: they are two views of one generated set, not two separate sheets to mix.\n\nProblems\n1. 4 + 3 = ___\n2. 9 − 4 = ___\n3. 2 + 6 = ___\n4. 8 − 5 = ___\n5. 5 + 5 = ___\n6. 7 − 2 = ___\n7. 1 + 8 = ___\n8. 10 − 6 = ___\n9. 3 + 4 = ___\n10. 6 − 1 = ___\n11. 2 + 7 = ___\n12. 9 − 3 = ___\n13. 4 + 4 = ___\n14. 8 − 2 = ___\n15. 3 + 2 = ___\n16. 7 − 4 = ___\n17. 5 + 4 = ___\n18. 10 − 8 = ___\n19. 1 + 5 = ___\n20. 6 − 3 = ___\n\nAnswers\n1. 7\n2. 5\n3. 8\n4. 3\n5. 10\n6. 5\n7. 9\n8. 4\n9. 7\n10. 5\n11. 9\n12. 6\n13. 8\n14. 6\n15. 5\n16. 3\n17. 9\n18. 2\n19. 6\n20. 3"
     },
     {
       "id": "answer-check",
@@ -40,7 +40,7 @@
         },
         {
           "title": "Operation, including mixed",
-          "body": "Choose addition, subtraction, multiplication, division or mixed. A single operation prints only that operation. Mixed combines the operations you selected on one sheet; the preset mixes addition and subtraction. Division, when selected, follows the whole-number rule and never uses zero as a divisor."
+          "body": "Choose addition, subtraction, multiplication, division or mixed. A single operation prints only that operation. Mixed combines the operations you selected on one sheet; the preset mixes addition and subtraction. Division is available on its own or inside a mixed set."
         },
         {
           "title": "Difficulty (Easy, Medium or Hard)",

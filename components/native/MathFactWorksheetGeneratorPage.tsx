@@ -33,10 +33,11 @@ const PRESET = {
   paper: "a4",
 } as const;
 function inline(text: string, keyBase: string): ReactNode[] {
-  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\)|_{3,})/g);
   return chunks.map((chunk, index) => {
     const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
     if (bold) return <strong key={`${keyBase}-${index}`}>{bold[1]}</strong>;
+    if (/^_{3,}$/.test(chunk)) return <span key={`${keyBase}-${index}`} className="worksheet-blank" role="img" aria-label="blank" />;
     const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
     if (!link) return <span key={`${keyBase}-${index}`}>{chunk}</span>;
     return <a key={`${keyBase}-${index}`} href={link[2]} data-prose-link="">{link[1]}</a>;

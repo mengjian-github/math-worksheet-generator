@@ -15,6 +15,7 @@ type Visual =
   | { type: "pages"; caption?: string; quiz: { heading: string; lines: string[] }; key: { heading: string; lines: string[] } };
 type Content = {
   h1: string;
+  lastUpdated?: string;
   heroText?: string;
   ctas?: { label: string; href: string }[];
   sections: SectionT[];
@@ -165,6 +166,9 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
         <div className="ss-container legal-wrap">
           <header className="legal-head ss-head">
             <h1 className="text-display">{content.h1}</h1>
+            {content.lastUpdated ? (
+              <p className="legal-updated">Last updated: <time itemProp="dateModified" dateTime={content.lastUpdated}>{new Date(`${content.lastUpdated}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></p>
+            ) : null}
             {content.ctas?.length ? (
               <p>
                 {content.ctas.map(cta => (
@@ -173,7 +177,7 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
               </p>
             ) : null}
           </header>
-          <section className="legal-section" aria-label={content.h1}>
+          <section id="worksheet-tool" className="legal-section" aria-label={content.h1}>
             <WorksheetTool strings={strings} initialConfig={{ grade: "3", operation: "multiplication", count: 12 }} />
           </section>
           {content.heroText ? <p className="legal-lead">{inline(content.heroText, "hero")}</p> : null}
