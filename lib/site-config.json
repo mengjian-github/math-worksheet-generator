@@ -254,6 +254,17 @@
       "navLabel": "Kindergarten math",
       "lastModified": "2026-06-22",
       "canonical": "/kindergarten-math-worksheet-generator/"
+    },
+    {
+      "path": "/math-fact-worksheet-generator/",
+      "contentKey": "math-fact-worksheet-generator",
+      "role": "tool_variant",
+      "title": "Math Fact Worksheet Generator – Facts Sheet & Answer Key",
+      "description": "Make a math fact worksheet: pick grade K–5, addition, subtraction, multiplication, division or mixed, 10–40 questions, and print with a matching answer key.",
+      "index": true,
+      "navLabel": "Math Facts Worksheet",
+      "lastModified": "2027-01-01",
+      "canonical": "/math-fact-worksheet-generator/"
     }
   ],
   "nav": [
@@ -1314,6 +1325,10 @@
         {
           "label": "Kindergarten math",
           "href": "/kindergarten-math-worksheet-generator/"
+        },
+        {
+          "label": "Math Facts Worksheet",
+          "href": "/math-fact-worksheet-generator/"
         },
         {
           "label": "Pricing",

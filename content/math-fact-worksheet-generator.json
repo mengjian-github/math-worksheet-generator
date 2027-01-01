@@ -1,0 +1,163 @@
+{
+  "title": "Math Fact Worksheet Generator – Facts Sheet & Answer Key",
+  "description": "Make a math fact worksheet: pick grade K–5, addition, subtraction, multiplication, division or mixed, 10–40 questions, and print with a matching answer key.",
+  "h1": "Math Fact Worksheet Generator: Basic Facts Practice with an Answer Key",
+  "heroText": "This page opens the existing math fact worksheet generator on a math-facts preset: Grade 1, addition and subtraction mixed, Easy, 20 questions, A4 or US Letter, with a matching answer key. All controls stay visible and editable.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "preset-and-sample",
+      "title": "Preset and a real sample from the math fact worksheet generator",
+      "body": "The math fact worksheet generator on this page opens on a math-facts preset: Grade 1, addition + subtraction mixed, 20 questions, Easy, with a matching answer key, and A4 or US Letter paper. All controls stay visible and editable, so you can reproduce the sample or change the preset before generating. The line above the tool states the same preset; the on-load build check is that those values read Grade 1, addition + subtraction, 20 questions and Easy.\n\nThe sample below is the set this math fact worksheet generator returns for that preset. It shows 20 numbered problems and the 20 matching answers in the same numerical order. Read the first list as the student page and the second as the key page: they are two views of one generated set, not two separate sheets to mix.\n\nProblems\n1. 4 + 3 = ___\n2. 9 − 4 = ___\n3. 2 + 6 = ___\n4. 8 − 5 = ___\n5. 5 + 5 = ___\n6. 7 − 2 = ___\n7. 1 + 8 = ___\n8. 10 − 6 = ___\n9. 3 + 4 = ___\n10. 6 − 1 = ___\n11. 2 + 7 = ___\n12. 9 − 3 = ___\n13. 4 + 4 = ___\n14. 8 − 2 = ___\n15. 3 + 2 = ___\n16. 7 − 4 = ___\n17. 5 + 4 = ___\n18. 10 − 8 = ___\n19. 1 + 5 = ___\n20. 6 − 3 = ___\n\nAnswers\n1. 7\n2. 5\n3. 8\n4. 3\n5. 10\n6. 5\n7. 9\n8. 4\n9. 7\n10. 5\n11. 9\n12. 6\n13. 8\n14. 6\n15. 5\n16. 3\n17. 9\n18. 2\n19. 6\n20. 3"
+    },
+    {
+      "id": "answer-check",
+      "title": "How the numbered answer check works",
+      "body": "Checking a set is a straight line because question number n maps to answer n. Problem 1 on the worksheet is answer 1 on the key, problem 2 is answer 2, and the same holds through problem 20 or any count you choose. In the math fact worksheet generator, the key keeps that order instead of sorting answers by operation or value, so marking runs from the top of the key to the bottom. A single pass down the key checks a single pass down the worksheet.\n\nTwo different facts can share an answer, and the sample shows it: 9 − 4, 7 − 2, 6 − 1 and 3 + 2 all equal 5. The rule prevents a repeated expression, not a repeated answer. When you generate a fresh set, the expressions change while the numbering rule stays the same, so pair the new worksheet with its own key. Do not carry an old answer list forward or edit the key by hand; regenerate instead.",
+      "items": [
+        {
+          "title": "One expression appears once per set",
+          "body": "If 4 + 3 is printed, another 4 + 3 does not appear in the same set. This applies to the mixed preset as well as to a single operation. Two facts with the same answer are still allowed because the expressions are different."
+        },
+        {
+          "title": "Subtraction never goes below zero",
+          "body": "A problem such as 8 − 5 is allowed; 3 − 8 is not. The result stays at zero or above, so the key contains no negative subtraction answers."
+        },
+        {
+          "title": "Division is whole-number with no zero divisor",
+          "body": "When division is included, the quotient has no remainder and the divisor is never 0. The Grade 1 preset shown here does not include division; the rule applies when you select it."
+        }
+      ]
+    },
+    {
+      "id": "what-each-control-changes",
+      "title": "What each control changes on the printed sheet",
+      "body": "Every control on the page is live before you generate. The math fact worksheet generator keeps the chosen preset visible so you can read the sheet preview, change one setting and see what that setting does. If you change several controls, read the preview again because the printed sheet changes with the combination. The controls below are the ones that alter the printed worksheet or key.",
+      "items": [
+        {
+          "title": "Grade (Kindergarten to Grade 5)",
+          "body": "Changes the level and range of facts the generator draws. Grade 1 is the preset; choosing another grade within K–5 changes the available facts while leaving the other controls where you set them. The printed sheet uses the grade you leave selected."
+        },
+        {
+          "title": "Operation, including mixed",
+          "body": "Choose addition, subtraction, multiplication, division or mixed. A single operation prints only that operation. Mixed combines the operations you selected on one sheet; the preset mixes addition and subtraction. Division, when selected, follows the whole-number rule and never uses zero as a divisor."
+        },
+        {
+          "title": "Difficulty (Easy, Medium or Hard)",
+          "body": "Changes how demanding the facts are for the chosen grade. The preset starts on Easy; the printed sheet reflects the difficulty you leave selected. Difficulty does not change the numbering or the separate answer page."
+        },
+        {
+          "title": "Question count (10 to 40)",
+          "body": "In the math fact worksheet generator, this control sets how many numbered problems go on the worksheet and how many matching answers go on the key. The preset is 20; changing the count changes both lists together, so the last question and the last answer always share a number."
+        },
+        {
+          "title": "Paper (A4 or US Letter)",
+          "body": "Changes the page size used by print preview and the printed pages. It does not change the problems, the key order or the question count. Match this setting to the paper actually loaded in the printer."
+        },
+        {
+          "title": "Before changing the preset",
+          "body": "Confirm Grade 1, addition + subtraction, 20 questions and Easy. If a control cannot hold its preset value, treat that as a build fault rather than a different preset to work around."
+        }
+      ]
+    },
+    {
+      "id": "printing-worksheet-and-key",
+      "title": "Printing the worksheet and answer key separately",
+      "body": "Open the print preview before sending anything to the printer. The preview is where you see where the key starts: the question page or pages come first, followed by the answer page or pages. With the math fact worksheet generator, print only the question page range for students, then print or save only the answer page range for your own copy. Keep the two files dated the same day so they can be matched later.",
+      "items": [
+        {
+          "title": "Check where the key starts in the preview",
+          "body": "Look for the page break between the last question and the first answer. The math fact worksheet generator prints the question pages first; that break tells you which pages belong to students and which belong to you."
+        },
+        {
+          "title": "Print the student pages",
+          "body": "Select the question page range and print single-sided if you want a clean handout. The worksheet carries numbered problems only, with no answers on those pages."
+        },
+        {
+          "title": "Print or save the answer pages",
+          "body": "Select the answer page range and print it for your desk copy, or use Save as PDF to keep a digital copy. The key carries the matching numbers and answers on its own page or pages."
+        },
+        {
+          "title": "Save both PDFs with the same date",
+          "body": "Use the same date in both file names when you save them, with one file marked as the worksheet and the other as the key. No account is needed to keep the pair together."
+        }
+      ]
+    },
+    {
+      "id": "free-local-and-paid-scope",
+      "title": "Free, local and offline use, and what paid covers",
+      "body": "The core generator is free, with no sign-up, no watermark and no download step before you generate. Once the page has loaded, the math fact worksheet generator runs in the browser, so generating a set and opening print preview still work if the connection drops. The work is local: problems are made on your device, and any PDF is saved where you choose on that device. Nothing in this workflow needs a cloud account or an upload.\n\nThe limits are also local ones: output depends on your browser's print dialog and on the paper loaded in the printer, and this page does not store a library of past sets for you. Batch variants and teacher templates are the paid Teacher plan; the free core on this page is not a preview of them.",
+      "items": [
+        {
+          "title": "Free core",
+          "body": "Grade selection, operations, difficulty, 10–40 questions, answer key and A4 or US Letter printing are available without payment or registration."
+        },
+        {
+          "title": "Local by default",
+          "body": "Generation happens in the browser after load. Printing and saving PDFs use your device's print dialog, not a cloud queue."
+        },
+        {
+          "title": "Paid scope",
+          "body": "Batch variants and teacher templates are separate paid features for whole-class production. Nothing on this page requires them to print one worksheet and its key."
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting-print-output",
+      "title": "Troubleshooting the preset and printed output",
+      "body": "Most problems come from the print dialog or from an old tab, not from the fact rules. Work through these checks in order before regenerating.",
+      "items": [
+        {
+          "title": "A preset control is missing",
+          "body": "The expected state is Grade 1, addition + subtraction, 20 questions and Easy. If the math fact worksheet generator cannot show or hold one of those controls, report that build fault instead of approximating the preset with another setting."
+        },
+        {
+          "title": "Problems are clipped at the edge",
+          "body": "Set the print dialog to the paper you loaded, A4 or US Letter, and use the default scale. Manual scaling or fit-to-page can shrink the sheet or move the page break."
+        },
+        {
+          "title": "The key is on the back of a student page",
+          "body": "The answer key is on its own page or pages. A duplex printer can put that page behind the worksheet. Print single-sided or print the two page ranges separately."
+        },
+        {
+          "title": "Answers do not match a new sheet",
+          "body": "Generate a fresh set with its own key. A fresh set changes the expressions, and the numbered key from the previous set is no longer paired with it."
+        },
+        {
+          "title": "A rule appears broken",
+          "body": "If a subtraction result is negative, a division has a remainder or a divisor of zero, or an expression repeats in one set, stop and regenerate before printing. Those outcomes do not match the rules stated above."
+        },
+        {
+          "title": "Offline generation stops",
+          "body": "Offline use begins after the page has loaded. If you reload while disconnected, the page may not come back; generate before losing the connection, or reload once connected."
+        }
+      ]
+    },
+    {
+      "id": "related-presets-and-quiz",
+      "title": "Using the same facts as a quiz or another preset",
+      "body": "A full worksheet is not the only output for the same facts. The quiz page from the math fact worksheet generator turns the same kind of facts set into a short quiz: open [math quiz generator](/math-quiz-generator/) when you want a quick check rather than a printed practice page. For other printable presets, [free math worksheet generator](/free-math-worksheet-generator/) is the general free page, [multiplication worksheet generator](/multiplication-worksheet-generator/) focuses on multiplication facts, and [kindergarten math worksheet generator](/kindergarten-math-worksheet-generator/) starts at Kindergarten. Each is a separate preset of the same local tool, not a different account."
+    },
+    {
+      "id": "return-to-the-tool",
+      "title": "Return to the tool on this page",
+      "body": "When the grade, operation, difficulty, count and paper match what you need, the next step is the tool on this page. Return to the math fact worksheet generator and press [Generate worksheet](#generator) to regenerate the preset, print the student pages and keep the matching key on its own pages."
+    },
+    {
+      "id": "worked-case-grade-4-multiplication",
+      "title": "Worked case: a Grade 4 multiplication sheet at Medium, 40 questions",
+      "body": "A common second job is a longer multiplication set for an older class. Set the grade to Grade 4, choose multiplication on its own rather than mixed, move difficulty to Medium, raise the count to 40 and keep US Letter. The settings line keeps those choices visible above the preview, so you can check the sheet against them before printing. Two things change at once on the paper: every problem is multiplication, and the sheet carries the longer run of numbered problems instead of the short opening preset. The numbering rule still holds line for line, so problem 27 on the worksheet is answer 27 on the key. If 40 runs long for the lesson, lower the count toward 10 in the same control; the numbering and the key follow the new total. When the set reads correctly, print the question pages for students and print or save the key pages for yourself. Do that before you press generate again for a second group, because the math fact worksheet generator draws a new set each time and the 40 problems on screen now are not kept for you."
+    },
+    {
+      "id": "limits-of-the-sheet",
+      "title": "Limits of the sheet: what it does not track or decide",
+      "body": "The generator makes a correct sheet and a matching key; it does not score, mark or remember anything. Because the set is built in your browser with no account, no history of past sheets is kept between visits, and nothing records which facts a student has practised. In practice your filing of printed keys is the record; the page keeps none. The no-repeat check works inside one set only: the math fact worksheet generator will not place the same expression twice on one sheet, but that same fact can reappear on a sheet you generate tomorrow. Difficulty is your decision, not a recommendation — Easy, Medium and Hard change the numbers printed, and the preview is where you judge whether they suit the group. The rules hold at every difficulty, so a Hard set never bends them to make the page look harder. If a sheet looks wrong, regenerate and compare the settings line with what was printed before you suspect the rules."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Mixed or single operation for Grade 1?",
+      "answer": "Mixed is already the preset for Grade 1 on this page: addition and subtraction appear on the same sheet. A single-operation sheet changes only what is printed: every question uses that one operation. Under the generator's rules, mixed still keeps one expression once per set, subtraction never goes below zero, and division, if you add it, remains whole-number with no zero divisor. Two different facts can share an answer in either version. Choose mixed if you want both operations practised on one page; choose addition or subtraction alone if you want the sheet to show only that operation. No curriculum, standards or learning-outcome claim is needed to make that choice."
+    }
+  ]
+}
