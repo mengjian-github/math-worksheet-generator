@@ -167,9 +167,6 @@ export default function MathQuizGeneratorPage({ route, content, config }: { rout
               <p><a className="button button-primary" href="#worksheet-tool">{content.closing.cta}</a></p>
             </section>
           ) : null}
-          <p className="legal-updated">
-            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/multiplication-worksheet-generator/">multiplication worksheet generator</a> and <a href="/pricing/">pricing and plans</a>.
-          </p>
         </div>
       </main>
       <SiteFooter config={config} />

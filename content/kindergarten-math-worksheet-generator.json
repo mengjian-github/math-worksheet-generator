@@ -85,5 +85,10 @@
       "question": "Does it work without an internet connection?",
       "answer": "After the page has loaded, generation and printing run locally, so a dropped connection does not interrupt them. Load the page before going offline, and still check paper size, scale and page selection in print preview."
     }
-  ]
+  ],
+  "closing": {
+    "title": "Print your first set",
+    "body": "Keep the Kindergarten setting, choose addition or subtraction, and press Generate. Print the worksheet for your students and keep the answer key for yourself.",
+    "cta": "Generate worksheet"
+  }
 }

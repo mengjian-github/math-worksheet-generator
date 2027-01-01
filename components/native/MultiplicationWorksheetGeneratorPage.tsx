@@ -19,6 +19,7 @@ type Content = {
   ctas?: { label: string; href: string }[];
   sections: SectionT[];
   faq?: { question: string; answer: string }[];
+  closing?: { title: string; body: string; cta: string };
 };
 
 function inline(text: string, keyBase: string): ReactNode[] {
@@ -184,9 +185,13 @@ export default function MultiplicationWorksheetGeneratorPage({ route, content, c
             </section>
           ))}
           {content.faq?.length ? <Faq items={content.faq} /> : null}
-          <p className="legal-updated">
-            Related pages: the <a href="/">full worksheet generator</a>, the <a href="/kindergarten-math-worksheet-generator/">kindergarten math worksheet generator</a>, the <a href="/math-quiz-generator/">math quiz generator</a> and <a href="/pricing/">pricing and plans</a>.
-          </p>
+          {content.closing ? (
+            <section id="closing" className="legal-section ss-closing" aria-label={content.closing.title}>
+              <h2>{content.closing.title}</h2>
+              <p>{inline(content.closing.body, "closing")}</p>
+              <p><a className="button button-primary" href="#worksheet-tool">{content.closing.cta}</a></p>
+            </section>
+          ) : null}
         </div>
       </main>
       <SiteFooter config={config} />

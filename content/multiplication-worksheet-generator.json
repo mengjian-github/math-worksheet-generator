@@ -55,5 +55,10 @@
       "title": "Ready for a fresh multiplication sheet",
       "body": "Return to the multiplication worksheet generator, choose a grade, count and difficulty, glance over the preview, and check one numbered question against its key if you want a hand-verified start.\n\n[Generate worksheet](#worksheet-tool)"
     }
-  ]
+  ],
+  "closing": {
+    "title": "Print your first set",
+    "body": "Set the times tables and question count, then press Generate. Print the worksheet for your students and keep the answer key for yourself.",
+    "cta": "Generate worksheet"
+  }
 }
