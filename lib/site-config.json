@@ -1292,10 +1292,7 @@
     "billingE2E": false,
     "backendMode": "WORKER_REQUIRED"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;700&display=swap"
-  ],
+  "fontLinks": [],
   "ogImage": "/images/worksheet-at-table.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [

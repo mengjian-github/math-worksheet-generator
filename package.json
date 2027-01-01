@@ -16,6 +16,8 @@
     "cf-preview": "opennextjs-cloudflare preview"
   },
   "dependencies": {
+    "@fontsource/anek-latin": "^6.0.3",
+    "@fontsource/public-sans": "^6.0.2",
     "@opennextjs/cloudflare": "1.20.16",
     "fflate": "0.8.3",
     "next": "16.4.5",
